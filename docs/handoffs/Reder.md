@@ -27,6 +27,8 @@ What Reder needs from Rede.Compiler to use `redec` as an installed tool, the way
 | 7 | **`--format json` diagnostics as a documented contract:** the shape (`code`, `severity`, `message`, `symbol`, `location` with 1-based lines and UTF-16 columns, as in the IR), which stream it is written to, and that it stays additive. Reder shows these with source locations. | Exists (`DiagnosticJson`), but isn't documented as a contract. |
 | 8 | **stdin rules:** UTF-8, and a leading byte-order mark is tolerated, as `rede-lang` tolerates one. | Unconfirmed. |
 
+**Status (Rede.Compiler, 2026-12-23):** 1 to 4 are done (`eng/publish.ps1`, `eng/install-local.ps1`, `eng/update-release-index.ps1`), and 6 to 8 are documented in the README under "Contracts for hosts" and covered by tests. 8 already worked. 5, the release workflow, waits until January 2027, when CI credits are available again.
+
 ## Verification Reder will run
 
 - Delete `toolchains\redec`, install from the local index, and check that `version --json` matches the index entry.

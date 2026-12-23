@@ -18,7 +18,7 @@ Rede.Compiler compiles analyzed Rede programs into Rede bytecode (`.redebc`). It
 
 The projects share **only documented formats**: the IR (Rede.Language's) and `.redebc` ([docs/bytecode.md](docs/bytecode.md), this project's). Any tool that produces valid IR can use the compiler.
 
-Hand-offs from Rede.Language: [docs/handoffs/Rede.Compiler.md](docs/handoffs/Rede.Compiler.md) (what the compiler receives and owns) and [docs/handoffs/Hello-World-End-to-End.md](docs/handoffs/Hello-World-End-to-End.md) (hello world through every piece, with checks). When they disagree with Rede.Language's own docs, Rede.Language's docs win.
+Hand-offs from Rede.Language: [docs/handoffs/Rede.Compiler.md](docs/handoffs/Rede.Compiler.md) (what the compiler receives and owns) and [docs/handoffs/Hello-World-End-to-End.md](docs/handoffs/Hello-World-End-to-End.md) (hello world through every piece, with checks). Hand-off from Reder: [docs/handoffs/Reder.md](docs/handoffs/Reder.md) (using `redec` as an installed tool). When Rede.Language's hand-offs disagree with its own docs, Rede.Language's docs win.
 
 ## Input: the analyzed IR
 
@@ -75,6 +75,84 @@ foreach (var d in result.Diagnostics) Show(d);       // code, severity, message,
 | `RC0007` | Inconsistent program (a value unsuited to its type, an external operation with a body, …). |
 | `RC9001` | The compiler produced invalid bytecode: a compiler bug. |
 
+### Installing locally
+
+Reder uses `redec` as an installed tool, one folder per version, and never as a project reference. To install it the way Reder will:
+
+```powershell
+./eng/install-local.ps1 -NoAot                  # -NoAot: no C++ toolchain needed; omit for Native AOT
+./eng/install-local.ps1 -NoAot -Version 0.1.1   # another version, side by side
+```
+
+The script:
+
+1. publishes `redec` and packages the executable alone as `artifacts/packages/redec-<version>-<rid>.zip` (`.tar.gz` for other platforms), using `eng/publish.ps1`;
+2. installs it to `%LOCALAPPDATA%\Rede\toolchains\redec\<version>\` (other OSes: `~/.local/share/rede/toolchains/redec/<version>/`), replacing only an earlier install of the same version;
+3. checks that the installed binary's `version --json` reports that version;
+4. adds the version to `artifacts/local-index/release-index.json`, whose `file:` URLs let Reder's installer be tested without a GitHub release.
+
+On Linux and macOS, run it with PowerShell 7 and pass `-Rid` (such as `linux-x64`). Native AOT needs the [AOT prerequisites](https://aka.ms/nativeaot-prerequisites): on Windows, Visual Studio's *Desktop development with C++* workload.
+
+## Contracts for hosts
+
+Reder and other hosts rely on the following. Changes are **additive**: new properties may appear, so ignore ones you don't know. Existing names, types and meanings stay.
+
+### `redec version --json`
+
+One JSON object on stdout, with exit code `0`:
+
+```json
+{"toolVersion":"0.1.0","bytecodeVersion":0,"irVersions":[1]}
+```
+
+| Property | Meaning |
+|---|---|
+| `toolVersion` | This `redec`'s version: the name of its install folder and its `version` in the release index. |
+| `bytecodeVersion` | The `.redebc` version it writes. |
+| `irVersions` | The IR versions it accepts. |
+
+### `redec compile --format json`
+
+- **Input:** UTF-8 IR, from a file or, with `-`, from stdin. One leading byte-order mark is ignored.
+- **Exit codes:** `0` success, `1` errors in the input or a file that can't be read or written, `2` incorrect usage.
+- **stdout** carries only bytecode, when the output is `-`, and nothing when compilation fails.
+- **stderr** carries one line: a JSON array of diagnostics, `[]` when there are none.
+- **Exceptions:** incorrect usage, and files that can't be read or written, are reported as plain text starting with `error: `, even with `--format json`. If only writing the output fails, that text follows the diagnostics line.
+
+```json
+[{"code":"RC0005","severity":"error","message":"...","symbol":"app:Output Hello World","location":{"path":"main.rede","start":165,"length":33,"startLine":5,"startColumn":18,"endLine":5,"endColumn":51}}]
+```
+
+| Property | Meaning |
+|---|---|
+| `code` | A stable code from the [diagnostics table](#diagnostics). Codes are never reused. |
+| `severity` | `error` or `warning`. |
+| `message` | What is wrong, for people. The wording can change. |
+| `symbol` | The symbol id of the declaration concerned. Omitted when there is none. |
+| `location` | The source span, as the IR gives it. Omitted when there is none. `start` and `length` are UTF-16 offsets. Lines and columns are 1-based, and columns count UTF-16 code units. |
+
+### The release index
+
+`release-index.json` lists the versions that can be installed. It has the same shape as `rede-lang`'s, with the compiler's own facts, and `redec` keeps its own index. It is UTF-8 without a byte-order mark.
+
+```json
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "irVersions": [1],
+      "bytecodeVersion": 0,
+      "assets": {
+        "win-x64": { "url": "file:///C:/.../redec-0.1.0-win-x64.zip", "sha256": "<lowercase hex>", "format": "zip" }
+      }
+    }
+  ]
+}
+```
+
+`assets` is keyed by .NET runtime identifier, and `format` is `zip` or `tar.gz`. Releases are not sorted by version. There are no GitHub releases yet, so only the local index exists today.
+
 ## Pipeline and layout
 
 ```text
@@ -90,8 +168,9 @@ src/Rede.Compiler/
   Bytecode/                    The readable listing (redec dump)
   Diagnostics/                 Structured diagnostics with codes and source locations
 src/Rede.Compiler.Cli/         redec, the standalone tool
+eng/                           Packaging, local install, release index, and a stand-in for Reder
 tests/Rede.Compiler.Tests/     Golden, determinism, rejection, format and CLI tests; fixtures in Fixtures/
-docs/                          The bytecode format; hand-offs from Rede.Language
+docs/                          The bytecode format; hand-offs from Rede.Language and Reder
 ```
 
 Dependencies only point down the list: the CLI references the compiler, the compiler references the contracts, and the contracts reference nothing. The compiler doesn't reference Rede.Language.

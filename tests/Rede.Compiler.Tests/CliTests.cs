@@ -48,6 +48,17 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public void Compile_ignores_a_leading_byte_order_mark()
+    {
+        var ir = File.ReadAllBytes(Fixtures.HelloWorldIrPath);
+
+        var run = Run(["compile", "-"], [.. Encoding.UTF8.Preamble, .. ir]);
+
+        Assert.Equal(CliApp.Success, run.ExitCode);
+        Assert.Equal(Run(["compile", "-"], ir).Stdout, run.Stdout);
+    }
+
+    [Fact]
     public void Compile_without_debug_information()
     {
         var run = Run(["compile", "-", "--no-debug"], File.ReadAllBytes(Fixtures.HelloWorldIrPath));
@@ -78,9 +89,23 @@ public sealed class CliTests : IDisposable
 
         using var json = JsonDocument.Parse(run.Stderr);
         var diagnostic = Assert.Single(json.RootElement.EnumerateArray().ToList());
+        Assert.Equal(["code", "severity", "message", "symbol", "location"], PropertyNames(diagnostic));
+        Assert.Equal(
+            ["path", "start", "length", "startLine", "startColumn", "endLine", "endColumn"],
+            PropertyNames(diagnostic.GetProperty("location")));
         Assert.Equal("RC0005", diagnostic.GetProperty("code").GetString());
+        Assert.Equal("error", diagnostic.GetProperty("severity").GetString());
         Assert.Equal("app:Output Hello World", diagnostic.GetProperty("symbol").GetString());
         Assert.Equal(5, diagnostic.GetProperty("location").GetProperty("startLine").GetInt32());
+    }
+
+    [Fact]
+    public void Compile_without_diagnostics_writes_an_empty_json_array()
+    {
+        var run = Run(["compile", "-", "--format", "json"], File.ReadAllBytes(Fixtures.HelloWorldIrPath));
+
+        Assert.Equal(CliApp.Success, run.ExitCode);
+        Assert.Equal("[]\n", run.Stderr);
     }
 
     [Fact]
@@ -118,6 +143,7 @@ public sealed class CliTests : IDisposable
         var run = Run(["version", "--json"]);
 
         using var json = JsonDocument.Parse(run.Stdout);
+        Assert.Equal(["toolVersion", "bytecodeVersion", "irVersions"], PropertyNames(json.RootElement));
         Assert.Equal(0, json.RootElement.GetProperty("bytecodeVersion").GetInt32());
         Assert.Equal([1], json.RootElement.GetProperty("irVersions").EnumerateArray().Select(v => v.GetInt32()));
     }
@@ -137,6 +163,9 @@ public sealed class CliTests : IDisposable
         Assert.Equal(CliApp.UsageError, run.ExitCode);
         Assert.Contains("Usage:", run.Stderr, StringComparison.Ordinal);
     }
+
+    // Hosts rely on these names (README, "Contracts for hosts"): adding one is fine, renaming or removing one is not.
+    private static string[] PropertyNames(JsonElement element) => [.. element.EnumerateObject().Select(property => property.Name)];
 
     private static CliRun Run(string[] args, byte[]? stdin = null)
     {
