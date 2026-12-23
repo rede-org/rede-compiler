@@ -1,0 +1,109 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Rede.Compiler.Contracts.Bytecode;
+
+namespace Rede.Compiler.Bytecode;
+
+/// <summary>A readable listing of a bytecode module, for inspection and golden tests. Lines end with "\n".</summary>
+public static class BytecodeListing
+{
+    private const int InstructionColumnWidth = 44;
+
+    public static string Format(BytecodeModule module)
+    {
+        ArgumentNullException.ThrowIfNull(module);
+        var text = new StringBuilder();
+        Line(text, 0, $"redebc {module.BytecodeVersion} (IR {module.IrVersion}, language {module.LanguageVersion})");
+
+        foreach (var capability in module.Capabilities)
+        {
+            Line(text, 0, $"capability {capability.Id}@{capability.Version}");
+        }
+
+        var debugSymbols = module.Debug?.Symbols
+            .GroupBy(symbol => symbol.Id, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal)
+            ?? [];
+
+        foreach (var type in module.Types)
+        {
+            var kind = type.Kind == BytecodeDataTypeKind.Context ? "context" : "record";
+            Line(text, 0, $"{kind} {type.Id}{SourceSuffix(module, debugSymbols.GetValueOrDefault(type.Id)?.Location)}");
+            foreach (var field in type.Fields)
+            {
+                var primary = field.IsPrimary ? " (primary)" : "";
+                var defaultValue = field.Default is { } value ? FormatConstant(value) : "default instance";
+                Line(text, 1, $"field {field.Name} : {field.Type}{primary} = {defaultValue}");
+            }
+        }
+
+        foreach (var operation in module.Operations)
+        {
+            var debug = debugSymbols.GetValueOrDefault(operation.Id);
+            var external = operation.IsExternal ? " (external)" : "";
+            Line(text, 0, $"operation {operation.Id}{external}{SourceSuffix(module, debug?.Location)}");
+            foreach (var parameter in operation.Parameters)
+            {
+                Line(text, 1, $"parameter {parameter.Name} : {parameter.Type}");
+            }
+
+            foreach (var qualification in operation.Qualifications)
+            {
+                Line(text, 1, qualification is WhenInitializedQualification ? "when initialized" : "unknown qualification");
+            }
+
+            foreach (var ordering in operation.Ordering)
+            {
+                Line(text, 1, $"{ordering.Relation} {ordering.Operation}");
+            }
+
+            if (operation.Body.Count > 0)
+            {
+                Line(text, 1, "body");
+                for (var index = 0; index < operation.Body.Count; index++)
+                {
+                    var instruction = string.Create(CultureInfo.InvariantCulture, $"{index:D4}  {FormatInstruction(operation.Body[index])}");
+                    var location = debug is not null && index < debug.Instructions.Count ? debug.Instructions[index] : null;
+                    var source = SourceSuffix(module, location);
+                    Line(text, 2, source.Length == 0 ? instruction : instruction.PadRight(InstructionColumnWidth - 2) + "  " + source.TrimStart());
+                }
+            }
+        }
+
+        return text.ToString();
+    }
+
+    private static string FormatInstruction(BytecodeInstruction instruction) => instruction switch
+    {
+        PushInstruction push => $"push {FormatValue(push.Value)}",
+        AsInstruction asInstruction => $"as {asInstruction.Context}",
+        EvaluateInstruction => "evaluate",
+        _ => "unknown",
+    };
+
+    private static string FormatValue(BytecodeValue value) => $"{value.Type} {FormatConstant(value)}";
+
+    /// <summary>The value alone: strings quoted and escaped as in JSON, other values in their canonical form.</summary>
+    private static string FormatConstant(BytecodeValue value) => value.Type == BuiltInTypes.String
+        ? JsonSerializer.Serialize(value.Value, ListingJsonContext.Default.String)
+        : value.Value;
+
+    /// <summary><c>"  ; path(line,column)"</c>, or empty without debug information.</summary>
+    private static string SourceSuffix(BytecodeModule module, BytecodeLocation? location)
+    {
+        var documents = module.Debug?.Documents;
+        if (location is null || documents is null || location.Document < 0 || location.Document >= documents.Count)
+        {
+            return "";
+        }
+
+        return string.Create(CultureInfo.InvariantCulture, $"  ; {documents[location.Document].Path}({location.StartLine},{location.StartColumn})");
+    }
+
+    private static void Line(StringBuilder text, int indent, string line) =>
+        text.Append(' ', indent * 2).Append(line).Append('\n');
+}
+
+[System.Text.Json.Serialization.JsonSerializable(typeof(string))]
+internal sealed partial class ListingJsonContext : System.Text.Json.Serialization.JsonSerializerContext;

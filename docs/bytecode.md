@@ -1,0 +1,108 @@
+# The `.redebc` bytecode format
+
+What Rede.Compiler produces and target runtimes consume. Runtimes (such as Rede.Net) may reference `Rede.Compiler.Contracts`, which has the model, the reader and writer, and the validator, or implement this document themselves.
+
+**Status:** version **0**, provisional. Version 0 is a readable JSON encoding of the bytecode model, so every step of the toolchain can be inspected. The model is the contract: a compact binary encoding of the same model will follow, and transpilers to target-language source will consume the same model as interpreters do.
+
+## Principles
+
+- **Target-independent and high-level.** Contexts, operations, qualifications, ordering and `evaluate` stay visible. Each runtime implements selection and evaluation itself, following Rede.Language's [Execution Semantics](https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md). The bytecode says *what* an operation does, not how a target matches operations to contexts.
+- **Symbol ids everywhere.** Declarations are referenced by the IR's program-wide symbol ids, `"<origin>:<name>"` (for example `rede.console:Console Message`). Bindings for external operations are registered under the same ids.
+- **Deterministic.** The same IR and options always give the same bytes: UTF-8 without a byte-order mark, two-space indentation, `\n` line endings, a final newline, and declarations in IR order.
+- **Debug information is separate.** The `debug` section maps declarations and instructions back to source. Removing it never changes behavior.
+
+## Module
+
+| Property | Meaning |
+|---|---|
+| `format` | Always `"redebc"`. |
+| `bytecodeVersion` | The format version (`0`). Readers must refuse versions they don't know. |
+| `irVersion` | The IR version the module was compiled from. |
+| `languageVersion` | The Rede language version the program was analyzed against. |
+| `capabilities` | `{ id, version }` for each capability the program uses. |
+| `types` | Context and record types, in IR order (contexts first). |
+| `operations` | Operations, in IR order. |
+| `debug` | Optional; see below. |
+
+Readers ignore properties they don't know: additive, optional properties don't change the version.
+
+### Types
+
+`{ id, kind: "context" | "record", fields: [...] }`. Each field is `{ name, type, isPrimary, default }`:
+
+- `type` is a built-in type (`Int`, `String`) or a **record's** symbol id. Contexts never nest (S-MODEL-1).
+- `isPrimary` marks the primary value, named `itself`. A type has at most one.
+- `default` is `{ type, value }` for built-in types: the effective default (S-STATE-1), with `value` in canonical text form (`Int`: an optional `-` and decimal digits). It is absent for record-typed fields, which means that record's own default instance (built recursively; records never contain themselves).
+
+### Operations
+
+`{ id, parameters, qualifications, ordering, isExternal, body }`:
+
+- `parameters`: `{ name, type }`, where `type` is a context's symbol id, in declaration order.
+- `qualifications`: `{ "kind": "whenInitialized" }` (S-INIT-1). More kinds come with the language.
+- `ordering`: `{ relation: "before" | "after", operation: <symbol id> }`.
+- `isExternal`: a capability's binding supplies the body (S-CAP-1). External operations have an empty `body`.
+- `body`: instructions, run in order on an operand stack that is empty at the start and the end.
+
+### Instructions
+
+The discriminator is `op`.
+
+| `op` | Operands | Stack | Meaning |
+|---|---|---|---|
+| `push` | `value: { type, value }` | … → …, value | Pushes a constant of a built-in type. |
+| `as` | `context: <symbol id>` | …, value → …, instance | `value as Context` (S-AS-1): a new instance whose primary value is the value and whose other data are at their defaults. |
+| `evaluate` | — | …, instance → … | `evaluate` (S-EVAL-1): performs every operation the instance qualifies, and waits until all have finished. |
+
+### Debug section
+
+`{ documents: [{ path, origin }], symbols: [{ id, name, location, instructions }] }`
+
+- `documents` lists source documents as the IR names them. Locations refer to them by index.
+- `symbols` has one entry per declaration, in module order. `instructions` has the location of each body instruction by index (null where there is none). It is empty for types and external operations.
+- A location is `{ document, start, length, startLine, startColumn, endLine, endColumn }`: lines and columns are 1-based, and offsets and columns count UTF-16 code units, as in the IR.
+
+## Validation
+
+A valid module satisfies the following (`BytecodeValidator` checks all of it). Runtimes should validate before running.
+
+- Symbol ids are unique across types and operations, and capability ids are unique.
+- Field types and defaults are consistent (see Types). No type contains itself.
+- Parameter types are contexts. Ordering references name operations.
+- External operations have no body and come from a capability listed in `capabilities`.
+- Every body is stack-correct: `as` receives a value matching the context's primary value type, `evaluate` receives a context instance, and nothing is left over.
+- Debug entries name declared symbols, map as many instructions as the body has, and refer to existing documents.
+
+## Example: hello world
+
+```rede
+Output Hello World ::
+    operation when initialized?
+        evaluate "Hello World!" as Console Message.
+```
+
+The `redec dump` listing:
+
+```text
+redebc 0 (IR 1, language 0.1)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; …/console.rede(4,1)
+  field itself : String (primary) = ""
+operation rede.console:Write Console Message (external)  ; …/console.rede(7,1)
+  parameter message : rede.console:Console Message
+operation app:Output Hello World  ; …/main.rede(3,1)
+  when initialized
+  body
+    0000  push String "Hello World!"            ; …/main.rede(5,18)
+    0001  as rede.console:Console Message       ; …/main.rede(5,18)
+    0002  evaluate                              ; …/main.rede(5,9)
+```
+
+The full file is [`tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc`](../tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc).
+
+## Open
+
+- **Separately compiled units**, linked by symbol id at load time, so Reder can recompile only what changed (per declaration or per document). Version 0 is one module per program.
+- **A compact binary encoding** of the same model (interned symbol ids, indexed constants).
+- **Lowering further** for native targets, if needed, without losing the high-level form translators use.
+- **The runtime–binding contract** (version 0 for hello world: "external operation `<symbol id>` given these context values", for example `{ "message": { "itself": "Hello World!" } }`), to be specified with Rede.Net.

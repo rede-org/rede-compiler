@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The compiler: analyzed IR (JSON, from Rede.Language) in, .redebc bytecode out. Hosts (Reder, the CLI) call
+    RedeCompiler.Compile directly. It doesn't reference Rede.Language: it implements the documented IR JSON itself.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <RootNamespace>Rede.Compiler</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Rede.Compiler.Contracts/Rede.Compiler.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Rede.Compiler.Tests" />
+  </ItemGroup>
+
+</Project>
