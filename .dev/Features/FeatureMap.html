@@ -67,6 +67,7 @@
     <tr><td>Operations that run <code>when initialized</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L002_Operations.html">L002</a></td></tr>
     <tr><td>Operations with a context parameter</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L002_Operations.html">L002</a></td></tr>
     <tr><td><code>evaluate</code>, one or several in a body</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
+    <tr><td><code>evaluate &lt;a, b&gt;</code>, several contexts together</td><td><span class="chip yes">yes</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
     <tr><td><code>String</code> literals and <code>as</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
     <tr><td><code>Int</code> literals in statements</td><td><span class="chip">no</span> <code>RL1009</code></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
     <tr><td>Capabilities and external operations</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L004_Capabilities.html">L004</a></td></tr>
@@ -75,7 +76,7 @@
     <tr><td>Context instances and field access in expressions</td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
     <tr><td>Behaviors and compositions</td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
   </table></div>
-  <p class="small"><b>Provisional</b> means the construct's IR shape is at least partly defined, and Rede.Language will produce it once its grammar is. The Rede.Language column was checked on 2026-12-24 by running its <code>hello-world-parsing</code> branch. What each construct means is defined in Rede.Language's <a href="https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md">Execution Semantics</a>.</p>
+  <p class="small"><b>Provisional</b> means the construct's IR shape is at least partly defined, and Rede.Language will produce it once its grammar is. The Rede.Language column was checked on 2026-12-24 by running it. What each construct means is defined in Rede.Language's <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>.</p>
 </section>
 
 <section id="language-features">
@@ -108,6 +109,7 @@
   <p>Known work with no feature yet. Each gets an ID when its design starts.</p>
   <div class="scroll"><table>
     <tr><th>Work</th><th>What it is</th><th>Waiting on</th></tr>
+    <tr><td>Evaluating several contexts together</td><td>Bytecode for <code>evaluate &lt;a, b&gt;</code>, so that operations with several parameters can occur (S-EVAL-2).</td><td>The bytecode's design, which Rede.Net has to support too</td></tr>
     <tr><td>Separately compiled units</td><td>Compiling a declaration on its own and linking by symbol id at load time, so that a change recompiles only what it affects.</td><td>Design. Version 0 is one module per program.</td></tr>
     <tr><td>Binary encoding</td><td>A compact form of the same bytecode model, in place of version 0's readable JSON.</td><td>The format settling</td></tr>
     <tr><td>Lowering for native targets</td><td>A lower-level form for native output, without losing the high-level form that translators use.</td><td>A native target that needs it</td></tr>
@@ -123,7 +125,7 @@
     <li><b>Stages</b> are In design, Planned, Implemented and Replaced. A replaced feature's page stays, and points to the feature that replaced it.</li>
     <li><b>A page starts as the plan and becomes the record.</b> Once its feature is implemented, it describes what exists and has no open questions. When later work changes that behaviour, the page is updated.</li>
     <li><b>Every page has the same parts:</b> Summary, Behaviour, How it works, and Record. It can be understood without reading other feature pages.</li>
-    <li><b>Each fact has one home.</b> Rede.Language defines what a construct means, and <a href="../../docs/bytecode.md">bytecode.md</a> defines the file format. Pages here link to both.</li>
+    <li><b>Each fact has one home.</b> Rede.Language defines what a construct means, and <a href="../Reference/Bytecode.md">Bytecode.md</a> defines the file format. Pages here link to both. The <a href="../Reference/Walkthrough.md">walkthrough</a> takes a program through every step by hand.</li>
     <li><b>Files</b> are named <code>&lt;ID&gt;_&lt;Name&gt;.html</code> and share <code>features.css</code>. Diagrams are inline SVG, so pages work offline.</li>
   </ul>
 </section>

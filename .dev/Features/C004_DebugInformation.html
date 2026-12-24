@@ -11,7 +11,7 @@
 <header>
   <h1>C004 · Debug information</h1>
   <p>Stage: <b>implemented</b>, for bytecode version 0.</p>
-  <p class="small">Part of the module that <a href="C003_BytecodeOutput.html">C003 · Bytecode output and self-checking</a> writes. The layout is specified in <a href="../../docs/bytecode.md">bytecode.md</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+  <p class="small">Part of the module that <a href="C003_BytecodeOutput.html">C003 · Bytecode output and self-checking</a> writes. The layout is specified in <a href="../Reference/Bytecode.md">Bytecode.md</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
 </header>
 
 <section id="summary">
@@ -46,7 +46,7 @@
     <figcaption>Hello world's body. Instructions and locations are matched by position.</figcaption>
   </figure>
   <p>The listing from <code>redec dump</code> shows the result. Everything after a semicolon comes from the debug section:</p>
-<pre><code>operation app:Output Hello World  ; main.rede(3,1)
+<pre><code>operation $app:Output Hello World  ; main.rede(3,1)
   when initialized
   body
     0000  push String "Hello World!"            ; main.rede(5,18)
@@ -58,7 +58,7 @@
     <li><b>Capabilities are included.</b> A location in a capability's own source works like any other.</li>
   </ul>
   <h3>Leaving it out</h3>
-  <p><code>redec compile --no-debug</code>, or <code>IncludeDebugInfo = false</code> in the API, leaves the section out. The rest of the file is identical. For hello world, the file shrinks from 3,295 bytes to 1,336. Without it, errors can still name an operation by its symbol id, but can't say where it is in the source.</p>
+  <p><code>redec compile --no-debug</code>, or <code>IncludeDebugInfo = false</code> in the API, leaves the section out. The rest of the file is identical. For hello world, the file shrinks from 3,298 bytes to 1,337. Without it, errors can still name an operation by its symbol id, but can't say where it is in the source.</p>
 </section>
 
 <section id="how-it-works">

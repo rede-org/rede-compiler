@@ -11,7 +11,7 @@
 <header>
   <h1>L004 · Capabilities and external operations</h1>
   <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0.</p>
-  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a> and <a href="L002_Operations.html">L002 · Operations and <code>when initialized</code></a>. Language rule: S-CAP-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a> and <a href="L002_Operations.html">L002 · Operations and <code>when initialized</code></a>. Language rule: S-CAP-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
 </header>
 
 <section id="summary">
@@ -89,7 +89,7 @@ operation rede.console:Write Console Message (external)
   <ul>
     <li><b>Versions are recorded, not checked.</b> The compiler copies each capability's version. Deciding whether a binding suits it is the runtime's job.</li>
     <li><b>A missing binding shows only when running.</b> The compiler doesn't know which bindings a runtime has, so it can't warn about one.</li>
-    <li><b>The contract between runtimes and bindings is at version 0.</b> Rede.Net defines it, in its <code>docs/binding-contract.md</code>.</li>
+    <li><b>The contract between runtimes and bindings is at version 0.</b> Rede.Net defines it, on its <a href="https://github.com/rede-org/rede.net/blob/main/.dev/Features/N004_CapabilityBindings.html">capability bindings page</a>.</li>
   </ul>
   <h3>Decisions</h3>
   <ul>

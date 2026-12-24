@@ -6,7 +6,7 @@ namespace Rede.Compiler.Contracts.Bytecode;
 //
 // A module is target-independent and high-level: context and record types, operations with their parameters,
 // qualifications and ordering, and operation bodies as a short sequence of stack instructions. Runtimes implement
-// evaluation and selection themselves (docs/language/semantics.md in Rede.Language); the bytecode states *what*
+// evaluation and selection themselves (.dev/Language/Semantics.md in Rede.Language); the bytecode states *what*
 // each operation does, not how a target matches operations to contexts.
 //
 // Everything is referred to by symbol id ("<origin>:<name>", e.g. "rede.console:Console Message"), the same ids the

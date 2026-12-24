@@ -2,7 +2,7 @@
 
 Rede.Compiler compiles analyzed Rede programs into Rede bytecode (`.redebc`). Its input is the **analyzed IR** that Rede.Language emits: a complete, target-independent program whose names, types and rules have already been resolved and checked. Its output is a compact, static, target-independent form that target runtimes run or translate.
 
-What it does today, feature by feature, is in the [feature map](.dev/Features/FeatureMap.html) (open it in a browser).
+What it does today, feature by feature, is in the [feature map](.dev/Features/FeatureMap.html) (open it in a browser). To take your own program from source to a run, follow the [walkthrough](.dev/Reference/Walkthrough.md).
 
 ## Role in the toolchain
 
@@ -14,25 +14,23 @@ What it does today, feature by feature, is in the [feature map](.dev/Features/Fe
 ```
 
 - **Rede.Language** answers *what the program means*. It parses, resolves names, checks types and rules, computes defaults, and emits the analyzed IR plus diagnostics. Capability declarations tell it what a program can use, without their implementations.
-- **Reder** (the Semantic Development Environment) orchestrates. It runs `rede-lang`, keeps the IR in memory, passes it to Rede.Compiler, and runs the result on a target runtime with that runtime's bindings.
+- **Reder** (the Semantic Development Environment) orchestrates. It runs `rede-lang`, keeps the IR in memory, passes it to the installed `redec`, and runs the result on a target runtime with that runtime's bindings.
 - **Rede.Compiler** answers *how the program executes*. It validates the IR, lowers it, and writes `.redebc`. It never parses Rede source and never repeats semantic analysis.
-- **A target runtime** (one per target, e.g. Rede.Net for C#) loads bytecode, implements the [Execution Semantics](https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md) exactly, and hosts **capability bindings**: per-target implementations of capabilities' external operations. Everything package-specific is a binding; the compiler has no plugins.
+- **A target runtime** (one per target, e.g. Rede.Net for C#) loads bytecode, implements the [Execution Semantics](https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md) exactly, and hosts **capability bindings**: per-target implementations of capabilities' external operations. Everything package-specific is a binding; the compiler has no plugins.
 
-The projects share **only documented formats**: the IR (Rede.Language's) and `.redebc` ([docs/bytecode.md](docs/bytecode.md), this project's). Any tool that produces valid IR can use the compiler.
-
-Hand-offs from Rede.Language: [docs/handoffs/Rede.Compiler.md](docs/handoffs/Rede.Compiler.md) (what the compiler receives and owns) and [docs/handoffs/Hello-World-End-to-End.md](docs/handoffs/Hello-World-End-to-End.md) (hello world through every piece, with checks). Hand-off from Reder: [docs/handoffs/Reder.md](docs/handoffs/Reder.md) (using `redec` as an installed tool). When Rede.Language's hand-offs disagree with its own docs, Rede.Language's docs win.
+The projects share **only documented formats**: the IR (Rede.Language's) and `.redebc` ([Bytecode.md](.dev/Reference/Bytecode.md), this project's). Any tool that produces valid IR can use the compiler.
 
 ## Input: the analyzed IR
 
-- **How it arrives:** as JSON. Reder passes the IR it holds from `rede/analyze` in process (`RedeCompiler.Compile`) or through `redec compile -` on stdin. From the command line, `rede-lang analyze … --emit-ir out.ir.json` writes it to a file.
+- **How it arrives:** as JSON. a host such as Reder pipes the IR it holds from `rede/analyze` to `redec compile -` on stdin. A .NET host can also compile in process (`RedeCompiler.Compile`). From the command line, `rede-lang analyze … --emit-ir out.ir.json` writes it to a file.
 - **Versions:** the compiler checks `irVersion` (currently `1`) before reading anything else and refuses versions it doesn't know.
 - **Only complete programs:** IR with `isComplete: false` comes from a program with errors. It exists for editors and is always refused.
-- **Identity:** declarations are referenced by symbol id, `"<origin>:<name>"`, where the origin is `app` or a capability id (`rede.console:Console Message`). Bytecode, bindings and debug information use the same ids.
+- **Identity:** declarations are referenced by symbol id, `"<origin>:<name>"`, where the origin is `$app` for the application or a capability id (`rede.console:Console Message`). Bytecode, bindings and debug information use the same ids.
 - **What can be compiled today:** the [feature map](.dev/Features/FeatureMap.html) lists each language construct, whether Rede.Language produces it and whether the compiler compiles it, with a page on how each works. Constructs the compiler doesn't support yet are refused with `RC0006`. Rede leans on declarative selection (operations qualified by contexts and circumstances) rather than traditional control flow, so the compiler follows the IR's constructs as the language defines them.
 
 ## Output: `.redebc`
 
-[docs/bytecode.md](docs/bytecode.md) specifies the format. In short:
+[Bytecode.md](.dev/Reference/Bytecode.md) specifies the format. In short:
 
 - **High-level and target-independent:** types, operations, qualifications and ordering stay visible. Operation bodies are a few stack instructions (`push`, `as`, `evaluate`), and each runtime implements selection and evaluation.
 - **Version 0 is readable JSON**, so every step can be inspected. The model is the contract: a compact binary encoding of the same model follows once the format settles.
@@ -68,13 +66,13 @@ foreach (var d in result.Diagnostics) Show(d);       // code, severity, message,
 
 | Code | Meaning |
 |---|---|
-| `RC0001` | The input isn't readable IR JSON. |
+| `RC0001` | The input isn't readable IR JSON, or has `null` where the IR needs a value. |
 | `RC0002` | Unsupported IR version. |
 | `RC0003` | Incomplete program (analysis reported errors). |
 | `RC0004` | Duplicate symbol id. |
 | `RC0005` | Unresolved reference (type, context or operation). |
 | `RC0006` | Valid IR that can't be compiled yet. |
-| `RC0007` | Inconsistent program (a value unsuited to its type, an external operation with a body, …). |
+| `RC0007` | Inconsistent program (a value unsuited to its type, a repeated field name, a record that contains itself, …). |
 | `RC9001` | The compiler produced invalid bytecode: a compiler bug. |
 
 ### Installing locally
@@ -122,7 +120,7 @@ One JSON object on stdout, with exit code `0`:
 - **Exceptions:** incorrect usage, and files that can't be read or written, are reported as plain text starting with `error: `, even with `--format json`. If only writing the output fails, that text follows the diagnostics line.
 
 ```json
-[{"code":"RC0005","severity":"error","message":"...","symbol":"app:Output Hello World","location":{"path":"main.rede","start":165,"length":33,"startLine":5,"startColumn":18,"endLine":5,"endColumn":51}}]
+[{"code":"RC0005","severity":"error","message":"...","symbol":"$app:Output Hello World","location":{"path":"main.rede","start":165,"length":33,"startLine":5,"startColumn":18,"endLine":5,"endColumn":51}}]
 ```
 
 | Property | Meaning |
@@ -172,8 +170,8 @@ src/Rede.Compiler/
 src/Rede.Compiler.Cli/         redec, the standalone tool
 eng/                           Packaging, local install, release index, and a stand-in for Reder
 tests/Rede.Compiler.Tests/     Golden, determinism, rejection, format and CLI tests; fixtures in Fixtures/
-docs/                          The bytecode format; hand-offs from Rede.Language and Reder
 .dev/Features/                 The feature map, and a page for each language and compiler feature
+.dev/Reference/                The bytecode format, and the walkthrough from source to a run
 ```
 
 Dependencies only point down the list: the CLI references the compiler, the compiler references the contracts, and the contracts reference nothing. The compiler doesn't reference Rede.Language.
@@ -189,8 +187,8 @@ Dependencies only point down the list: the CLI references the compiler, the comp
 
 - **Separately compiled units**, linked by symbol id at load time. Reder re-analyzes the whole program (it's cheap), compares declarations, and recompiles a declaration only if it or anything it transitively depends on (`dependsOn`) changed.
 - **Stable symbol identity** that survives renames (open in Rede.Language).
-- **The runtime–binding contract**, defined independently of any language, with Rede.Net.
-- **Operations' semantics** (conditions, selection, ordering, termination, concurrency) as Rede.Language settles them. These shape the instructions and qualifications the bytecode needs.
+- **Evaluating several contexts together** (`evaluate <a, b>`). Rede.Language analyzes it; the bytecode needs a form for it, which Rede.Net has to support too.
+- **Operations' semantics** (further conditions, stated ordering) as Rede.Language settles them. These shape the instructions and qualifications the bytecode needs.
 
 ## Requirements
 

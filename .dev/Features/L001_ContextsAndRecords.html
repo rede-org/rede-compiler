@@ -11,7 +11,7 @@
 <header>
   <h1>L001 · Contexts and records</h1>
   <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0.</p>
-  <p class="small">Used by: every other language feature. Language rules: S-MODEL-1 and S-STATE-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+  <p class="small">Used by: every other language feature. Language rules: S-MODEL-1 and S-STATE-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
 </header>
 
 <section id="summary">
@@ -28,15 +28,15 @@ Position :: a location by Int and Int : context x[-1], y[-1].
 Point :: Int, Int : record x, y.
 Segment :: from one Point to another Point : context start, finish.</code></pre>
   <p><code>redec dump</code> shows what they become:</p>
-<pre><code>context app:Counter
+<pre><code>context $app:Counter
   field itself : Int (primary) = 5
-context app:Position
+context $app:Position
   field x : Int = -1
   field y : Int = -1
-context app:Segment
-  field start : app:Point = default instance
-  field finish : app:Point = default instance
-record app:Point
+context $app:Segment
+  field start : $app:Point = default instance
+  field finish : $app:Point = default instance
+record $app:Point
   field x : Int = 0
   field y : Int = 0</code></pre>
   <h3>Fields and their types</h3>
@@ -82,7 +82,7 @@ record app:Point
   <h2>How it works</h2>
   <p><b>In the IR,</b> contexts and records arrive as two lists of the same shape. Rede.Language has already worked out each field's effective default, so the compiler never has to know whether it was written in the source or inherited from the type.</p>
   <p><b>Validation</b> first indexes every declaration by symbol id, so the order of declarations doesn't matter. It then checks each field against that index. Last, it follows each record's fields to see whether they lead back to it. A record that contained itself could never finish building its default instance.</p>
-  <p><b>Lowering</b> writes one list of types: contexts first, then records, each in IR order. Each type keeps its symbol id, such as <code>app:Counter</code>, and is marked as a context or a record. Descriptions are left out because they are for people and tools. Declared names go only into the debug section.</p>
+  <p><b>Lowering</b> writes one list of types: contexts first, then records, each in IR order. Each type keeps its symbol id, such as <code>$app:Counter</code>, and is marked as a context or a record. Descriptions are left out because they are for people and tools. Declared names go only into the debug section.</p>
   <p><b>The final check</b> applies the same rules to the finished bytecode, so a runtime that uses it is protected from a damaged or hand-written file too.</p>
   <p><b>A runtime</b> has to build a fresh record for each field that needs one. Two instances must never share a record.</p>
 </section>

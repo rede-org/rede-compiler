@@ -3,7 +3,7 @@
   <!--
     The .redebc bytecode format: its model, version, encoding, and load-time validation. No compiler logic lives
     here. Target runtimes (e.g. Rede.Net) may reference this package or implement the documented format
-    (docs/bytecode.md) themselves.
+    (.dev/Reference/Bytecode.md) themselves.
   -->
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>

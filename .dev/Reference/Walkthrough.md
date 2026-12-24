@@ -1,6 +1,6 @@
-# Walkthrough: your own `.rede` file to `.redebc`, by hand
+# Walkthrough: your own `.rede` file to a run, by hand
 
-You take Reder's place: you write a Rede program, analyze it with `rede-lang`, compile the IR with `redec`, and inspect what each step produced. Part A uses the command-line tools one step at a time. Part B does what Reder does (the language server, with the IR passed in memory) using a script, and checks that both routes give identical bytecode.
+You take Reder's place: you write a Rede program, analyze it with `rede-lang`, compile the IR with `redec`, inspect what each step produced, and run the result with `rede-net`. Steps 1 to 8 use the command-line tools one at a time. Step 9 does what Reder does (the language server, with the IR passed in memory) using a script, and checks that both routes give identical bytecode.
 
 Commands are Windows PowerShell (5.1 or 7). They assume your repositories are in `$HOME\Repos`; adjust the first block if not.
 
@@ -12,6 +12,8 @@ Commands are Windows PowerShell (5.1 or 7). They assume your repositories are in
 $Repos    = "$HOME\Repos"
 $RedeLang = "$env:LOCALAPPDATA\Rede\toolchains\rede-lang\0.1.0\rede-lang.exe"
 $Redec    = "$Repos\Rede.Compiler\src\Rede.Compiler.Cli\bin\Debug\net11.0\redec.exe"
+$RedeNet  = "$env:LOCALAPPDATA\Rede\runtimes\rede.net\0.1.0\rede-net.exe"
+$Console  = "$env:LOCALAPPDATA\Rede\bindings\rede.net.console\0.1.0"
 ```
 
 1. **rede-lang**, installed the way Reder installs it:
@@ -27,7 +29,12 @@ $Redec    = "$Repos\Rede.Compiler\src\Rede.Compiler.Cli\bin\Debug\net11.0\redec.
    dotnet build "$Repos\Rede.Compiler\Rede.Compiler.slnx"
    & $Redec version                  # redec 0.1.0 (bytecode 0, IR 1)
    ```
-3. If PowerShell refuses to run `.ps1` scripts (Part B), allow them for this window only:
+3. **rede-net** and its console binding, for step 8, installed from Rede.Net:
+   ```powershell
+   Push-Location "$Repos\Rede.Net"; ./eng/install-local.ps1; Pop-Location
+   & $RedeNet version                # rede-net 0.1.0
+   ```
+4. If PowerShell refuses to run `.ps1` scripts, allow them for this window only:
    ```powershell
    Set-ExecutionPolicy -Scope Process Bypass
    ```
@@ -66,12 +73,18 @@ Create `main.rede` in any editor (VS Code saves UTF-8 without a byte-order mark)
 
 Counter :: an Int that counts : context itself[5].
 
+Note :: a String of text : context.
+
 Say Hello :: operation when initialized?
     evaluate "Hello from my own file!" as Console Message.
 
 Say More :: operation when initialized?
     evaluate "Two messages," as Console Message,
-    evaluate "one operation." as Console Message.
+    evaluate "one operation." as Console Message,
+    evaluate "Anything" as Note.
+
+Reply :: answers a Note : operation <note>?
+    evaluate "A note was evaluated." as Console Message.
 '@)
 ```
 
@@ -84,9 +97,10 @@ Say More :: operation when initialized?
 | Context whose primary value is the type itself | `Counter :: Int : context itself[5].` |
 | Record (plain data inside contexts) | `Point :: Int, Int : record x, y.` and `Segment :: from one Point to another Point : context start, finish.` |
 | Operation at startup | `Name :: operation when initialized? evaluate "text" as Console Message.` |
+| Operation that occurs when a context is evaluated | `Reply :: answers a Note : operation <note>? evaluate "text" as Console Message.` |
 | Several statements | separate them with `,` and end with `.` |
 
-The [feature map](../.dev/Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, an `Int` literal in a statement (`evaluate 7 as Score`) gives `RL1009`.
+The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, an `Int` literal in a statement (`evaluate 7 as Score`) gives `RL1009`.
 
 ## 3. Check: diagnostics only
 
@@ -105,9 +119,9 @@ This prints the analyzed program as a tree: capabilities, documents, your contex
 ```powershell
 notepad out\program.ir.json
 ```
-Things to look for: `"irVersion": 1`, `"isComplete": true`, symbol ids such as `"app:Say Hello"` and `"rede.console:Console Message"`, each declaration's `dependsOn`, and source locations.
+Things to look for: `"irVersion": 1`, `"isComplete": true`, symbol ids such as `"$app:Say Hello"` and `"rede.console:Console Message"`, each declaration's `dependsOn`, and source locations.
 
-> The `out` folder must exist: `rede-lang` 0.1.0 fails with an internal error (exit code 3) if it doesn't. Step 1 created it.
+> If `rede-lang` stops with `internal error: … DirectoryNotFoundException`, it was installed before 2026-12-24 and doesn't create a missing `out` folder. Reinstall it (step 0).
 
 ## 5. Compile: IR to bytecode
 
@@ -121,28 +135,34 @@ Expect `Wrote out\program.redebc` and exit code 0.
 ```powershell
 & $Redec dump out\program.redebc
 ```
-For the program above:
+For the program above (shortened):
 ```text
 redebc 0 (IR 1, language 0.1)
 capability rede.console@0.1.0
 context rede.console:Console Message  ; capabilities/console/console.rede(4,1)
   field itself : String (primary) = ""
-context app:Counter  ; main.rede(3,1)
+context $app:Counter  ; main.rede(3,1)
   field itself : Int (primary) = 5
 operation rede.console:Write Console Message (external)  ; capabilities/console/console.rede(7,1)
   parameter message : rede.console:Console Message
-operation app:Say Hello  ; main.rede(5,1)
+…
+operation $app:Say Hello  ; main.rede(7,1)
   when initialized
   body
-    0000  push String "Hello from my own file!"  ; main.rede(6,14)
-    0001  as rede.console:Console Message       ; main.rede(6,14)
-    0002  evaluate                              ; main.rede(6,5)
-operation app:Say More  ; main.rede(8,1)
-  ...
+    0000  push String "Hello from my own file!"  ; main.rede(8,14)
+    0001  as rede.console:Console Message       ; main.rede(8,14)
+    0002  evaluate                              ; main.rede(8,5)
+…
+operation $app:Reply  ; main.rede(15,1)
+  parameter note : $app:Note
+  body
+    0000  push String "A note was evaluated."   ; main.rede(16,14)
+    0001  as rede.console:Console Message       ; main.rede(16,14)
+    0002  evaluate                              ; main.rede(16,5)
 ```
-Each operation body is a few stack instructions: push the string, turn it into a `Console Message` (`as`), then `evaluate` it. A runtime will select `Write Console Message` for that evaluation and call the console binding. The `; file(line,column)` comments come from the debug section.
+Each operation body is a few stack instructions: push the string, turn it into a `Console Message` (`as`), then `evaluate` it. A runtime selects `Write Console Message` for that evaluation and calls the console binding. `Reply` has a parameter instead of `when initialized`, so it occurs when a `Note` is evaluated. The `; file(line,column)` comments come from the debug section.
 
-The file itself is readable JSON (version 0 of the format, specified in `docs/bytecode.md`):
+The file itself is readable JSON (version 0 of the format, specified in [Bytecode.md](Bytecode.md)):
 ```powershell
 notepad out\program.redebc
 ```
@@ -178,7 +198,23 @@ notepad out\program.redebc
 & $Redec compile out\broken.ir.json --format json
 ```
 
-## 8. As Reder: language server and IR in memory
+## 8. Run it
+
+```powershell
+& $RedeNet run out\program.redebc $Console; "exit code $LASTEXITCODE"
+```
+The last argument is the folder of the binding that performs the console capability's operations. Expect exit code 0 and:
+```text
+Hello from my own file!
+Two messages,
+one operation.
+A note was evaluated.
+```
+Which of the two startup operations goes first is unspecified, though it's the same on every run.
+
+Add `--trace` to see each operation occur and what caused it. Leave out `$Console`, and the run stops with an error that names the operation without a binding.
+
+## 9. As Reder: language server and IR in memory
 
 Reder doesn't use files between the tools. It runs `rede-lang server --stdio` (JSON-RPC), sends the sources inline, keeps the returned IR in memory, and passes it to the compiler. `eng/reder-standin.ps1` does the same and reports each step:
 
@@ -195,14 +231,7 @@ Expect these steps: 1. read the project, 2. start the server (`initialize`), 3. 
 (Get-FileHash out\cli.redebc).Hash -eq (Get-FileHash out\program.redebc).Hash      # True
 ```
 
-Misspell `Console Message` again and rerun the script: step 3 shows `RL2008` with its line and column, and step 5 says *Build refused*. That's the behavior the Reder checklist expects (build disabled while the IR is incomplete).
-
-## 9. Next: running it
-
-Running the bytecode needs a target runtime, which Rede.Net is to provide (see `docs/handoffs/Rede.Net.md`). Once it exists, the last step will be along the lines of:
-```powershell
-rede-net run out\program.redebc      # Hello from my own file! / Two messages, / one operation.
-```
+Misspell `Console Message` again and rerun the script: step 3 shows `RL2008` with its line and column, and step 5 says *Build refused*. A program with errors is never built.
 
 ## Troubleshooting
 
@@ -210,6 +239,6 @@ rede-net run out\program.redebc      # Hello from my own file! / Two messages, /
 |---|---|
 | `redec` isn't recognized / not found | Build Rede.Compiler (step 0), or fix `$Redec`. |
 | `rede-lang` reports `RL2008` for `Console Message` | The capability isn't in the project: check `capabilities` in `rede.project.json` and that `capabilities\console\rede.capability.json` exists. |
-| `internal error: … DirectoryNotFoundException` from `rede-lang` | The `--emit-ir` folder doesn't exist; create it. |
+| `RC0006` from `redec` for a program that `rede-lang` accepts | The compiler doesn't support that construct yet. The [feature map](../Features/FeatureMap.html) lists what it supports. |
 | Odd characters or parse errors at the start of a file | It was saved with a byte-order mark; save it as UTF-8 without one. |
 | Script blocked by execution policy | `Set-ExecutionPolicy -Scope Process Bypass` |

@@ -11,7 +11,7 @@
 <header>
   <h1>L002 · Operations and <code>when initialized</code></h1>
   <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0.</p>
-  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a>. Language rules: S-INIT-1 and S-EVAL-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a>. Language rules: S-INIT-1 and S-EVAL-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
 </header>
 
 <section id="summary">
@@ -30,7 +30,7 @@ Write Console Message :: writes a Console Message to the console : operation &lt
   <p>In the bytecode listing, each condition and parameter has its own line:</p>
 <pre><code>operation rede.console:Write Console Message (external)
   parameter message : rede.console:Console Message
-operation app:Output Hello World
+operation $app:Output Hello World
   when initialized
   body
     0000  push String "Hello World!"
@@ -96,9 +96,8 @@ operation app:Output Hello World
   </ul>
   <h3>Known limits</h3>
   <ul>
-    <li><b>Operations with several parameters compile, but never happen.</b> The language hasn't defined how several contexts come together to select one operation. Until it does, Rede.Net never selects one, and nothing says so.</li>
-    <li><b>A <code>when initialized</code> operation with parameters compiles, but can't run.</b> The language leaves open what it would mean, and Rede.Net refuses the whole program.</li>
-    <li><b>The order of several <code>when initialized</code> operations isn't defined.</b> Programs shouldn't rely on it.</li>
+    <li><b>Operations with several parameters compile, but nothing can perform them yet.</b> Only evaluating several contexts together does (S-EVAL-2), and the compiler refuses that statement so far. <a href="L003_Evaluate.html" title="Evaluate, literals and as">L003</a> covers it.</li>
+    <li><b>A <code>when initialized</code> operation with parameters isn't refused here.</b> Rede.Language reports it as an error (<code>RL2013</code>), so it reaches the compiler only from another producer. It compiles, and Rede.Net refuses to run it.</li>
   </ul>
   <h3>Decisions</h3>
   <ul>

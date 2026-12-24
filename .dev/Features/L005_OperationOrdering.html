@@ -23,14 +23,14 @@
 <section id="behaviour">
   <h2>Behaviour</h2>
   <p>An operation can have any number of relations. Each has a direction and the other operation's symbol id. This is how one looks in the IR:</p>
-<pre><code>"ordering": [ { "relation": "before", "operation": "app:Second" } ]</code></pre>
+<pre><code>"ordering": [ { "relation": "before", "operation": "$app:Second" } ]</code></pre>
   <p>And in the bytecode listing:</p>
-<pre><code>operation app:Output Hello World
+<pre><code>operation $app:Output Hello World
   when initialized
-  before app:Second
+  before $app:Second
   body
     ...</code></pre>
-  <p>Relations are recorded only on the operation that declares them. <code>app:Second</code> gains no matching "after".</p>
+  <p>Relations are recorded only on the operation that declares them. <code>$app:Second</code> gains no matching "after".</p>
   <h3>What is refused</h3>
   <div class="scroll"><table>
     <tr><th>Problem</th><th>Code</th></tr>
@@ -43,7 +43,7 @@
 <section id="how-it-works">
   <h2>How it works</h2>
   <p><b>Validation</b> indexes all operations before it checks any relation, so an operation can refer to one declared later. <b>Lowering</b> copies the relations in order. <b>The final check</b> confirms on the bytecode that each direction is valid and each operation exists.</p>
-  <p><b>A runtime</b> must respect the relations when it performs several operations together. What that means in detail is for the Execution Semantics to define, and its ordering rule, S-ORD-1, is still a template. Until then, Rede.Net ignores the relations and gives a warning when it loads the program.</p>
+  <p><b>A runtime</b> must respect the relations when it performs several operations together. What that means in detail is for the Execution Semantics to define. Its ordering rule, S-ORD-1, says so far only that the order is unspecified but the same on every run. Until it covers stated orders, Rede.Net ignores the relations and gives a warning when it loads the program.</p>
 </section>
 
 <section id="record">

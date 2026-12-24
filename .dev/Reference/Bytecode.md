@@ -6,7 +6,7 @@ What Rede.Compiler produces and target runtimes consume. Runtimes (such as Rede.
 
 ## Principles
 
-- **Target-independent and high-level.** Contexts, operations, qualifications, ordering and `evaluate` stay visible. Each runtime implements selection and evaluation itself, following Rede.Language's [Execution Semantics](https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md). The bytecode says *what* an operation does, not how a target matches operations to contexts.
+- **Target-independent and high-level.** Contexts, operations, qualifications, ordering and `evaluate` stay visible. Each runtime implements selection and evaluation itself, following Rede.Language's [Execution Semantics](https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md). The bytecode says *what* an operation does, not how a target matches operations to contexts.
 - **Symbol ids everywhere.** Declarations are referenced by the IR's program-wide symbol ids, `"<origin>:<name>"` (for example `rede.console:Console Message`). Bindings for external operations are registered under the same ids.
 - **Deterministic.** The same IR and options always give the same bytes: UTF-8 without a byte-order mark, two-space indentation, `\n` line endings, a final newline, and declarations in IR order.
 - **Debug information is separate.** The `debug` section maps declarations and instructions back to source. Removing it never changes behavior.
@@ -90,7 +90,7 @@ context rede.console:Console Message  ; …/console.rede(4,1)
   field itself : String (primary) = ""
 operation rede.console:Write Console Message (external)  ; …/console.rede(7,1)
   parameter message : rede.console:Console Message
-operation app:Output Hello World  ; …/main.rede(3,1)
+operation $app:Output Hello World  ; …/main.rede(3,1)
   when initialized
   body
     0000  push String "Hello World!"            ; …/main.rede(5,18)
@@ -98,11 +98,13 @@ operation app:Output Hello World  ; …/main.rede(3,1)
     0002  evaluate                              ; …/main.rede(5,9)
 ```
 
-The full file is [`tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc`](../tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc).
+The full file is [`tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc`](../../tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc).
 
 ## Open
 
 - **Separately compiled units**, linked by symbol id at load time, so Reder can recompile only what changed (per declaration or per document). Version 0 is one module per program.
 - **A compact binary encoding** of the same model (interned symbol ids, indexed constants).
 - **Lowering further** for native targets, if needed, without losing the high-level form translators use.
-- **The runtime–binding contract** (version 0 for hello world: "external operation `<symbol id>` given these context values", for example `{ "message": { "itself": "Hello World!" } }`), to be specified with Rede.Net.
+- **Evaluating several contexts together** (`evaluate <a, b>`, S-EVAL-2). Rede.Language analyzes it, and version 0 has no form for it yet.
+
+How a runtime passes values to a capability binding isn't part of this format. Rede.Net defines [version 0 of that contract](https://github.com/rede-org/rede.net/blob/main/.dev/Features/N004_CapabilityBindings.html).
