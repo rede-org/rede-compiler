@@ -192,3 +192,7 @@ Dependencies only point down the list: the CLI references the compiler, the comp
 ## Requirements
 
 - .NET 11 SDK
+
+## License
+
+Copyright (c) 2026 rede-org. Licensed under the [Apache License 2.0 with LLVM Exceptions](LICENSE) (`Apache-2.0 WITH LLVM-exception`).

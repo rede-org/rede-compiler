@@ -22,7 +22,7 @@
     <Authors>rede-org</Authors>
     <Company>rede-org</Company>
     <Copyright>Copyright (c) 2026 rede-org</Copyright>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageLicenseExpression>Apache-2.0 WITH LLVM-exception</PackageLicenseExpression>
   </PropertyGroup>
 
   <!--
