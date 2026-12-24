@@ -28,19 +28,6 @@
   ],
   "operations": [
     {
-      "id": "rede.console:Write Console Message",
-      "parameters": [
-        {
-          "name": "message",
-          "type": "rede.console:Console Message"
-        }
-      ],
-      "qualifications": [],
-      "ordering": [],
-      "isExternal": true,
-      "body": []
-    },
-    {
       "id": "$app:Output Hello World",
       "parameters": [],
       "qualifications": [
@@ -66,6 +53,19 @@
           "op": "evaluate"
         }
       ]
+    },
+    {
+      "id": "rede.console:Write Console Message",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "rede.console:Console Message"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": true,
+      "body": []
     }
   ],
   "debug": {
@@ -91,20 +91,6 @@
           "startColumn": 1,
           "endLine": 4,
           "endColumn": 70
-        },
-        "instructions": []
-      },
-      {
-        "id": "rede.console:Write Console Message",
-        "name": "Write Console Message",
-        "location": {
-          "document": 0,
-          "start": 339,
-          "length": 87,
-          "startLine": 7,
-          "startColumn": 1,
-          "endLine": 7,
-          "endColumn": 88
         },
         "instructions": []
       },
@@ -149,6 +135,20 @@
             "endColumn": 51
           }
         ]
+      },
+      {
+        "id": "rede.console:Write Console Message",
+        "name": "Write Console Message",
+        "location": {
+          "document": 0,
+          "start": 339,
+          "length": 87,
+          "startLine": 7,
+          "startColumn": 1,
+          "endLine": 7,
+          "endColumn": 88
+        },
+        "instructions": []
       }
     ]
   }

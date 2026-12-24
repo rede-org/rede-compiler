@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
+using Rede.Compiler.Contracts.Bytecode;
 
 namespace Rede.Compiler.Tests.Support;
 
@@ -14,12 +15,20 @@ internal static class Fixtures
 
     public static string HelloWorldIr() => File.ReadAllText(HelloWorldIrPath);
 
+    /// <summary>The IR of a program that evaluates two contexts together.</summary>
+    public static string SeveralContextsIr() =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "several-contexts", "several-contexts.ir.json"));
+
     /// <summary>The hello world IR as a mutable tree, for deriving invalid or unsupported variants.</summary>
     public static JsonObject HelloWorldIrNode() => JsonNode.Parse(HelloWorldIr())!.AsObject();
 
     /// <summary>The <c>$app:Output Hello World</c> operation within an IR tree.</summary>
     public static JsonObject OutputHelloWorld(JsonObject ir) =>
         ir["operations"]!.AsArray().Select(node => node!.AsObject()).Single(op => (string?)op["id"] == "$app:Output Hello World");
+
+    /// <summary>The operation with the given name among a module's application operations.</summary>
+    public static BytecodeOperation AppOperation(BytecodeModule module, string name) =>
+        module.Operations.Single(operation => operation.Id == $"$app:{name}");
 
     /// <summary>The <c>evaluate</c> statement's target expression within an IR tree.</summary>
     public static JsonObject EvaluateTarget(JsonObject ir) => OutputHelloWorld(ir)["body"]![0]!["target"]!.AsObject();

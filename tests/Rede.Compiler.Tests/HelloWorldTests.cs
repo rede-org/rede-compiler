@@ -140,8 +140,9 @@ public sealed class HelloWorldTests
         var after = RedeCompiler.Compile(changed.ToJsonString()).Module!;
 
         Assert.Equal(before.Types, after.Types, SerializedEquality<BytecodeDataType>());
-        Assert.Equal(before.Operations[0], after.Operations[0], SerializedEquality<BytecodeOperation>());
-        Assert.NotEqual(Describe(before.Operations[1]), Describe(after.Operations[1]));
+        Assert.Equal(["$app:Output Hello World", "rede.console:Write Console Message"], after.Operations.Select(operation => operation.Id));
+        Assert.NotEqual(Describe(before.Operations[0]), Describe(after.Operations[0]));
+        Assert.Equal(before.Operations[1], after.Operations[1], SerializedEquality<BytecodeOperation>());
         Assert.Contains("Hello, Rede!", BytecodeListing.Format(after), StringComparison.Ordinal);
     }
 

@@ -118,6 +118,7 @@ internal sealed record IrExpressionStatement : IrStatement;
 [JsonDerivedType(typeof(IrContextInstance), "contextInstance")]
 [JsonDerivedType(typeof(IrContextTypeReference), "contextType")]
 [JsonDerivedType(typeof(IrFieldAccess), "fieldAccess")]
+[JsonDerivedType(typeof(IrOperable), "operable")]
 [JsonDerivedType(typeof(IrErrorExpression), "error")]
 internal record IrExpression
 {
@@ -141,6 +142,12 @@ internal sealed record IrContextInstance : IrExpression;
 internal sealed record IrContextTypeReference : IrExpression;
 
 internal sealed record IrFieldAccess : IrExpression;
+
+/// <summary>Several contexts evaluated together, in the order written. Only the target of an evaluate statement.</summary>
+internal sealed record IrOperable : IrExpression
+{
+    public required IReadOnlyList<IrExpression> Contexts { get; init; }
+}
 
 internal sealed record IrErrorExpression : IrExpression;
 

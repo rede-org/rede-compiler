@@ -117,8 +117,15 @@ internal static class IrReader
             || operation.Parameters.Contains(null!)
             || operation.Qualifications.Contains(null!)
             || operation.Ordering.Contains(null!)
-            || operation.Body.Contains(null!))
+            || operation.Body.Any(statement => statement is null || (statement is IrEvaluateStatement evaluate && HasNullItem(evaluate.Target))))
         || program.Behaviors.Concat(program.Compositions).Contains(null!);
+
+    private static bool HasNullItem(IrExpression expression) => expression switch
+    {
+        IrAs asExpression => HasNullItem(asExpression.Value),
+        IrOperable operable => operable.Contexts.Any(context => context is null || HasNullItem(context)),
+        _ => false,
+    };
 
     // The deserializer is case-insensitive; the header check matches it.
     private static bool TryGetProperty(JsonElement element, string name, out JsonElement value)

@@ -267,6 +267,29 @@ public static class BytecodeValidator
 
                     break;
 
+                case EvaluateTogetherInstruction together:
+                    if (together.Count < 2)
+                    {
+                        problems.Add($"{at}: 'evaluateTogether' needs a count of at least 2, not {together.Count.ToString(CultureInfo.InvariantCulture)}.");
+                        return;
+                    }
+
+                    for (var remaining = together.Count; remaining > 0; remaining--)
+                    {
+                        if (!stack.TryPop(out var togetherType))
+                        {
+                            problems.Add($"{at}: 'evaluateTogether' needs {together.Count.ToString(CultureInfo.InvariantCulture)} context instances on the stack.");
+                            return;
+                        }
+
+                        if (!IsContext(togetherType, types))
+                        {
+                            problems.Add($"{at}: 'evaluateTogether' received {togetherType}, which is not a context.");
+                        }
+                    }
+
+                    break;
+
                 default:
                     problems.Add($"{at}: unknown instruction.");
                     return;
@@ -336,11 +359,14 @@ public static class BytecodeValidator
 /// <summary>Helpers for symbol ids (<c>"&lt;origin&gt;:&lt;name&gt;"</c>).</summary>
 public static class SymbolIds
 {
-    /// <summary>The origin part of a symbol id: <c>app</c> or a capability id.</summary>
+    /// <summary>
+    /// The origin part of a symbol id: <c>$app</c> or a capability id. A capability id may contain ':', but a name never
+    /// does, so the last ':' separates them.
+    /// </summary>
     public static string OriginOf(string symbolId)
     {
         ArgumentNullException.ThrowIfNull(symbolId);
-        var separator = symbolId.IndexOf(':', StringComparison.Ordinal);
+        var separator = symbolId.LastIndexOf(':', StringComparison.Ordinal);
         return separator < 0 ? string.Empty : symbolId[..separator];
     }
 }

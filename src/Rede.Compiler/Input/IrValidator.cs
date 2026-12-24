@@ -236,10 +236,19 @@ internal sealed class IrValidator
             return;
         }
 
-        if (ValidateExpression(evaluate.Target, operation.Id) is { } type && !_contexts.ContainsKey(type))
+        if (evaluate.Target is IrOperable { Contexts.Count: < 2 } single)
         {
-            // S-EVAL-1: only contexts are evaluated.
-            Report(DiagnosticCodes.InvalidProgram, $"Only contexts can be evaluated, but this is {type}.", evaluate.Target.Location ?? statement.Location, operation.Id);
+            Report(DiagnosticCodes.InvalidProgram, "Evaluating contexts together needs at least two.", single.Location ?? statement.Location, operation.Id);
+            return;
+        }
+
+        foreach (var target in evaluate.Target is IrOperable operable ? operable.Contexts : [evaluate.Target])
+        {
+            if (ValidateExpression(target, operation.Id) is { } type && !_contexts.ContainsKey(type))
+            {
+                // S-EVAL-1: only contexts are evaluated.
+                Report(DiagnosticCodes.InvalidProgram, $"Only contexts can be evaluated, but this is {type}.", target.Location ?? statement.Location, operation.Id);
+            }
         }
     }
 
@@ -253,6 +262,10 @@ internal sealed class IrValidator
 
             case IrAs asExpression:
                 return ValidateAs(asExpression, symbol);
+
+            case IrOperable:
+                Report(DiagnosticCodes.InvalidProgram, "Contexts can be grouped only directly after 'evaluate'.", expression.Location, symbol);
+                return null;
 
             default:
                 Report(DiagnosticCodes.UnsupportedConstruct, "This expression can't be compiled yet; only literals and 'as' are supported.", expression.Location, symbol);
@@ -278,7 +291,7 @@ internal sealed class IrValidator
 
         if (valueType is not null && valueType != primary.Type)
         {
-            Report(DiagnosticCodes.InvalidProgram, $"'as' gives a {valueType}, but '{context.Id}' has a {primary.Type} primary value.", asExpression.Location, symbol);
+            Report(DiagnosticCodes.InvalidProgram, $"'as' gives {valueType}, but the primary value of '{context.Id}' is {primary.Type}.", asExpression.Location, symbol);
             return null;
         }
 

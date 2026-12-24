@@ -37,7 +37,10 @@ public sealed record BytecodeModule
     /// <summary>Context and record types, in IR order.</summary>
     public IReadOnlyList<BytecodeDataType> Types { get; set; } = [];
 
-    /// <summary>Operations, in IR order.</summary>
+    /// <summary>
+    /// Operations, in the order in which those that occur for the same reason are performed (S-ORD-1). The compiler
+    /// chooses the order, so that every runtime performs a program in the same one. See <see cref="OperationOrder"/>.
+    /// </summary>
     public IReadOnlyList<BytecodeOperation> Operations { get; set; } = [];
 
     /// <summary>Maps the module back to symbols and source locations. Absent when compiled without debug information.</summary>

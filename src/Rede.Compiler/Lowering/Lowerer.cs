@@ -4,8 +4,9 @@ using Rede.Compiler.Input.Ir;
 namespace Rede.Compiler.Lowering;
 
 /// <summary>
-/// Translates a validated IR program into a bytecode module. Declarations keep their IR order and symbol ids; operation
-/// bodies become stack instructions (expressions in evaluation order, then the instruction that uses them).
+/// Translates a validated IR program into a bytecode module. Declarations keep their symbol ids. Types keep
+/// their IR order, and operations get the order of <see cref="OperationOrder"/>. Operation bodies become stack
+/// instructions (expressions in evaluation order, then the instruction that uses them).
 /// </summary>
 internal sealed class Lowerer
 {
@@ -44,7 +45,7 @@ internal sealed class Lowerer
             }
         }
 
-        foreach (var operation in _program.Operations)
+        foreach (var operation in OperationOrder.Sort(_program.Operations, operation => operation.Id))
         {
             var (lowered, instructionLocations) = LowerOperation(operation);
             operations.Add(lowered);
@@ -89,8 +90,20 @@ internal sealed class Lowerer
         {
             // IrValidator accepts only 'evaluate' statements.
             var evaluate = (IrEvaluateStatement)statement;
-            LowerExpression(evaluate.Target, body, locations);
-            Emit(new EvaluateInstruction(), statement.Location, body, locations);
+            if (evaluate.Target is IrOperable operable)
+            {
+                foreach (var context in operable.Contexts)
+                {
+                    LowerExpression(context, body, locations);
+                }
+
+                Emit(new EvaluateTogetherInstruction { Count = operable.Contexts.Count }, statement.Location, body, locations);
+            }
+            else
+            {
+                LowerExpression(evaluate.Target, body, locations);
+                Emit(new EvaluateInstruction(), statement.Location, body, locations);
+            }
         }
 
         var lowered = new BytecodeOperation

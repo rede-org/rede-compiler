@@ -38,9 +38,9 @@ public sealed class BytecodeFormatTests
     public void Non_ascii_text_is_kept_readable()
     {
         var module = HelloWorld();
-        var operation = module.Operations[1] with { Body = [new PushInstruction { Value = new BytecodeValue { Type = "String", Value = "Olá, Rede! \"quoted\"" } }, .. module.Operations[1].Body.Skip(1)] };
+        var body = Fixtures.AppOperation(module, "Output Hello World").Body;
 
-        var text = Encoding.UTF8.GetString(BytecodeSerializer.Write(module with { Operations = [module.Operations[0], operation] }));
+        var text = Encoding.UTF8.GetString(BytecodeSerializer.Write(WithAppBody([Push("String", "Olá, Rede! \"quoted\""), .. body.Skip(1)])));
 
         Assert.Contains("Olá, Rede! \\\"quoted\\\"", text, StringComparison.Ordinal);
     }
@@ -93,6 +93,40 @@ public sealed class BytecodeFormatTests
     }
 
     [Fact]
+    public void Evaluating_together_is_valid_with_as_many_contexts_as_its_count()
+    {
+        var module = WithAppBody([.. Message("x"), .. Message("y"), new EvaluateTogetherInstruction { Count = 2 }]) with { Debug = null };
+
+        Assert.Empty(BytecodeValidator.Validate(module));
+    }
+
+    [Theory]
+    [InlineData(1, "needs a count of at least 2, not 1")]
+    [InlineData(3, "needs 3 context instances")]
+    [InlineData(int.MaxValue, "context instances on the stack")]
+    public void Validation_catches_evaluating_together_with_the_wrong_count(int count, string expected)
+    {
+        var module = WithAppBody([.. Message("x"), .. Message("y"), new EvaluateTogetherInstruction { Count = count }]);
+
+        Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains(expected, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validation_catches_evaluating_a_plain_value_together_with_a_context()
+    {
+        var module = WithAppBody([Push("String", "x"), .. Message("y"), new EvaluateTogetherInstruction { Count = 2 }]);
+
+        Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains("'evaluateTogether' received String", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("$app:Say Hello", "$app")]
+    [InlineData("npm:console:Write", "npm:console")]
+    [InlineData("no origin", "")]
+    public void The_last_colon_separates_a_symbols_origin_from_its_name(string id, string origin) =>
+        Assert.Equal(origin, SymbolIds.OriginOf(id));
+
+    [Fact]
     public void Validation_catches_an_unknown_context()
     {
         var module = WithAppBody([Push("String", "x"), new AsInstruction { Context = "$app:Missing" }, new EvaluateInstruction()]);
@@ -129,11 +163,14 @@ public sealed class BytecodeFormatTests
         Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains("origin is not a capability", StringComparison.Ordinal));
     }
 
+    private static BytecodeInstruction[] Message(string text) => [Push("String", text), new AsInstruction { Context = "rede.console:Console Message" }];
+
     private static PushInstruction Push(string type, string value) => new() { Value = new BytecodeValue { Type = type, Value = value } };
 
     private static BytecodeModule WithAppBody(IReadOnlyList<BytecodeInstruction> body)
     {
         var module = HelloWorld();
-        return module with { Operations = [module.Operations[0], module.Operations[1] with { Body = body }] };
+        var changed = Fixtures.AppOperation(module, "Output Hello World");
+        return module with { Operations = [.. module.Operations.Select(operation => operation == changed ? operation with { Body = body } : operation)] };
     }
 }

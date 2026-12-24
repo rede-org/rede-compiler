@@ -119,7 +119,7 @@ public sealed class InputValidationTests
         var ir = Fixtures.HelloWorldIrNode();
         Fixtures.OutputHelloWorld(ir)["ordering"] = new JsonArray(new JsonObject { ["relation"] = "before", ["operation"] = "rede.console:Write Console Message" });
 
-        var operation = RedeCompiler.Compile(ir.ToJsonString()).Module!.Operations[1];
+        var operation = Fixtures.AppOperation(RedeCompiler.Compile(ir.ToJsonString()).Module!, "Output Hello World");
 
         var ordering = Assert.Single(operation.Ordering);
         Assert.Equal(("before", "rede.console:Write Console Message"), (ordering.Relation, ordering.Operation));
@@ -348,6 +348,51 @@ public sealed class InputValidationTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Evaluating_fewer_than_two_contexts_together_is_refused(int count)
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        SetTarget(ir, Operable([.. Enumerable.Range(0, count).Select(_ => Fixtures.EvaluateTarget(ir).DeepClone())]));
+
+        AssertRefused(ir, DiagnosticCodes.InvalidProgram);
+    }
+
+    [Fact]
+    public void Evaluating_a_plain_value_together_with_a_context_is_refused()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        var target = Fixtures.EvaluateTarget(ir);
+        SetTarget(ir, Operable(target.DeepClone(), target["value"]!.DeepClone()));
+
+        var diagnostic = AssertRefused(ir, DiagnosticCodes.InvalidProgram);
+        Assert.Contains("this is String", diagnostic.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Contexts_grouped_anywhere_but_after_evaluate_are_refused()
+    {
+        var inGroup = Fixtures.HelloWorldIrNode();
+        var target = Fixtures.EvaluateTarget(inGroup);
+        SetTarget(inGroup, Operable(target.DeepClone(), Operable(target.DeepClone(), target.DeepClone())));
+        AssertRefused(inGroup, DiagnosticCodes.InvalidProgram);
+
+        var asValue = Fixtures.HelloWorldIrNode();
+        target = Fixtures.EvaluateTarget(asValue);
+        target["value"] = Operable(target.DeepClone(), target.DeepClone());
+        AssertRefused(asValue, DiagnosticCodes.InvalidProgram);
+    }
+
+    [Fact]
+    public void A_null_context_in_a_group_is_refused()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        SetTarget(ir, Operable(Fixtures.EvaluateTarget(ir).DeepClone(), null));
+
+        AssertRefused(ir, DiagnosticCodes.MalformedInput);
+    }
+
+    [Theory]
     [InlineData("behaviors")]
     [InlineData("compositions")]
     public void Behaviors_and_compositions_are_not_supported_yet(string property)
@@ -390,6 +435,11 @@ public sealed class InputValidationTests
 
         AssertRefused(ir, DiagnosticCodes.UnsupportedConstruct);
     }
+
+    private static void SetTarget(JsonObject ir, JsonNode target) => Fixtures.OutputHelloWorld(ir)["body"]![0]!["target"] = target;
+
+    private static JsonObject Operable(params JsonNode?[] contexts) =>
+        new() { ["kind"] = "operable", ["type"] = "Operable", ["contexts"] = new JsonArray(contexts) };
 
     /// <summary>A record with one field of each record type given.</summary>
     private static JsonObject Record(string id, params string[] fieldTypes) => new()

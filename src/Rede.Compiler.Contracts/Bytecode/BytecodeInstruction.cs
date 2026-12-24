@@ -10,6 +10,7 @@ namespace Rede.Compiler.Contracts.Bytecode;
 [JsonDerivedType(typeof(PushInstruction), "push")]
 [JsonDerivedType(typeof(AsInstruction), "as")]
 [JsonDerivedType(typeof(EvaluateInstruction), "evaluate")]
+[JsonDerivedType(typeof(EvaluateTogetherInstruction), "evaluateTogether")]
 public abstract record BytecodeInstruction;
 
 /// <summary>Pushes a constant. Stack: … → …, value.</summary>
@@ -33,3 +34,18 @@ public sealed record AsInstruction : BytecodeInstruction
 /// have finished. Stack: …, instance → ….
 /// </summary>
 public sealed record EvaluateInstruction : BytecodeInstruction;
+
+/// <summary>
+/// <c>evaluate &lt;a, b&gt;</c> (S-EVAL-2): pops <see cref="Count"/> context instances and performs every operation that
+/// requires exactly those contexts, waiting until all have finished. The instances were pushed in the order written,
+/// which decides between parameters of the same type. Stack: …, instance 1, …, instance n → ….
+/// </summary>
+/// <remarks>
+/// It is separate from <see cref="EvaluateInstruction"/>, and not a count on it, because readers ignore properties they
+/// don't know. A runtime without support for it refuses the module instead of evaluating only one of the contexts.
+/// </remarks>
+public sealed record EvaluateTogetherInstruction : BytecodeInstruction
+{
+    /// <summary>How many contexts are evaluated together: at least 2.</summary>
+    public required int Count { get; init; }
+}
