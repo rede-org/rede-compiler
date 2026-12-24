@@ -44,6 +44,10 @@ internal sealed class IrValidator
         foreach (var record in _program.Records)
         {
             ValidateDataType(record);
+            if (ContainsItself(record))
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"Record '{record.Id}' contains itself, so it has no finite default instance.", record.Location, record.Id);
+            }
         }
 
         foreach (var operation in _program.Operations)
@@ -103,9 +107,15 @@ internal sealed class IrValidator
 
     private void ValidateDataType(IrDataType type)
     {
+        var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var field in type.Fields)
         {
             var where = $"Field '{field.Name}' of '{type.Id}'";
+            if (!names.Add(field.Name))
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"{where} is declared more than once.", field.Location, type.Id);
+            }
+
             if (BuiltInTypes.IsBuiltIn(field.Type))
             {
                 if (field.Default is null)
@@ -131,12 +141,47 @@ internal sealed class IrValidator
                 Report(DiagnosticCodes.InvalidProgram, $"{where} has record type '{field.Type}', so its default must be the record's default instance.", field.Location, type.Id);
             }
         }
+
+        foreach (var extra in type.Fields.Where(field => field.IsPrimary).Skip(1))
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"Field '{extra.Name}' of '{type.Id}' is a second primary value; a type has at most one.", extra.Location, type.Id);
+        }
+    }
+
+    /// <summary>Whether a record reaches itself through its fields. Default instances are built recursively, so it could never have one.</summary>
+    private bool ContainsItself(IrDataType record)
+    {
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<IrDataType>([record]);
+        while (pending.TryPop(out var current))
+        {
+            foreach (var field in current.Fields)
+            {
+                if (field.Type == record.Id)
+                {
+                    return true;
+                }
+
+                if (_records.TryGetValue(field.Type, out var next) && visited.Add(field.Type))
+                {
+                    pending.Push(next);
+                }
+            }
+        }
+
+        return false;
     }
 
     private void ValidateOperation(IrOperation operation)
     {
+        var parameterNames = new HashSet<string>(StringComparer.Ordinal);
         foreach (var parameter in operation.Parameters)
         {
+            if (!parameterNames.Add(parameter.Name))
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"'{operation.Id}' has more than one parameter named '{parameter.Name}'.", parameter.Location ?? operation.Location, operation.Id);
+            }
+
             if (!_contexts.ContainsKey(parameter.Type))
             {
                 Report(DiagnosticCodes.UnresolvedReference, $"Parameter '{parameter.Name}' of '{operation.Id}' has type '{parameter.Type}', which is not a context.", parameter.TypeLocation ?? parameter.Location, operation.Id);

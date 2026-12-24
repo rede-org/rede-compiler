@@ -65,6 +65,7 @@ operation app:Output Hello World
   <div class="scroll"><table>
     <tr><th>Problem</th><th>Code</th></tr>
     <tr><td>A parameter's type isn't a context, or isn't declared</td><td class="tight"><code>RC0005</code></td></tr>
+    <tr><td>A parameter name is used twice in an operation</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A condition other than <code>when initialized</code></td><td class="tight"><code>RC0006</code></td></tr>
     <tr><td>Two declarations have the same symbol id</td><td class="tight"><code>RC0004</code></td></tr>
   </table></div>
@@ -73,7 +74,7 @@ operation app:Output Hello World
 <section id="how-it-works">
   <h2>How it works</h2>
   <p><b>In the IR,</b> each operation carries its parameters, qualifications, ordering and body. The compiler reads qualifications by kind. A kind it doesn't recognise is still read, so it can be refused with a clear message and a location.</p>
-  <p><b>Validation</b> checks that each parameter names a known context and that every qualification is supported. The body and ordering have their own checks.</p>
+  <p><b>Validation</b> checks that each parameter names a known context, that no parameter name is repeated, and that every qualification is supported. The body and ordering have their own checks.</p>
   <p><b>Lowering</b> copies the parameters and qualifications across, keeping their order and the operation's symbol id. Nothing is resolved between operations: the bytecode never says "this evaluation runs that operation".</p>
   <p><b>A runtime</b> does that matching. When the application starts, it performs every operation marked <code>when initialized</code>. When an instance is evaluated, it performs every operation whose parameters the instance can fill and whose qualifications hold, each at most once.</p>
 </section>
@@ -91,14 +92,13 @@ operation app:Output Hello World
   <h3>How it is tested</h3>
   <ul>
     <li><b>The result</b> (<code>HelloWorldTests</code>): <code>Output Hello World</code> has exactly one qualification, <code>when initialized</code>, and <code>Write Console Message</code> has exactly one context parameter.</li>
-    <li><b>Refusals</b> (<code>InputValidationTests</code>): a <code>String</code> parameter, an unknown qualification and a duplicate id.</li>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): a <code>String</code> parameter, a repeated parameter name, an unknown qualification and a duplicate id.</li>
   </ul>
   <h3>Known limits</h3>
   <ul>
     <li><b>Operations with several parameters compile, but never happen.</b> The language hasn't defined how several contexts come together to select one operation. Until it does, Rede.Net never selects one, and nothing says so.</li>
     <li><b>A <code>when initialized</code> operation with parameters compiles, but can't run.</b> The language leaves open what it would mean, and Rede.Net refuses the whole program.</li>
     <li><b>The order of several <code>when initialized</code> operations isn't defined.</b> Programs shouldn't rely on it.</li>
-    <li><b>A repeated parameter name is blamed on the compiler.</b> It is refused as <code>RC9001</code> instead of as a problem in the input. <a href="C002_InputValidation.html" title="Input validation and diagnostics">C002</a> covers this.</li>
   </ul>
   <h3>Decisions</h3>
   <ul>

@@ -63,6 +63,7 @@
 <section id="how-it-works">
   <h2>How it works</h2>
   <p>The JSON is read twice. The first pass looks only at the header: <code>irVersion</code>, then <code>isComplete</code>. The second turns the whole document into the compiler's own types. A newer version may have a shape this compiler can't read at all, so checking the header first gives the useful answer, "unsupported version", instead of a confusing one about a missing property.</p>
+  <p>A <code>null</code> where the IR needs a value, or in place of an item in a list, counts as the wrong shape. Refusing it here means the later stages never meet a missing value.</p>
   <p>The compiler's types cover only what it uses. Descriptions and <code>dependsOn</code>, for example, are ignored. A statement, expression or qualification of an unknown kind is read as a general one, so <a href="C002_InputValidation.html" title="Input validation and diagnostics">C002</a> can refuse it and say where it is.</p>
 </section>
 
@@ -78,7 +79,7 @@
   </table></div>
   <h3>How it is tested</h3>
   <ul>
-    <li><b>Refusals</b> (<code>InputValidationTests</code>): incomplete IR, IR that doesn't state completeness, unknown versions, a newer version with a different shape, and six kinds of malformed input.</li>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): incomplete IR, IR that doesn't state completeness, unknown versions, a newer version with a different shape, six kinds of malformed input, and <code>null</code> in each list and in required values.</li>
     <li><b>Tolerance</b> (<code>InputValidationTests</code>, <code>HelloWorldTests</code> and <code>CliTests</code>): comments, trailing commas, unknown properties and a byte-order mark.</li>
   </ul>
   <p>The input for most tests is hello world's IR, produced by Rede.Language and saved in <code>tests/Rede.Compiler.Tests/Fixtures/hello-world/</code>.</p>

@@ -229,6 +229,124 @@ public sealed class InputValidationTests
         AssertRefused(ir, DiagnosticCodes.InvalidProgram);
     }
 
+    [Fact]
+    public void A_repeated_field_name_is_refused()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        var fields = ir["contexts"]![0]!["fields"]!.AsArray();
+        var copy = fields[0]!.DeepClone();
+        copy["isPrimary"] = false;
+        fields.Add(copy);
+
+        var diagnostic = AssertRefused(ir, DiagnosticCodes.InvalidProgram);
+        Assert.Contains("'itself'", diagnostic.Message, StringComparison.Ordinal);
+        Assert.Equal("rede.console:Console Message", diagnostic.Symbol);
+        Assert.NotNull(diagnostic.Location);
+    }
+
+    [Fact]
+    public void A_second_primary_value_is_refused()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        var fields = ir["contexts"]![0]!["fields"]!.AsArray();
+        var copy = fields[0]!.DeepClone();
+        copy["name"] = "other";
+        fields.Add(copy);
+
+        var diagnostic = AssertRefused(ir, DiagnosticCodes.InvalidProgram);
+        Assert.Contains("second primary value", diagnostic.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_repeated_parameter_name_is_refused()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        var parameters = ir["operations"]![0]!["parameters"]!.AsArray();
+        parameters.Add(parameters[0]!.DeepClone());
+
+        var diagnostic = AssertRefused(ir, DiagnosticCodes.InvalidProgram);
+        Assert.Contains("'message'", diagnostic.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_record_that_contains_itself_is_refused()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        ir["records"] = new JsonArray(Record("app:Node", "app:Node"));
+
+        var diagnostic = AssertRefused(ir, DiagnosticCodes.InvalidProgram);
+        Assert.Equal("app:Node", diagnostic.Symbol);
+    }
+
+    [Fact]
+    public void Records_that_contain_each_other_are_refused_but_not_records_that_contain_them()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        ir["records"] = new JsonArray(Record("app:Outer", "app:A"), Record("app:A", "app:B"), Record("app:B", "app:A"));
+
+        var result = RedeCompiler.Compile(ir.ToJsonString());
+
+        Assert.False(result.Succeeded);
+        Assert.All(result.Diagnostics, diagnostic => Assert.Equal(DiagnosticCodes.InvalidProgram, diagnostic.Code));
+        Assert.Equal(["app:A", "app:B"], result.Diagnostics.Select(diagnostic => diagnostic.Symbol));
+    }
+
+    [Fact]
+    public void A_record_used_by_two_fields_does_not_contain_itself()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        ir["records"] = new JsonArray(Record("app:Segment", "app:Point", "app:Point"), Record("app:Point"));
+
+        Assert.True(RedeCompiler.Compile(ir.ToJsonString()).Succeeded);
+    }
+
+    [Theory]
+    [InlineData("capabilities")]
+    [InlineData("documents")]
+    [InlineData("contexts")]
+    [InlineData("records")]
+    [InlineData("operations")]
+    [InlineData("behaviors")]
+    [InlineData("compositions")]
+    public void A_null_list_or_item_is_refused(string property)
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        ir[property] = null;
+        AssertRefused(ir, DiagnosticCodes.MalformedInput);
+
+        ir[property] = new JsonArray((JsonNode?)null);
+        AssertRefused(ir, DiagnosticCodes.MalformedInput);
+    }
+
+    [Theory]
+    [InlineData("parameters")]
+    [InlineData("qualifications")]
+    [InlineData("ordering")]
+    [InlineData("body")]
+    public void A_null_item_in_an_operation_is_refused(string property)
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        Fixtures.OutputHelloWorld(ir)[property] = new JsonArray((JsonNode?)null);
+
+        AssertRefused(ir, DiagnosticCodes.MalformedInput);
+    }
+
+    [Fact]
+    public void A_null_field_id_or_value_is_refused()
+    {
+        var field = Fixtures.HelloWorldIrNode();
+        field["contexts"]![0]!["fields"] = new JsonArray((JsonNode?)null);
+        AssertRefused(field, DiagnosticCodes.MalformedInput);
+
+        var id = Fixtures.HelloWorldIrNode();
+        Fixtures.OutputHelloWorld(id)["id"] = null;
+        AssertRefused(id, DiagnosticCodes.MalformedInput);
+
+        var value = Fixtures.HelloWorldIrNode();
+        Fixtures.EvaluateTarget(value)["value"] = null;
+        AssertRefused(value, DiagnosticCodes.MalformedInput);
+    }
+
     [Theory]
     [InlineData("behaviors")]
     [InlineData("compositions")]
@@ -272,6 +390,14 @@ public sealed class InputValidationTests
 
         AssertRefused(ir, DiagnosticCodes.UnsupportedConstruct);
     }
+
+    /// <summary>A record with one field of each record type given.</summary>
+    private static JsonObject Record(string id, params string[] fieldTypes) => new()
+    {
+        ["id"] = id,
+        ["name"] = id,
+        ["fields"] = new JsonArray([.. fieldTypes.Select((type, index) => new JsonObject { ["name"] = $"field{index}", ["type"] = type, ["isPrimary"] = false })]),
+    };
 
     private static CompilerDiagnostic AssertRefused(JsonObject ir, string code) => AssertRefused(ir.ToJsonString(), code);
 

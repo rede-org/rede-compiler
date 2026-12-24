@@ -49,7 +49,7 @@
   <p>Compiling the same program twice gives files that match byte for byte. The layout of the IR makes no difference either: indentation and line endings in the input don't affect the output. This makes it possible to tell whether a program really changed by comparing files, and to test the compiler against saved results.</p>
   <p>A small change stays small. Changing hello world's greeting changes only the operation that contains it.</p>
   <h3>When the check fails</h3>
-  <p>The input has already been validated by now, so invalid bytecode should mean a fault in the compiler. It is reported as <code>RC9001</code> with the details, and nothing is written.</p>
+  <p>The input has already been validated by now, so invalid bytecode means a fault in the compiler. It is reported as <code>RC9001</code> with the details, and nothing is written.</p>
 </section>
 
 <section id="how-it-works">
@@ -81,7 +81,6 @@
   </ul>
   <h3>Known limits</h3>
   <ul>
-    <li><b><code>RC9001</code> isn't always the compiler's fault.</b> Four faults in the input reach this check, as <a href="C002_InputValidation.html" title="Input validation and diagnostics">C002</a> lists.</li>
     <li><b>The format is provisional.</b> Version 0 may change before it settles.</li>
     <li><b>One module per program.</b> Compiling parts separately and linking them is on the map's deferred list.</li>
   </ul>

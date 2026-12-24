@@ -82,12 +82,12 @@
   <p><code>InputValidationTests</code> starts from hello world's IR, breaks one thing at a time, and checks the code that results. Most of these tests also require that it is the only diagnostic, which guards against one mistake causing several reports. One checks the location and symbol too. No test covers a program with several separate problems.</p>
   <h3>Known limits</h3>
   <ul>
-    <li><b>Some faulty input is blamed on the compiler.</b> Four problems pass validation and are caught only by the final check: a field name used twice in a type, a parameter name used twice in an operation, a type with two primary values, and a record that contains itself. The program is refused and nothing is written, but the code is <code>RC9001</code> and the message says "a compiler bug". Rede.Language shouldn't produce such IR, so this affects other producers.</li>
     <li><b>Behaviors and compositions are only counted as unsupported.</b> They are refused without looking inside.</li>
   </ul>
   <h3>Decisions</h3>
   <ul>
     <li><b>Unsupported and invalid are different codes.</b> <code>RC0006</code> means "wait for a newer compiler" and <code>RC0007</code> means "this program is wrong", and the person reading needs to know which.</li>
+    <li><b>Validation covers every rule of the final check that input can break.</b> <code>RC9001</code> then always means a fault in the compiler, never in the input.</li>
     <li><b>The compiler checks what it could assume.</b> The IR is a documented format that any tool may produce, so a valid program can't be taken for granted.</li>
   </ul>
 </section>

@@ -71,6 +71,8 @@ record app:Point
     <tr><td>A default has the wrong type, or an <code>Int</code> default isn't an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A record field has a default of its own</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A field's type is a context</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A field name is used twice, or a type has two primary values</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A record contains itself, directly or through others</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A field's type isn't declared anywhere</td><td class="tight"><code>RC0005</code></td></tr>
     <tr><td>Two declarations have the same symbol id</td><td class="tight"><code>RC0004</code></td></tr>
   </table></div>
@@ -79,9 +81,9 @@ record app:Point
 <section id="how-it-works">
   <h2>How it works</h2>
   <p><b>In the IR,</b> contexts and records arrive as two lists of the same shape. Rede.Language has already worked out each field's effective default, so the compiler never has to know whether it was written in the source or inherited from the type.</p>
-  <p><b>Validation</b> first indexes every declaration by symbol id, so the order of declarations doesn't matter. It then checks each field against that index.</p>
+  <p><b>Validation</b> first indexes every declaration by symbol id, so the order of declarations doesn't matter. It then checks each field against that index. Last, it follows each record's fields to see whether they lead back to it. A record that contained itself could never finish building its default instance.</p>
   <p><b>Lowering</b> writes one list of types: contexts first, then records, each in IR order. Each type keeps its symbol id, such as <code>app:Counter</code>, and is marked as a context or a record. Descriptions are left out because they are for people and tools. Declared names go only into the debug section.</p>
-  <p><b>The final check</b> on the finished bytecode adds three rules: field names are unique within a type, a type has at most one primary value, and no record contains itself, directly or through others. A record that contained itself could never finish building its default instance.</p>
+  <p><b>The final check</b> applies the same rules to the finished bytecode, so a runtime that uses it is protected from a damaged or hand-written file too.</p>
   <p><b>A runtime</b> has to build a fresh record for each field that needs one. Two instances must never share a record.</p>
 </section>
 
@@ -91,7 +93,7 @@ record app:Point
   <div class="scroll"><table>
     <tr><th>Part</th><th>Code</th></tr>
     <tr><td>Reading types and fields</td><td><code>IrDataType</code> and <code>IrField</code> in <code>src/Rede.Compiler/Input/Ir/IrDtos.cs</code></td></tr>
-    <tr><td>Checking them</td><td><code>IndexDeclarations</code> and <code>ValidateDataType</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Checking them</td><td><code>IndexDeclarations</code>, <code>ValidateDataType</code> and <code>ContainsItself</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
     <tr><td>Writing them</td><td><code>LowerType</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
     <tr><td>The bytecode model, and the built-in types</td><td><code>BytecodeDataType</code>, <code>BytecodeField</code> and <code>BuiltInTypes</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeModule.cs</code></td></tr>
     <tr><td>The final check</td><td><code>ValidateType</code> and <code>ReachesItself</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
@@ -99,13 +101,12 @@ record app:Point
   <h3>How it is tested</h3>
   <ul>
     <li><b>The result:</b> <code>HelloWorldTests</code> checks the <code>Console Message</code> context field by field. <code>InputValidationTests</code> compiles a record inside a context and checks both defaults.</li>
-    <li><b>Refusals</b> (<code>InputValidationTests</code>): a missing default, <code>Int</code> defaults that aren't valid, a context inside a context and an unknown field type.</li>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): a missing default, <code>Int</code> defaults that aren't valid, a context inside a context, an unknown field type, a repeated field name, a second primary value, and records that contain themselves or each other.</li>
     <li><b>The final check</b> (<code>BytecodeFormatTests</code>): two records that contain each other.</li>
   </ul>
   <p>Two cases are refused but have no test: a record field with a default of its own, and two types with the same id.</p>
   <h3>Known limits</h3>
   <ul>
-    <li><b>Three problems are blamed on the compiler.</b> IR with a repeated field name, two primary values or a record that contains itself passes input validation, then fails the final check. It is refused, but as <code>RC9001</code>, whose message calls it a compiler bug. <a href="C002_InputValidation.html" title="Input validation and diagnostics">C002</a> covers this.</li>
     <li><b><code>Int</code> has no range.</b> The language hasn't set one, so the compiler accepts any number of digits, and values are kept as text.</li>
   </ul>
   <h3>Decisions</h3>

@@ -21,6 +21,8 @@ internal static class IrReader
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
         AllowOutOfOrderMetadataProperties = true,
+        // An explicit null where the IR needs a value is malformed input, not something for later stages to trip over.
+        RespectNullableAnnotations = true,
     });
 
     private static readonly JsonDocumentOptions DocumentOptions = new()
@@ -52,6 +54,13 @@ internal static class IrReader
             if (program is null)
             {
                 diagnostics.Add(Error(DiagnosticCodes.MalformedInput, "The input contains no IR program."));
+                return null;
+            }
+
+            if (HasNullItem(program))
+            {
+                diagnostics.Add(Error(DiagnosticCodes.MalformedInput, "The input is not valid IR JSON: a list contains null instead of an item."));
+                return null;
             }
 
             return program;
@@ -98,6 +107,18 @@ internal static class IrReader
 
         return true;
     }
+
+    // The deserializer checks properties for null, but not the items of lists.
+    private static bool HasNullItem(IrProgram program) =>
+        program.Capabilities.Contains(null!)
+        || program.Documents.Contains(null!)
+        || program.Contexts.Concat(program.Records).Any(type => type is null || type.Fields.Contains(null!))
+        || program.Operations.Any(operation => operation is null
+            || operation.Parameters.Contains(null!)
+            || operation.Qualifications.Contains(null!)
+            || operation.Ordering.Contains(null!)
+            || operation.Body.Contains(null!))
+        || program.Behaviors.Concat(program.Compositions).Contains(null!);
 
     // The deserializer is case-insensitive; the header check matches it.
     private static bool TryGetProperty(JsonElement element, string name, out JsonElement value)
