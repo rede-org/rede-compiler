@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L001: Contexts and records (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L001 · Contexts and records</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0.</p>
+  <p class="small">Used by: every other language feature. Language rules: S-MODEL-1 and S-STATE-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>Contexts and records are the two kinds of data type a Rede program declares. A <b>context</b> is state that can be evaluated, which is what makes operations happen. A <b>record</b> is plain data that lives inside a context or another record. Both are lists of named fields, and every field has a default, so a value is never missing.</p>
+  <p>The compiler checks that the types fit together, then writes them to the bytecode with their fields, their primary value and their defaults. A runtime can create an instance of any type from that alone.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <p>Four declarations cover the possibilities:</p>
+<pre><code>Counter :: an Int that counts : context itself[5].
+Position :: a location by Int and Int : context x[-1], y[-1].
+Point :: Int, Int : record x, y.
+Segment :: from one Point to another Point : context start, finish.</code></pre>
+  <p><code>redec dump</code> shows what they become:</p>
+<pre><code>context app:Counter
+  field itself : Int (primary) = 5
+context app:Position
+  field x : Int = -1
+  field y : Int = -1
+context app:Segment
+  field start : app:Point = default instance
+  field finish : app:Point = default instance
+record app:Point
+  field x : Int = 0
+  field y : Int = 0</code></pre>
+  <h3>Fields and their types</h3>
+  <ul>
+    <li><b>Built-in types</b> are <code>Int</code> and <code>String</code>. Their defaults are <code>0</code> and an empty string, unless the declaration gives another in square brackets.</li>
+    <li><b>Records</b> can be the type of a field in a context or in another record.</li>
+    <li><b>Contexts can't be the type of a field.</b> Contexts never nest, so evaluating one never involves another hidden inside it.</li>
+  </ul>
+  <h3>The primary value</h3>
+  <p>A type can have one primary value, named <code>itself</code>. It is the value the type is about: a <code>Counter</code> is an <code>Int</code> that counts. It matters most for <code>as</code>, which creates a context from its primary value alone, as <a href="L003_Evaluate.html" title="Evaluate, literals and as">L003</a> describes. <code>Position</code> has no primary value, so <code>as</code> can't create one.</p>
+  <h3>Defaults</h3>
+  <p>A new instance starts with every field at its default. For <code>Int</code> and <code>String</code>, the bytecode holds the value. For a record field it holds nothing, which means a new default instance of that record, built the same way from the record's own fields.</p>
+  <figure class="scroll">
+    <svg viewBox="0 0 900 210" role="img" aria-label="A new Segment has two Points, each a separate instance with x and y at 0">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="eval" x="20" y="75" width="190" height="60" rx="8"/><text class="mid title" x="115.0" y="100.5">new Segment</text><text class="mid dim" x="115.0" y="119.5">context</text>
+      <rect class="push" x="330" y="20" width="190" height="60" rx="8"/><text class="mid title" x="425.0" y="45.5">start</text><text class="mid dim" x="425.0" y="64.5">new Point</text>
+      <rect class="push" x="330" y="130" width="190" height="60" rx="8"/><text class="mid title" x="425.0" y="155.5">finish</text><text class="mid dim" x="425.0" y="174.5">new Point</text>
+      <path class="line" marker-end="url(#arrow)" d="M210 95C270 95 270 50 328 50"/>
+      <path class="line" marker-end="url(#arrow)" d="M210 115C270 115 270 160 328 160"/>
+      <rect class="box" x="640" y="20" width="240" height="60" rx="8"/><text class="mid mono" x="760.0" y="45.5">x = 0, y = 0</text><text class="mid dim" x="760.0" y="64.5">from the defaults in Point</text>
+      <rect class="box" x="640" y="130" width="240" height="60" rx="8"/><text class="mid mono" x="760.0" y="155.5">x = 0, y = 0</text><text class="mid dim" x="760.0" y="174.5">from the defaults in Point</text>
+      <path class="line" marker-end="url(#arrow)" d="M520 50H638"/>
+      <path class="line" marker-end="url(#arrow)" d="M520 160H638"/>
+    </svg>
+    <figcaption>Creating a <code>Segment</code> from its defaults. Each field gets a <code>Point</code> of its own.</figcaption>
+  </figure>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th></tr>
+    <tr><td>An <code>Int</code> or <code>String</code> field has no default</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A default has the wrong type, or an <code>Int</code> default isn't an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A record field has a default of its own</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A field's type is a context</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A field's type isn't declared anywhere</td><td class="tight"><code>RC0005</code></td></tr>
+    <tr><td>Two declarations have the same symbol id</td><td class="tight"><code>RC0004</code></td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> contexts and records arrive as two lists of the same shape. Rede.Language has already worked out each field's effective default, so the compiler never has to know whether it was written in the source or inherited from the type.</p>
+  <p><b>Validation</b> first indexes every declaration by symbol id, so the order of declarations doesn't matter. It then checks each field against that index.</p>
+  <p><b>Lowering</b> writes one list of types: contexts first, then records, each in IR order. Each type keeps its symbol id, such as <code>app:Counter</code>, and is marked as a context or a record. Descriptions are left out because they are for people and tools. Declared names go only into the debug section.</p>
+  <p><b>The final check</b> on the finished bytecode adds three rules: field names are unique within a type, a type has at most one primary value, and no record contains itself, directly or through others. A record that contained itself could never finish building its default instance.</p>
+  <p><b>A runtime</b> has to build a fresh record for each field that needs one. Two instances must never share a record.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Reading types and fields</td><td><code>IrDataType</code> and <code>IrField</code> in <code>src/Rede.Compiler/Input/Ir/IrDtos.cs</code></td></tr>
+    <tr><td>Checking them</td><td><code>IndexDeclarations</code> and <code>ValidateDataType</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerType</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The bytecode model, and the built-in types</td><td><code>BytecodeDataType</code>, <code>BytecodeField</code> and <code>BuiltInTypes</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeModule.cs</code></td></tr>
+    <tr><td>The final check</td><td><code>ValidateType</code> and <code>ReachesItself</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result:</b> <code>HelloWorldTests</code> checks the <code>Console Message</code> context field by field. <code>InputValidationTests</code> compiles a record inside a context and checks both defaults.</li>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): a missing default, <code>Int</code> defaults that aren't valid, a context inside a context and an unknown field type.</li>
+    <li><b>The final check</b> (<code>BytecodeFormatTests</code>): two records that contain each other.</li>
+  </ul>
+  <p>Two cases are refused but have no test: a record field with a default of its own, and two types with the same id.</p>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Three problems are blamed on the compiler.</b> IR with a repeated field name, two primary values or a record that contains itself passes input validation, then fails the final check. It is refused, but as <code>RC9001</code>, whose message calls it a compiler bug. <a href="C002_InputValidation.html" title="Input validation and diagnostics">C002</a> covers this.</li>
+    <li><b><code>Int</code> has no range.</b> The language hasn't set one, so the compiler accepts any number of digits, and values are kept as text.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>The effective default is stored with each field.</b> A runtime needs no rules of its own about what a missing default means.</li>
+    <li><b>A record field's default is left out, not expanded.</b> Its absence already has one meaning, the record's own default instance.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

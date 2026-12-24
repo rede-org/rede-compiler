@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C004: Debug information (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>C004 · Debug information</h1>
+  <p>Stage: <b>implemented</b>, for bytecode version 0.</p>
+  <p class="small">Part of the module that <a href="C003_BytecodeOutput.html">C003 · Bytecode output and self-checking</a> writes. The layout is specified in <a href="../../docs/bytecode.md">bytecode.md</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>Bytecode is far from the Rede source it came from. Debug information is the way back: a separate section of the file that says where each declaration and each instruction was written. A runtime that fails in the middle of an operation can use it to point at a line of Rede.</p>
+  <p>It is included by default and can be left out. Removing it never changes what the program does.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <figure class="scroll">
+    <svg viewBox="0 0 900 200" role="img" aria-label="Three instructions map by index to three locations, which refer to a document by its position in a list">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <text class="title" x="20" y="22">Body</text>
+      <text class="title" x="370" y="22">Debug: instruction locations</text>
+      <text class="title" x="690" y="22">Debug: documents</text>
+      <rect class="push" x="20" y="36" width="240" height="40" rx="8"/><text class="mid mono" x="140.0" y="61.0">push "Hello World!"</text>
+      <rect class="as" x="20" y="90" width="240" height="40" rx="8"/><text class="mid mono" x="140.0" y="115.0">as Console Message</text>
+      <rect class="eval" x="20" y="144" width="240" height="40" rx="8"/><text class="mid mono" x="140.0" y="169.0">evaluate</text>
+      <rect class="push" x="370" y="36" width="220" height="40" rx="8"/><text class="mid mono" x="480.0" y="61.0">document 1, line 5, col 18</text>
+      <rect class="as" x="370" y="90" width="220" height="40" rx="8"/><text class="mid mono" x="480.0" y="115.0">document 1, line 5, col 18</text>
+      <rect class="eval" x="370" y="144" width="220" height="40" rx="8"/><text class="mid mono" x="480.0" y="169.0">document 1, line 5, col 9</text>
+      <path class="line" marker-end="url(#arrow)" d="M260 56H368"/>
+      <path class="line" marker-end="url(#arrow)" d="M260 110H368"/>
+      <path class="line" marker-end="url(#arrow)" d="M260 164H368"/>
+      <rect class="outside" x="690" y="63" width="190" height="40" rx="8"/><text class="mid mono" x="785.0" y="88.0">0  console.rede</text>
+      <rect class="box" x="690" y="117" width="190" height="40" rx="8"/><text class="mid mono" x="785.0" y="142.0">1  main.rede</text>
+      <path class="line" marker-end="url(#arrow)" d="M590 56C640 56 640 128 688 132"/>
+      <path class="line" marker-end="url(#arrow)" d="M590 110C640 110 640 134 688 137"/>
+      <path class="line" marker-end="url(#arrow)" d="M590 164C640 164 640 146 688 142"/>
+    </svg>
+    <figcaption>Hello world's body. Instructions and locations are matched by position.</figcaption>
+  </figure>
+  <p>The listing from <code>redec dump</code> shows the result. Everything after a semicolon comes from the debug section:</p>
+<pre><code>operation app:Output Hello World  ; main.rede(3,1)
+  when initialized
+  body
+    0000  push String "Hello World!"            ; main.rede(5,18)
+    0001  as rede.console:Console Message       ; main.rede(5,18)
+    0002  evaluate                              ; main.rede(5,9)</code></pre>
+  <ul>
+    <li><b>Every declaration</b> has an entry with its symbol id, its name as written, and its location.</li>
+    <li><b>Every instruction</b> in a body has a location: <code>push</code> points to the literal, <code>as</code> to the whole expression, and <code>evaluate</code> to the statement.</li>
+    <li><b>Capabilities are included.</b> A location in a capability's own source works like any other.</li>
+  </ul>
+  <h3>Leaving it out</h3>
+  <p><code>redec compile --no-debug</code>, or <code>IncludeDebugInfo = false</code> in the API, leaves the section out. The rest of the file is identical. For hello world, the file shrinks from 3,295 bytes to 1,336. Without it, errors can still name an operation by its symbol id, but can't say where it is in the source.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p>Debug information is collected during lowering. Each time an instruction is added to a body, the location of the IR node it came from is added to a list beside it, so the two always have the same length and instruction 2 is explained by entry 2.</p>
+  <p>A location gives the start and end, both as offsets and as lines and columns. Lines and columns count from 1, and columns count UTF-16 code units, as the IR does. Source files are listed once, and locations refer to them by position in that list.</p>
+  <p>The IR normally lists every document. If a location names one that isn't listed, it is added when first met, with an empty origin. If the IR gives no location at all, the entry is left empty and compilation carries on.</p>
+  <p>The final check confirms that each entry describes a declaration that exists, that the number of locations matches the number of instructions, and that every document referred to is in the list.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Collecting locations</td><td><code>Emit</code>, <code>Locate</code> and <code>DocumentIndex</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The model</td><td><code>src/Rede.Compiler.Contracts/Bytecode/BytecodeDebugInfo.cs</code></td></tr>
+    <tr><td>The check</td><td><code>ValidateDebug</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+    <tr><td>Leaving it out</td><td><code>CompilationOptions</code> in <code>src/Rede.Compiler/Compilation/RedeCompiler.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>Locations</b> (<code>HelloWorldTests</code>): the <code>evaluate</code> maps to line 5, column 9 of the right file, and there is one entry per declaration, in order.</li>
+    <li><b>Leaving it out</b> (<code>HelloWorldTests</code> and <code>CliTests</code>): only the debug section disappears.</li>
+    <li><b>The check</b> (<code>BytecodeFormatTests</code>): a body with six instructions and three locations is caught.</li>
+  </ul>
+  <p>IR with missing locations or an unlisted document compiles, but has no test.</p>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Fields, parameters and conditions have no locations.</b> Only whole declarations and body instructions do.</li>
+    <li><b>Paths are copied as given.</b> They are whatever the tool that ran Rede.Language supplied, so they may be relative to a folder the runtime doesn't know.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>It is kept apart from the program.</b> Nothing outside the section refers to it, so it can be removed safely.</li>
+    <li><b>It is on by default.</b> A failure that can't be traced to its source is hard to fix, so leaving it out is a deliberate choice.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

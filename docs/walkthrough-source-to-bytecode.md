@@ -75,7 +75,7 @@ Say More :: operation when initialized?
 '@)
 ```
 
-**What language 0.1 can express and the compiler can compile today:**
+**Constructs you can try:**
 
 | Construct | Example |
 |---|---|
@@ -86,7 +86,7 @@ Say More :: operation when initialized?
 | Operation at startup | `Name :: operation when initialized? evaluate "text" as Console Message.` |
 | Several statements | separate them with `,` and end with `.` |
 
-Not yet possible: `Int` literals in statements (`evaluate 7 as Score` gives `RL1009`), your own operations taking parameters with logic, conditions, behaviors and compositions. The language defines these step by step in Rede.Language's `docs/language/`.
+The [feature map](../.dev/Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, an `Int` literal in a statement (`evaluate 7 as Score`) gives `RL1009`.
 
 ## 3. Check: diagnostics only
 

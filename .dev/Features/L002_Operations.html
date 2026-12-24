@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L002: Operations and when initialized (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L002 · Operations and <code>when initialized</code></h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0.</p>
+  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a>. Language rules: S-INIT-1 and S-EVAL-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>An operation is a piece of logic, together with a description of when it happens. In Rede, one operation doesn't call another by name. An operation says which contexts it needs and under what conditions it applies, and it happens when those are met.</p>
+  <p>The compiler keeps that description intact. The bytecode for an operation lists its parameters and conditions beside its body, so a runtime can decide when each operation happens. Today there is one condition, <code>when initialized</code>, which means "when the application starts".</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <p>These two operations show both ways an operation can happen. The first runs at startup, and the second runs when a <code>Console Message</code> is evaluated.</p>
+<pre><code>Output Hello World :: operation when initialized?
+    evaluate "Hello World!" as Console Message.
+
+Write Console Message :: writes a Console Message to the console : operation &lt;message&gt;.</code></pre>
+  <p>In the bytecode listing, each condition and parameter has its own line:</p>
+<pre><code>operation rede.console:Write Console Message (external)
+  parameter message : rede.console:Console Message
+operation app:Output Hello World
+  when initialized
+  body
+    0000  push String "Hello World!"
+    0001  as rede.console:Console Message
+    0002  evaluate</code></pre>
+  <figure class="scroll">
+    <svg viewBox="0 0 900 220" role="img" aria-label="Startup performs operations marked when initialized; evaluating an instance performs operations with a matching parameter">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="outside" x="20" y="25" width="210" height="60" rx="8"/><text class="mid title" x="125.0" y="50.5">Application starts</text><text class="mid dim" x="125.0" y="69.5">runtime</text>
+      <rect class="outside" x="20" y="135" width="210" height="60" rx="8"/><text class="mid title" x="125.0" y="160.5">Instance evaluated</text><text class="mid dim" x="125.0" y="179.5">Console Message</text>
+      <rect class="as" x="330" y="25" width="230" height="60" rx="8"/><text class="mid title" x="445.0" y="50.5">Is it when initialized?</text><text class="mid dim" x="445.0" y="69.5">qualification</text>
+      <rect class="as" x="330" y="135" width="230" height="60" rx="8"/><text class="mid title" x="445.0" y="160.5">Does a parameter fit?</text><text class="mid dim" x="445.0" y="179.5">parameter type</text>
+      <rect class="eval" x="660" y="25" width="220" height="60" rx="8"/><text class="mid title" x="770.0" y="50.5">Output Hello World</text><text class="mid dim" x="770.0" y="69.5">performed</text>
+      <rect class="eval" x="660" y="135" width="220" height="60" rx="8"/><text class="mid title" x="770.0" y="160.5">Write Console Message</text><text class="mid dim" x="770.0" y="179.5">performed</text>
+      <path class="line" marker-end="url(#arrow)" d="M230 55H328"/>
+      <path class="line" marker-end="url(#arrow)" d="M230 165H328"/>
+      <path class="line" marker-end="url(#arrow)" d="M560 55H658"/>
+      <path class="line" marker-end="url(#arrow)" d="M560 165H658"/>
+      <path class="line" marker-end="url(#arrow)" d="M770 85V108C770 114 764 114 758 114H131C125 114 125 118 125 124V133"/>
+      <text class="mid dim" x="445" y="107">its body evaluates a Console Message</text>
+    </svg>
+    <figcaption>The two ways an operation happens. The runtime does the matching, using what the bytecode declares.</figcaption>
+  </figure>
+  <h3>The parts of an operation</h3>
+  <ul>
+    <li><b>Parameters</b> name the contexts the operation needs. Their types must be contexts, because only contexts are evaluated.</li>
+    <li><b>Conditions</b> say when the operation applies. The IR and bytecode call them qualifications. Only <code>when initialized</code> is supported.</li>
+    <li><b>Ordering</b> places the operation before or after another. See <a href="L005_OperationOrdering.html" title="Operation ordering">L005</a>.</li>
+    <li><b>The body</b> is a list of statements, described in <a href="L003_Evaluate.html" title="Evaluate, literals and as">L003</a>. An external operation has none, as <a href="L004_Capabilities.html" title="Capabilities and external operations">L004</a> explains.</li>
+  </ul>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th></tr>
+    <tr><td>A parameter's type isn't a context, or isn't declared</td><td class="tight"><code>RC0005</code></td></tr>
+    <tr><td>A condition other than <code>when initialized</code></td><td class="tight"><code>RC0006</code></td></tr>
+    <tr><td>Two declarations have the same symbol id</td><td class="tight"><code>RC0004</code></td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> each operation carries its parameters, qualifications, ordering and body. The compiler reads qualifications by kind. A kind it doesn't recognise is still read, so it can be refused with a clear message and a location.</p>
+  <p><b>Validation</b> checks that each parameter names a known context and that every qualification is supported. The body and ordering have their own checks.</p>
+  <p><b>Lowering</b> copies the parameters and qualifications across, keeping their order and the operation's symbol id. Nothing is resolved between operations: the bytecode never says "this evaluation runs that operation".</p>
+  <p><b>A runtime</b> does that matching. When the application starts, it performs every operation marked <code>when initialized</code>. When an instance is evaluated, it performs every operation whose parameters the instance can fill and whose qualifications hold, each at most once.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Reading operations</td><td><code>IrOperation</code>, <code>IrParameter</code> and <code>IrQualification</code> in <code>src/Rede.Compiler/Input/Ir/IrDtos.cs</code></td></tr>
+    <tr><td>Checking them</td><td><code>ValidateOperation</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerOperation</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The bytecode model</td><td><code>BytecodeOperation</code>, <code>BytecodeParameter</code> and <code>BytecodeQualification</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeModule.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>HelloWorldTests</code>): <code>Output Hello World</code> has exactly one qualification, <code>when initialized</code>, and <code>Write Console Message</code> has exactly one context parameter.</li>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): a <code>String</code> parameter, an unknown qualification and a duplicate id.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Operations with several parameters compile, but never happen.</b> The language hasn't defined how several contexts come together to select one operation. Until it does, Rede.Net never selects one, and nothing says so.</li>
+    <li><b>A <code>when initialized</code> operation with parameters compiles, but can't run.</b> The language leaves open what it would mean, and Rede.Net refuses the whole program.</li>
+    <li><b>The order of several <code>when initialized</code> operations isn't defined.</b> Programs shouldn't rely on it.</li>
+    <li><b>A repeated parameter name is blamed on the compiler.</b> It is refused as <code>RC9001</code> instead of as a problem in the input. <a href="C002_InputValidation.html" title="Input validation and diagnostics">C002</a> covers this.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>Matching belongs to the runtime.</b> The bytecode states what each operation needs, and each runtime follows the Execution Semantics. This keeps the bytecode independent of any target.</li>
+    <li><b>Conditions stay visible.</b> They aren't turned into jumps or checks inside the body. Rede selects operations by what they declare, and the bytecode keeps that form.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

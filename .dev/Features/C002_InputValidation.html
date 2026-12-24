@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C002: Input validation and diagnostics (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>C002 · Input validation and diagnostics</h1>
+  <p>Stage: <b>implemented</b>.</p>
+  <p class="small">Builds on: <a href="C001_ReadingIr.html">C001 · Reading the IR and its versions</a>. Each language feature lists the problems it can cause. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>Before compiling a program, the compiler checks that it can. Every reference has to lead somewhere, every value has to suit its type, and every construct has to be one the compiler supports. What it finds is reported as diagnostics with stable codes and, where possible, the place in the Rede source.</p>
+  <p>This is not a second round of semantic analysis. Rede.Language has already decided what the program means and reported the programmer's mistakes. These checks protect against IR from another tool, tools whose versions don't match, and language features the compiler hasn't caught up with.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <h3>What a diagnostic says</h3>
+<pre><code>main.rede(5,18): error RC0005: 'as' names 'app:Missing', which is not a context.</code></pre>
+  <ul>
+    <li><b>Location:</b> the file, line and column, when the IR gives one.</li>
+    <li><b>Severity:</b> <code>error</code> or <code>warning</code>. Every diagnostic today is an error, and any error means no bytecode.</li>
+    <li><b>Code:</b> <code>RC</code> and four digits. A code keeps its meaning forever and is never reused.</li>
+    <li><b>Message:</b> an explanation for people. Its wording can change, so tools should rely on the code.</li>
+    <li><b>Symbol:</b> the id of the declaration concerned. It appears in JSON output and the API, but not in the text form.</li>
+  </ul>
+  <h3>The codes</h3>
+  <div class="scroll"><table>
+    <tr><th>Code</th><th>Meaning</th><th>Found by</th></tr>
+    <tr><td class="tight"><code>RC0001</code></td><td>The input isn't readable IR JSON</td><td>Reading, <a href="C001_ReadingIr.html" title="Reading the IR and its versions">C001</a></td></tr>
+    <tr><td class="tight"><code>RC0002</code></td><td>Unsupported IR version</td><td>Reading</td></tr>
+    <tr><td class="tight"><code>RC0003</code></td><td>Incomplete program</td><td>Reading</td></tr>
+    <tr><td class="tight"><code>RC0004</code></td><td>A symbol id or capability is declared twice</td><td>Validation</td></tr>
+    <tr><td class="tight"><code>RC0005</code></td><td>A reference to a type, context or operation leads nowhere</td><td>Validation</td></tr>
+    <tr><td class="tight"><code>RC0006</code></td><td>Valid IR that the compiler can't compile yet</td><td>Validation</td></tr>
+    <tr><td class="tight"><code>RC0007</code></td><td>An inconsistent program, such as a value unsuited to its type</td><td>Validation</td></tr>
+    <tr><td class="tight"><code>RC9001</code></td><td>The compiler produced invalid bytecode</td><td>The final check, <a href="C003_BytecodeOutput.html" title="Bytecode output and self-checking">C003</a></td></tr>
+  </table></div>
+  <p><code>RC0006</code> is the one a Rede programmer is most likely to meet. It means the program is correct, but uses something newer than this compiler. A host can show it in the editor like any other error.</p>
+  <h3>Reporting everything at once</h3>
+  <p>Reading stops at its first problem, but validation carries on through the whole program and reports all it finds. When one mistake would set off others, only the first is reported: an unknown value inside an <code>evaluate</code> doesn't also produce a complaint about the <code>evaluate</code>.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <figure class="scroll">
+    <svg viewBox="0 0 900 120" role="img" aria-label="Validation order: index, contexts, records, operations, then behaviors and compositions">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="eval" x="10" y="30" width="150" height="62" rx="8"/><text class="mid title" x="85.0" y="56.5">Index</text><text class="mid dim" x="85.0" y="75.5">every symbol id</text>
+      <rect class="box" x="195" y="30" width="150" height="62" rx="8"/><text class="mid title" x="270.0" y="56.5">Contexts</text><text class="mid dim" x="270.0" y="75.5">fields, defaults</text>
+      <rect class="box" x="380" y="30" width="150" height="62" rx="8"/><text class="mid title" x="455.0" y="56.5">Records</text><text class="mid dim" x="455.0" y="75.5">fields, defaults</text>
+      <rect class="box" x="565" y="30" width="150" height="62" rx="8"/><text class="mid title" x="640.0" y="56.5">Operations</text><text class="mid dim" x="640.0" y="75.5">all their parts</text>
+      <rect class="as" x="750" y="30" width="140" height="62" rx="8"/><text class="mid title" x="820.0" y="56.5">Behaviors,</text><text class="mid dim" x="820.0" y="75.5">compositions</text>
+      <path class="line" marker-end="url(#arrow)" d="M160 61H193"/>
+      <path class="line" marker-end="url(#arrow)" d="M345 61H378"/>
+      <path class="line" marker-end="url(#arrow)" d="M530 61H563"/>
+      <path class="line" marker-end="url(#arrow)" d="M715 61H748"/>
+    </svg>
+    <figcaption>The order of validation. The first step finds duplicates, and the last refuses what isn't supported.</figcaption>
+  </figure>
+  <p>Indexing comes first so that declarations can refer to each other in any order. Diagnostics come out in the order of these steps, and in IR order within each, so the same input always gives the same list.</p>
+  <p>If the list is still empty at the end, the program goes on to lowering, which relies on these checks and does none of its own.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>The checks</td><td><code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Diagnostics and their codes</td><td><code>src/Rede.Compiler/Diagnostics/CompilerDiagnostic.cs</code></td></tr>
+    <tr><td>Text and JSON output</td><td><code>WriteDiagnostics</code> in <code>src/Rede.Compiler.Cli/CliApp.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <p><code>InputValidationTests</code> starts from hello world's IR, breaks one thing at a time, and checks the code that results. Most of these tests also require that it is the only diagnostic, which guards against one mistake causing several reports. One checks the location and symbol too. No test covers a program with several separate problems.</p>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Some faulty input is blamed on the compiler.</b> Four problems pass validation and are caught only by the final check: a field name used twice in a type, a parameter name used twice in an operation, a type with two primary values, and a record that contains itself. The program is refused and nothing is written, but the code is <code>RC9001</code> and the message says "a compiler bug". Rede.Language shouldn't produce such IR, so this affects other producers.</li>
+    <li><b>Behaviors and compositions are only counted as unsupported.</b> They are refused without looking inside.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>Unsupported and invalid are different codes.</b> <code>RC0006</code> means "wait for a newer compiler" and <code>RC0007</code> means "this program is wrong", and the person reading needs to know which.</li>
+    <li><b>The compiler checks what it could assume.</b> The IR is a documented format that any tool may produce, so a valid program can't be taken for granted.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

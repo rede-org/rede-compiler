@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C005: Using redec and the in-process API (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>C005 · Using <code>redec</code> and the in-process API</h1>
+  <p>Stage: <b>implemented</b>, in version 0.1.0.</p>
+  <p class="small">Runs <a href="C001_ReadingIr.html">C001 · Reading the IR and its versions</a> to <a href="C004_DebugInformation.html">C004 · Debug information</a> as one step. The exact contract for hosts is in the <a href="../../README.md">README</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>There are two ways to run the compiler. <code>redec</code> is a command-line tool, for people and for programs such as Reder that run it as a separate process. <code>RedeCompiler</code> is a .NET class that does the same work inside another program. Both take IR and return bytecode and diagnostics, and both give the same bytes.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <figure class="scroll">
+    <svg viewBox="0 0 900 210" role="img" aria-label="redec reads IR from a file or standard input, and writes bytecode, diagnostics and an exit code separately">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="outside" x="20" y="72" width="200" height="62" rx="8"/><text class="mid title" x="120.0" y="98.5">IR</text><text class="mid dim" x="120.0" y="117.5">file or standard input</text>
+      <rect class="eval" x="330" y="72" width="200" height="62" rx="8"/><text class="mid title" x="430.0" y="98.5">redec compile</text><text class="mid dim" x="430.0" y="117.5">calls RedeCompiler</text>
+      <rect class="push" x="660" y="15" width="220" height="52" rx="8"/><text class="mid title" x="770.0" y="36.5">Bytecode</text><text class="mid dim" x="770.0" y="55.5">file or standard output</text>
+      <rect class="box" x="660" y="77" width="220" height="52" rx="8"/><text class="mid title" x="770.0" y="98.5">Diagnostics</text><text class="mid dim" x="770.0" y="117.5">standard error</text>
+      <rect class="box" x="660" y="139" width="220" height="52" rx="8"/><text class="mid title" x="770.0" y="160.5">Exit code</text><text class="mid dim" x="770.0" y="179.5">0, 1 or 2</text>
+      <path class="line" marker-end="url(#arrow)" d="M220 103H328"/>
+      <path class="line" marker-end="url(#arrow)" d="M530 95C600 95 590 41 658 41"/>
+      <path class="line" marker-end="url(#arrow)" d="M530 103H658"/>
+      <path class="line" marker-end="url(#arrow)" d="M530 111C600 111 590 165 658 165"/>
+    </svg>
+    <figcaption>What goes in and out of <code>redec compile</code>.</figcaption>
+  </figure>
+  <h3>The commands</h3>
+  <div class="scroll"><table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>redec compile hello.ir.json</code></td><td>Compiles, and writes <code>hello.redebc</code> beside the input</td></tr>
+    <tr><td><code>redec compile - -o out/hello.redebc</code></td><td>Reads IR from standard input and writes to a chosen file, creating its folder if needed</td></tr>
+    <tr><td><code>redec compile -</code></td><td>Reads from standard input and writes bytecode to standard output</td></tr>
+    <tr><td><code>redec dump hello.redebc</code></td><td>Checks a bytecode file and prints a readable listing</td></tr>
+    <tr><td><code>redec version</code></td><td>Prints the versions of the tool, the bytecode and the IR it accepts</td></tr>
+    <tr><td><code>redec help</code></td><td>Prints the usage</td></tr>
+  </table></div>
+  <p><code>compile</code> also takes <code>--no-debug</code>, to leave out <a href="C004_DebugInformation.html">debug information</a>, and <code>--format json</code>, to write diagnostics as JSON. <code>version</code> takes <code>--json</code>.</p>
+  <p><code>dump</code> prints the listing even when the file fails its check, so that a damaged file can be inspected. It reports the problems and exits with code 1.</p>
+  <h3>Exit codes</h3>
+  <ul>
+    <li><b><code>0</code></b> means it worked.</li>
+    <li><b><code>1</code></b> means the input has errors, or a file couldn't be read or written.</li>
+    <li><b><code>2</code></b> means the command itself was wrong. The usage is printed as well.</li>
+  </ul>
+  <h3>For programs that run redec</h3>
+  <p>Standard output carries only what was asked for, and everything else goes to standard error. With <code>--format json</code>, the diagnostics are one line holding a JSON array, which is <code>[]</code> when there are none. A wrong command or an unreadable file is still reported as plain text starting with <code>error: </code>.</p>
+  <p>The names in the JSON output don't change, though new ones may be added. The <a href="../../README.md">README</a> lists them all. A host can call <code>redec version --json</code> to find out whether a compiler accepts the IR it has:</p>
+<pre><code>{"toolVersion":"0.1.0","bytecodeVersion":0,"irVersions":[1]}</code></pre>
+  <h3>From .NET</h3>
+<pre><code>var result = RedeCompiler.Compile(irJson);
+if (result.Succeeded) Save(result.Bytecode);
+foreach (var d in result.Diagnostics) Show(d);</code></pre>
+  <p>The input is text or UTF-8 bytes. A program with errors doesn't throw an exception: the result has no module, and its diagnostics say why. A successful result also holds the module as objects, so a caller needn't read the bytes back.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p>The tool is a thin layer. It reads the arguments and the input, calls <code>RedeCompiler.Compile</code>, and writes what comes back. All compiling happens in the library, which never touches files or the console.</p>
+  <p><code>RedeCompiler.Compile</code> runs the stages in order: read, validate, lower, check, encode. It stops after the first stage that reports an error.</p>
+  <p>The tool is built to be compiled ahead of time into a single native program. For that reason JSON is handled by code generated at build time instead of by reflection.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Commands, options and exit codes</td><td><code>src/Rede.Compiler.Cli/CliApp.cs</code></td></tr>
+    <tr><td>Connecting to the console</td><td><code>src/Rede.Compiler.Cli/Program.cs</code></td></tr>
+    <tr><td>The API and the stages</td><td><code>src/Rede.Compiler/Compilation/RedeCompiler.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <p><code>CliTests</code> runs the tool's code inside the test process, with streams in place of the console. It covers default and chosen output paths, standard input and output, a byte-order mark, both forms of diagnostics, the listing, the version, a missing file and seven kinds of wrong command. It also fixes the property names in the JSON, so renaming one fails a test. The API is used directly by the rest of the tests.</p>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>One program per run.</b> <code>redec</code> compiles a single IR file at a time and doesn't stay running between compilations.</li>
+    <li><b>Listings can't be read back.</b> They are for people, and their layout can change.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>Reder runs the installed tool.</b> It doesn't reference the library, so the two can be released separately and several versions can sit side by side.</li>
+    <li><b>Output and diagnostics never share a stream.</b> A host can pipe bytecode straight on without filtering it.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

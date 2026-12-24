@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C001: Reading the IR and its versions (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>C001 · Reading the IR and its versions</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1.</p>
+  <p class="small">First stage of the pipeline. Its output goes to <a href="C002_InputValidation.html">C002 · Input validation and diagnostics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>The compiler's input is a program that Rede.Language has already analyzed, written as JSON and called the IR. This feature turns that JSON into a program the rest of the compiler can work with, or explains why it can't.</p>
+  <p>It asks three questions in a fixed order: is this JSON, is it a version the compiler knows, and is the program complete? Only then does it read the program itself.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <figure class="scroll">
+    <svg viewBox="0 0 920 210" role="img" aria-label="Input passes four checks in order: JSON, version, completeness, shape. Each failure has its own code">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="outside" x="10" y="30" width="100" height="62" rx="8"/><text class="mid title" x="60.0" y="56.5">Input</text><text class="mid dim" x="60.0" y="75.5">IR as JSON</text>
+      <rect class="box" x="150" y="30" width="150" height="62" rx="8"/><text class="mid title" x="225.0" y="56.5">Is it JSON?</text><text class="mid dim" x="225.0" y="75.5">an object</text>
+      <rect class="box" x="340" y="30" width="150" height="62" rx="8"/><text class="mid title" x="415.0" y="56.5">Known version?</text><text class="mid mono" x="415.0" y="75.5">irVersion</text>
+      <rect class="box" x="530" y="30" width="150" height="62" rx="8"/><text class="mid title" x="605.0" y="56.5">Complete?</text><text class="mid mono" x="605.0" y="75.5">isComplete</text>
+      <rect class="eval" x="720" y="30" width="150" height="62" rx="8"/><text class="mid title" x="795.0" y="56.5">Right shape?</text><text class="mid dim" x="795.0" y="75.5">read the program</text>
+      <path class="line" marker-end="url(#arrow)" d="M110 61H148"/>
+      <path class="line" marker-end="url(#arrow)" d="M300 61H338"/>
+      <path class="line" marker-end="url(#arrow)" d="M490 61H528"/>
+      <path class="line" marker-end="url(#arrow)" d="M680 61H718"/>
+      <path class="line" marker-end="url(#arrow)" d="M225 92V138"/><rect class="as" x="170" y="140" width="110" height="40" rx="8"/><text class="mid mono" x="225.0" y="165.0">RC0001</text>
+      <path class="line" marker-end="url(#arrow)" d="M415 92V138"/><rect class="as" x="360" y="140" width="110" height="40" rx="8"/><text class="mid mono" x="415.0" y="165.0">RC0002</text>
+      <path class="line" marker-end="url(#arrow)" d="M605 92V138"/><rect class="as" x="550" y="140" width="110" height="40" rx="8"/><text class="mid mono" x="605.0" y="165.0">RC0003</text>
+      <path class="line" marker-end="url(#arrow)" d="M795 92V138"/><rect class="as" x="740" y="140" width="110" height="40" rx="8"/><text class="mid mono" x="795.0" y="165.0">RC0001</text>
+    </svg>
+    <figcaption>Each check runs only if the one before it passed.</figcaption>
+  </figure>
+  <p>Reading stops at the first problem, so a refused file gives exactly one diagnostic. These diagnostics have no source location, because they concern the whole input.</p>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
+    <tr><td>Not JSON, or JSON of the wrong shape</td><td class="tight"><code>RC0001</code></td><td>The input is not valid IR JSON, followed by the detail</td></tr>
+    <tr><td>JSON that isn't an object</td><td class="tight"><code>RC0001</code></td><td>The input is not an IR program (expected a JSON object).</td></tr>
+    <tr><td>No usable version number</td><td class="tight"><code>RC0001</code></td><td>The input has no valid "irVersion".</td></tr>
+    <tr><td>A version the compiler doesn't know</td><td class="tight"><code>RC0002</code></td><td>IR version 2 is not supported; this compiler supports IR version(s) 1.</td></tr>
+    <tr><td>The program is incomplete</td><td class="tight"><code>RC0003</code></td><td>The program is incomplete (analysis reported errors), so it can't be compiled. Fix the errors and analyze again.</td></tr>
+  </table></div>
+  <h3>Incomplete programs</h3>
+  <p>When analysis finds errors, Rede.Language still produces IR, so that an editor can show as much as possible. It marks that IR <code>"isComplete": false</code>. Such a program has gaps, so the compiler always refuses it. A file that doesn't say whether it is complete is treated as incomplete.</p>
+  <h3>What is tolerated</h3>
+  <ul>
+    <li><b>Properties the compiler doesn't know</b> are ignored. Rede.Language can add to the IR without changing its version.</li>
+    <li><b>Comments and trailing commas</b> are accepted, and property names can be in any letter case, as in Rede.Language's own reader.</li>
+    <li><b>One UTF-8 byte-order mark</b> at the start is skipped, because some Windows tools add one.</li>
+  </ul>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p>The JSON is read twice. The first pass looks only at the header: <code>irVersion</code>, then <code>isComplete</code>. The second turns the whole document into the compiler's own types. A newer version may have a shape this compiler can't read at all, so checking the header first gives the useful answer, "unsupported version", instead of a confusing one about a missing property.</p>
+  <p>The compiler's types cover only what it uses. Descriptions and <code>dependsOn</code>, for example, are ignored. A statement, expression or qualification of an unknown kind is read as a general one, so <a href="C002_InputValidation.html" title="Input validation and diagnostics">C002</a> can refuse it and say where it is.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>The reader and header checks</td><td><code>src/Rede.Compiler/Input/IrReader.cs</code></td></tr>
+    <tr><td>The IR's types</td><td><code>src/Rede.Compiler/Input/Ir/IrDtos.cs</code></td></tr>
+    <tr><td>Supported versions</td><td><code>BytecodeVersions.SupportedIrVersions</code> in <code>src/Rede.Compiler.Contracts/BytecodeVersions.cs</code></td></tr>
+    <tr><td>Skipping the byte-order mark</td><td><code>SkipByteOrderMark</code> in <code>src/Rede.Compiler/Compilation/RedeCompiler.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): incomplete IR, IR that doesn't state completeness, unknown versions, a newer version with a different shape, and six kinds of malformed input.</li>
+    <li><b>Tolerance</b> (<code>InputValidationTests</code>, <code>HelloWorldTests</code> and <code>CliTests</code>): comments, trailing commas, unknown properties and a byte-order mark.</li>
+  </ul>
+  <p>The input for most tests is hello world's IR, produced by Rede.Language and saved in <code>tests/Rede.Compiler.Tests/Fixtures/hello-world/</code>.</p>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Version 1 is the only version.</b> Supporting a second would need a way to read both shapes, which hasn't been designed.</li>
+    <li><b>Malformed input is described in the JSON library's words.</b> The detail after "not valid IR JSON" names .NET types and byte positions, which helps a tool's author more than a Rede programmer.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>The IR's types are written again here, not shared.</b> Referencing Rede.Language's code would tie the two projects together. They share only the documented JSON.</li>
+    <li><b>The version is checked before anything else.</b> See How it works.</li>
+    <li><b>Partial programs are never compiled.</b> They exist for editors.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

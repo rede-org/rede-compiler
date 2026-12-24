@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rede.Compiler: Feature Map</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Rede.Compiler: Feature Map</h1>
+  <p>What the compiler does and which parts of the Rede language it supports, with a page that describes each.</p>
+  <p class="small">Current as of 2026-12-24: compiler 0.1.0, IR version 1, bytecode version 0, language 0.1.</p>
+</header>
+
+<section id="overview">
+  <h2>How the features fit together</h2>
+  <p>Features come in two series. An <b>L</b> feature is a part of the Rede language, followed from the analyzed program (the IR) through to bytecode. A <b>C</b> feature is something the compiler does for every program, whatever constructs it uses.</p>
+  <figure class="scroll">
+    <svg viewBox="0 0 920 300" role="img" aria-labelledby="fit-title">
+      <title id="fit-title">Rede.Language passes IR to the compiler, which reads, validates, lowers and checks it, then writes bytecode for a target runtime</title>
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="outside" x="10" y="110" width="120" height="64" rx="8"/>
+      <text class="mid title" x="70" y="138">Rede.Language</text><text class="mid dim" x="70" y="157">rede-lang</text>
+      <rect class="outside" x="790" y="110" width="120" height="64" rx="8"/>
+      <text class="mid title" x="850" y="138">Target runtime</text><text class="mid dim" x="850" y="157">such as Rede.Net</text>
+
+      <rect class="frame" x="180" y="22" width="550" height="224" rx="12"/>
+      <text class="title" x="196" y="46">C005 Using redec and the in-process API</text>
+
+      <rect class="box" x="200" y="110" width="105" height="64" rx="8"/>
+      <text class="mid title" x="252" y="138">Read</text><text class="mid dim" x="252" y="157">C001</text>
+      <rect class="box" x="340" y="110" width="105" height="64" rx="8"/>
+      <text class="mid title" x="392" y="138">Validate</text><text class="mid dim" x="392" y="157">C002</text>
+      <rect class="eval" x="480" y="110" width="105" height="64" rx="8"/>
+      <text class="mid title" x="532" y="138">Lower</text><text class="mid dim" x="532" y="157">to bytecode</text>
+      <rect class="box" x="620" y="110" width="100" height="64" rx="8"/>
+      <text class="mid title" x="672" y="138">Check, write</text><text class="mid dim" x="672" y="157">C003</text>
+
+      <rect class="eval" x="340" y="62" width="245" height="28" rx="6"/>
+      <text class="mid" x="462" y="81">L001–L005 language support</text>
+      <path class="line" d="M392 90V110M532 90V110"/>
+      <rect class="box" x="480" y="198" width="245" height="28" rx="6"/>
+      <text class="mid" x="602" y="217">C004 Debug information</text>
+      <path class="line" d="M532 174V198M672 174V198"/>
+
+      <g>
+        <path class="line" marker-end="url(#a)" d="M130 142H198"/><path class="line" marker-end="url(#a)" d="M305 142H338"/>
+        <path class="line" marker-end="url(#a)" d="M445 142H478"/><path class="line" marker-end="url(#a)" d="M585 142H618"/>
+        <path class="line" marker-end="url(#a)" d="M720 142H788"/>
+      </g>
+      <text class="mid dim" x="155" y="132">IR</text><text class="mid dim" x="763" y="166">.redebc</text>
+      <text class="mid" x="460" y="276">C006 Local install and release index: how hosts such as Reder get redec</text>
+    </svg>
+    <figcaption>Each language feature adds something to validation and to lowering. Grey boxes are other projects.</figcaption>
+  </figure>
+</section>
+
+<section id="language-support">
+  <h2>Language support</h2>
+  <p>A construct is usable from Rede source only when both columns say yes: Rede.Language has to produce it, and the compiler has to compile it.</p>
+  <div class="scroll"><table>
+    <tr><th>Construct</th><th>Rede.Language produces it</th><th>Compiler compiles it</th><th>Feature</th></tr>
+    <tr><td>Contexts, with <code>Int</code>, <code>String</code> and record fields and their defaults</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L001_ContextsAndRecords.html">L001</a></td></tr>
+    <tr><td>Records</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L001_ContextsAndRecords.html">L001</a></td></tr>
+    <tr><td>Operations that run <code>when initialized</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L002_Operations.html">L002</a></td></tr>
+    <tr><td>Operations with a context parameter</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L002_Operations.html">L002</a></td></tr>
+    <tr><td><code>evaluate</code>, one or several in a body</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
+    <tr><td><code>String</code> literals and <code>as</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
+    <tr><td><code>Int</code> literals in statements</td><td><span class="chip">no</span> <code>RL1009</code></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
+    <tr><td>Capabilities and external operations</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L004_Capabilities.html">L004</a></td></tr>
+    <tr><td>Ordering an operation before or after another</td><td><span class="chip part">provisional</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L005_OperationOrdering.html">L005</a></td></tr>
+    <tr><td>Operation conditions other than <code>when initialized</code></td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
+    <tr><td>Context instances and field access in expressions</td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
+    <tr><td>Behaviors and compositions</td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
+  </table></div>
+  <p class="small"><b>Provisional</b> means the construct's IR shape is at least partly defined, and Rede.Language will produce it once its grammar is. The Rede.Language column was checked on 2026-12-24 by running its <code>hello-world-parsing</code> branch. What each construct means is defined in Rede.Language's <a href="https://github.com/rede-org/rede-language/blob/main/docs/language/semantics.md">Execution Semantics</a>.</p>
+</section>
+
+<section id="language-features">
+  <h2>Language features</h2>
+  <div class="scroll"><table>
+    <tr><th>ID</th><th>Feature</th><th>Stage</th><th>Summary</th></tr>
+    <tr><td class="id"><a href="L001_ContextsAndRecords.html">L001</a></td><td>Contexts and records</td><td><span class="chip yes">implemented</span></td><td>The program's data types: fields, the primary value, and defaults. A record field starts as that record's own default instance.</td></tr>
+    <tr><td class="id"><a href="L002_Operations.html">L002</a></td><td>Operations and <code>when initialized</code></td><td><span class="chip yes">implemented</span></td><td>Operations keep their parameters and conditions in the bytecode, so a runtime can decide when each one runs. Running at startup is the only condition so far.</td></tr>
+    <tr><td class="id"><a href="L003_Evaluate.html">L003</a></td><td>Evaluate, literals and <code>as</code></td><td><span class="chip yes">implemented</span></td><td>What an operation's body can do: turn a value into a context instance and evaluate it. Each statement becomes a few stack instructions.</td></tr>
+    <tr><td class="id"><a href="L004_Capabilities.html">L004</a></td><td>Capabilities and external operations</td><td><span class="chip yes">implemented</span></td><td>Operations with no body, declared by a capability and supplied by a binding on each target runtime.</td></tr>
+    <tr><td class="id"><a href="L005_OperationOrdering.html">L005</a></td><td>Operation ordering</td><td><span class="chip yes">implemented</span></td><td>Before and after relations between operations, checked and carried into the bytecode. Rede source can't express them yet.</td></tr>
+  </table></div>
+</section>
+
+<section id="compiler-features">
+  <h2>Compiler features</h2>
+  <div class="scroll"><table>
+    <tr><th>ID</th><th>Feature</th><th>Stage</th><th>Summary</th></tr>
+    <tr><td class="id"><a href="C001_ReadingIr.html">C001</a></td><td>Reading the IR and its versions</td><td><span class="chip yes">implemented</span></td><td>Reads IR as JSON. Checks its version before anything else, and refuses programs that analysis marked incomplete.</td></tr>
+    <tr><td class="id"><a href="C002_InputValidation.html">C002</a></td><td>Input validation and diagnostics</td><td><span class="chip yes">implemented</span></td><td>Checks that references resolve, values suit their types and every construct is supported. Problems have stable <code>RC</code> codes and source locations.</td></tr>
+    <tr><td class="id"><a href="C003_BytecodeOutput.html">C003</a></td><td>Bytecode output and self-checking</td><td><span class="chip yes">implemented</span></td><td>Writes <code>.redebc</code>, giving identical bytes for identical input. Every module is validated before it is written.</td></tr>
+    <tr><td class="id"><a href="C004_DebugInformation.html">C004</a></td><td>Debug information</td><td><span class="chip yes">implemented</span></td><td>An optional section that maps declarations and instructions back to Rede source.</td></tr>
+    <tr><td class="id"><a href="C005_UsingRedec.html">C005</a></td><td>Using <code>redec</code> and the in-process API</td><td><span class="chip yes">implemented</span></td><td>Compile, dump and version commands with stable output for hosts, and the same compilation as a .NET call.</td></tr>
+    <tr><td class="id"><a href="C006_LocalInstall.html">C006</a></td><td>Local install and release index</td><td><span class="chip yes">implemented</span></td><td>Packages <code>redec</code>, installs versions side by side, and lists them in an index that Reder's installer can read.</td></tr>
+  </table></div>
+</section>
+
+<section id="deferred">
+  <h2>Deferred</h2>
+  <p>Known work with no feature yet. Each gets an ID when its design starts.</p>
+  <div class="scroll"><table>
+    <tr><th>Work</th><th>What it is</th><th>Waiting on</th></tr>
+    <tr><td>Separately compiled units</td><td>Compiling a declaration on its own and linking by symbol id at load time, so that a change recompiles only what it affects.</td><td>Design. Version 0 is one module per program.</td></tr>
+    <tr><td>Binary encoding</td><td>A compact form of the same bytecode model, in place of version 0's readable JSON.</td><td>The format settling</td></tr>
+    <tr><td>Lowering for native targets</td><td>A lower-level form for native output, without losing the high-level form that translators use.</td><td>A native target that needs it</td></tr>
+    <tr><td>Mutation testing</td><td>Stryker runs over input validation and the bytecode reader and writer.</td><td>The format settling</td></tr>
+    <tr><td>GitHub releases</td><td>A workflow that builds and publishes <code>redec</code> with its release index.</td><td>January 2027, when CI resumes</td></tr>
+  </table></div>
+</section>
+
+<section id="conventions">
+  <h2>Conventions</h2>
+  <ul>
+    <li><b>IDs</b> are assigned when a feature enters design and are never reused or renumbered. A number doesn't imply an order or a dependency.</li>
+    <li><b>Stages</b> are In design, Planned, Implemented and Replaced. A replaced feature's page stays, and points to the feature that replaced it.</li>
+    <li><b>A page starts as the plan and becomes the record.</b> Once its feature is implemented, it describes what exists and has no open questions. When later work changes that behaviour, the page is updated.</li>
+    <li><b>Every page has the same parts:</b> Summary, Behaviour, How it works, and Record. It can be understood without reading other feature pages.</li>
+    <li><b>Each fact has one home.</b> Rede.Language defines what a construct means, and <a href="../../docs/bytecode.md">bytecode.md</a> defines the file format. Pages here link to both.</li>
+    <li><b>Files</b> are named <code>&lt;ID&gt;_&lt;Name&gt;.html</code> and share <code>features.css</code>. Diagrams are inline SVG, so pages work offline.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

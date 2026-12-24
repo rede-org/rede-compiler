@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L005: Operation ordering (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L005 · Operation ordering</h1>
+  <p>Stage: <b>implemented</b> in the compiler, for IR version 1 and bytecode version 0. Rede source can't express ordering yet.</p>
+  <p class="small">Builds on: <a href="L002_Operations.html">L002 · Operations and <code>when initialized</code></a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>When one evaluation or the start of the application selects several operations, nothing says which goes first. Ordering lets an operation say so itself, by naming another operation that it comes before or after.</p>
+  <p>The compiler checks these relations and carries them into the bytecode. It doesn't sort anything: working out an order is left to the runtime. The feature is ahead of the language, because the IR has a place for ordering but Rede.Language doesn't fill it yet.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <p>An operation can have any number of relations. Each has a direction and the other operation's symbol id. This is how one looks in the IR:</p>
+<pre><code>"ordering": [ { "relation": "before", "operation": "app:Second" } ]</code></pre>
+  <p>And in the bytecode listing:</p>
+<pre><code>operation app:Output Hello World
+  when initialized
+  before app:Second
+  body
+    ...</code></pre>
+  <p>Relations are recorded only on the operation that declares them. <code>app:Second</code> gains no matching "after".</p>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th></tr>
+    <tr><td>The relation is something other than <code>before</code> or <code>after</code></td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>The other operation isn't declared</td><td class="tight"><code>RC0005</code></td></tr>
+  </table></div>
+  <p>Both are reported if both are wrong.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>Validation</b> indexes all operations before it checks any relation, so an operation can refer to one declared later. <b>Lowering</b> copies the relations in order. <b>The final check</b> confirms on the bytecode that each direction is valid and each operation exists.</p>
+  <p><b>A runtime</b> must respect the relations when it performs several operations together. What that means in detail is for the Execution Semantics to define, and its ordering rule, S-ORD-1, is still a template. Until then, Rede.Net ignores the relations and gives a warning when it loads the program.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Reading relations</td><td><code>IrOrdering</code> in <code>src/Rede.Compiler/Input/Ir/IrDtos.cs</code></td></tr>
+    <tr><td>Checking them</td><td><code>ValidateOperation</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerOperation</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The bytecode model</td><td><code>BytecodeOrdering</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeModule.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <p>All in <code>InputValidationTests</code>, with ordering added to hello world's IR by hand: a relation reaches the bytecode, an unknown operation is refused, and an unknown direction is refused.</p>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Impossible orders are accepted.</b> Two operations that must each come before the other compile without a diagnostic, and so does an operation ordered before itself. Whether the compiler or Rede.Language should refuse these depends on the rule the language settles on.</li>
+    <li><b>It can't be used from Rede source.</b> That needs a grammar for ordering in Rede.Language. The IR's shape for it is provisional and may change.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>The bytecode carries relations, not a finished order.</b> Which operations run together is known only while running, so a fixed order in the file would say more than the program does.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 Rede.Compiler compiles analyzed Rede programs into Rede bytecode (`.redebc`). Its input is the **analyzed IR** that Rede.Language emits: a complete, target-independent program whose names, types and rules have already been resolved and checked. Its output is a compact, static, target-independent form that target runtimes run or translate.
 
+What it does today, feature by feature, is in the [feature map](.dev/Features/FeatureMap.html) (open it in a browser).
+
 ## Role in the toolchain
 
 ```
@@ -26,7 +28,7 @@ Hand-offs from Rede.Language: [docs/handoffs/Rede.Compiler.md](docs/handoffs/Red
 - **Versions:** the compiler checks `irVersion` (currently `1`) before reading anything else and refuses versions it doesn't know.
 - **Only complete programs:** IR with `isComplete: false` comes from a program with errors. It exists for editors and is always refused.
 - **Identity:** declarations are referenced by symbol id, `"<origin>:<name>"`, where the origin is `app` or a capability id (`rede.console:Console Message`). Bytecode, bindings and debug information use the same ids.
-- **What can be compiled today** (language 0.1): contexts and records with fields and defaults, capabilities, operations with context parameters, `when initialized`, ordering references, external operations, and bodies made of `evaluate` statements over literals and `as`. Rede leans on declarative selection (operations qualified by contexts and circumstances) rather than traditional control flow, so the compiler follows the IR's constructs as the language defines them. Behaviors, compositions and other node kinds are refused as unsupported (`RC0006`) until the language defines them.
+- **What can be compiled today:** the [feature map](.dev/Features/FeatureMap.html) lists each language construct, whether Rede.Language produces it and whether the compiler compiles it, with a page on how each works. Constructs the compiler doesn't support yet are refused with `RC0006`. Rede leans on declarative selection (operations qualified by contexts and circumstances) rather than traditional control flow, so the compiler follows the IR's constructs as the language defines them.
 
 ## Output: `.redebc`
 
@@ -171,6 +173,7 @@ src/Rede.Compiler.Cli/         redec, the standalone tool
 eng/                           Packaging, local install, release index, and a stand-in for Reder
 tests/Rede.Compiler.Tests/     Golden, determinism, rejection, format and CLI tests; fixtures in Fixtures/
 docs/                          The bytecode format; hand-offs from Rede.Language and Reder
+.dev/Features/                 The feature map, and a page for each language and compiler feature
 ```
 
 Dependencies only point down the list: the CLI references the compiler, the compiler references the contracts, and the contracts reference nothing. The compiler doesn't reference Rede.Language.
