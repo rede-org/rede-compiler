@@ -30,7 +30,7 @@
 
   <h3>What can be written</h3>
   <ul>
-    <li><b>Statements.</b> A body is a list of <code>evaluate</code> statements, compiled in the order they are written. Each finishes, along with everything it caused, before the next one starts.</li>
+    <li><b>Statements.</b> A body is a list of <code>evaluate</code> statements, compiled in the order they are written. Each finishes, along with everything it caused, before the next one starts. Several contexts can also be evaluated together (<a href="L006_SeveralContexts.html">L006</a>).</li>
     <li><b>Literals.</b> <code>String</code> and <code>Int</code> values compile. Rede.Language doesn't accept an <code>Int</code> literal in a statement yet (<code>RL1009</code>), so for now only <code>String</code> can be reached from Rede source.</li>
     <li><b><code>as</code>.</b> The context must have a primary value, and the literal must be of that value's type. The new instance's other fields start at their defaults.</li>
   </ul>
@@ -42,7 +42,7 @@
     <tr><td>The evaluated value isn't a context instance</td><td class="tight"><code>RC0007</code></td><td>Only contexts can be evaluated, but this is String.</td></tr>
     <tr><td><code>as</code> names something that isn't a context</td><td class="tight"><code>RC0005</code></td><td>'as' names '$app:Missing', which is not a context.</td></tr>
     <tr><td>The context has no primary value</td><td class="tight"><code>RC0007</code></td><td>Context '$app:Position' has no primary value, so 'as' can't create it.</td></tr>
-    <tr><td>The value's type doesn't match the primary value's</td><td class="tight"><code>RC0007</code></td><td>'as' gives a Int, but 'rede.console:Console Message' has a String primary value.</td></tr>
+    <tr><td>The value's type doesn't match the primary value's</td><td class="tight"><code>RC0007</code></td><td>'as' gives Int, but the primary value of 'rede.console:Console Message' is String.</td></tr>
     <tr><td>An <code>Int</code> isn't written as an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td><td>'1.5' is not an Int.</td></tr>
     <tr><td>Any other kind of statement</td><td class="tight"><code>RC0006</code></td><td>This statement can't be compiled yet; only 'evaluate' is supported.</td></tr>
     <tr><td>Any other kind of expression, such as field access</td><td class="tight"><code>RC0006</code></td><td>This expression can't be compiled yet; only literals and 'as' are supported.</td></tr>
@@ -107,7 +107,7 @@
   <h3>What the runtime must do</h3>
   <ul>
     <li>For <code>as</code>, create a <b>new</b> instance each time: the primary value is the one taken from the stack, and every other field is at its default.</li>
-    <li>For <code>evaluate</code>, perform every operation the instance qualifies, and wait until all of them have finished. If none qualifies, nothing happens, and that isn't an error.</li>
+    <li>For <code>evaluate</code>, perform every operation the instance qualifies, in the order the module lists them (<a href="L005_OperationOrdering.html">L005</a>), and wait until all of them have finished. If none qualifies, nothing happens, and that isn't an error.</li>
   </ul>
   <p>The exact rules are in the Execution Semantics, and the instructions are specified in <a href="../Reference/Bytecode.md">Bytecode.md</a>.</p>
 
@@ -133,14 +133,11 @@
     <li><b>Refusals</b> (<code>InputValidationTests</code>): evaluating a plain value, an unknown context, a mismatched type, and unsupported statements and expressions, including kinds the compiler has never heard of. Each gives exactly one diagnostic.</li>
     <li><b>The final check</b> (<code>BytecodeFormatTests</code>): a missing value, a leftover value, a plain value given to <code>evaluate</code>, a wrong type given to <code>as</code>, and an unknown context are all caught.</li>
   </ul>
-  <p>Three cases have no compiler test yet: a body with several statements, an <code>Int</code> literal that compiles, and <code>as</code> on a context with no primary value.</p>
 
   <h3>Known limits</h3>
   <ul>
     <li><b><code>as</code> sets only the primary value.</b> Other fields can't be given values, because context instances aren't supported yet.</li>
     <li><b>A record can't be the value of <code>as</code>.</b> No supported expression produces one, so a context whose primary value is a record can't be created in a body.</li>
-    <li><b>Contexts can't be evaluated together yet.</b> Rede.Language analyzes <code>evaluate &lt;a, b&gt;</code> since 2026-12-24 (S-EVAL-2, IR kind <code>operable</code>). The compiler refuses it with <code>RC0006</code> until the bytecode has a form for it.</li>
-    <li><b>The order of the operations one evaluation performs is unspecified.</b> The language says only that it is the same on every run (S-ORD-1), so programs shouldn't rely on it.</li>
   </ul>
 
   <h3>Decisions</h3>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L006: Evaluating several contexts together (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L006 · Evaluating several contexts together</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0.</p>
+  <p class="small">Extends <a href="L003_Evaluate.html">L003 · Evaluate, literals and <code>as</code></a>. Language rule: S-EVAL-2 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>An operation can require more than one context. <code>evaluate &lt;a, b&gt;</code> evaluates several contexts at once, so that such an operation can occur.</p>
+  <p>The compiler turns this into the instructions that create each context, followed by one instruction that evaluates them together. As with a single context, matching them to operations is the runtime's part.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+<pre><code>Visitor :: the name of a visitor, a String : context.
+
+Greet Visitor :: greets a Visitor with a Console Message : operation &lt;visitor, greeting&gt;?
+    evaluate "Greeted a visitor." as Console Message.
+
+Start :: operation when initialized?
+    evaluate &lt;"Welcome!" as Console Message, "Ada" as Visitor&gt;.</code></pre>
+  <p><code>Greet Visitor</code> occurs, because it requires exactly a <code>Visitor</code> and a <code>Console Message</code>. <code>Write Console Message</code> doesn't occur for this evaluation, because it requires only one of the two. The body of <code>Start</code> becomes:</p>
+<pre><code>0000  push String "Welcome!"
+0001  as rede.console:Console Message
+0002  push String "Ada"
+0003  as $app:Visitor
+0004  evaluate 2 together</code></pre>
+  <ul>
+    <li><b>Any number of contexts</b> can be evaluated together, from two up. Rede.Language treats <code>evaluate &lt;a&gt;</code> as <code>evaluate a</code>, so the compiler sees an ordinary evaluation.</li>
+    <li><b>The order written is kept.</b> It matters only between contexts of the same type, which go to that type's parameters in that order.</li>
+  </ul>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th></tr>
+    <tr><td>Fewer than two contexts in the group</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>One of the values isn't a context</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A group anywhere but directly after <code>evaluate</code></td><td class="tight"><code>RC0007</code></td></tr>
+  </table></div>
+  <p>Rede.Language reports these first, so they reach the compiler only from another tool.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <figure class="scroll">
+    <svg viewBox="0 0 900 190" role="img" aria-label="Two contexts are created on the stack, then evaluateTogether takes both and performs Greet Visitor">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="as" x="20" y="30" width="220" height="60" rx="8"/><text class="mid title" x="130.0" y="55.5">Console Message</text><text class="mid mono" x="130.0" y="74.5">"Welcome!"</text>
+      <rect class="as" x="20" y="110" width="220" height="60" rx="8"/><text class="mid title" x="130.0" y="135.5">Visitor</text><text class="mid mono" x="130.0" y="154.5">"Ada"</text>
+      <rect class="eval" x="360" y="70" width="200" height="60" rx="8"/><text class="mid title" x="460.0" y="95.5">evaluate 2 together</text><text class="mid dim" x="460.0" y="114.5">takes both</text>
+      <rect class="box" x="680" y="70" width="200" height="60" rx="8"/><text class="mid title" x="780.0" y="95.5">Greet Visitor</text><text class="mid dim" x="780.0" y="114.5">requires exactly these</text>
+      <path class="line" marker-end="url(#arrow)" d="M240 60C300 60 300 90 358 90"/>
+      <path class="line" marker-end="url(#arrow)" d="M240 140C300 140 300 110 358 110"/>
+      <path class="line" marker-end="url(#arrow)" d="M560 100H678"/>
+    </svg>
+    <figcaption>The stack while <code>Start</code> runs. Both contexts exist before any operation occurs.</figcaption>
+  </figure>
+  <p><b>In the IR,</b> the group is an expression of kind <code>operable</code> that lists its contexts. <b>Validation</b> checks each context as if it were evaluated alone. <b>Lowering</b> writes them in order, then an <code>evaluateTogether</code> instruction with their count.</p>
+  <p><b>A runtime</b> takes that many instances from the stack and performs every operation that requires exactly those contexts: the same types, and as many of each. It waits for them all, as for a single evaluation.</p>
+  <p><b>The final check</b> confirms that the count is at least two, and that as many context instances are on the stack.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Reading the group</td><td><code>IrOperable</code> in <code>src/Rede.Compiler/Input/Ir/IrDtos.cs</code></td></tr>
+    <tr><td>Checking it</td><td><code>ValidateStatement</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing the instructions</td><td><code>LowerOperation</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The instruction</td><td><code>EvaluateTogetherInstruction</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeInstruction.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>SeveralContextsTests</code>): Rede.Language's <code>several-contexts</code> conformance case compiles to a saved listing, and the bytecode reads back unchanged.</li>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): too few contexts, a plain value in the group, a group inside a group or under <code>as</code>, and <code>null</code> in place of a context.</li>
+    <li><b>The final check</b> (<code>BytecodeFormatTests</code>): a count that is too low or too high, and a plain value on the stack.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>A runtime has to support it.</b> One that doesn't know the instruction refuses the whole program. Rede.Net didn't support it yet when this was written.</li>
+    <li><b>Nothing warns about contexts that match no operation.</b> The language allows an evaluation that performs nothing.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>It is an instruction of its own.</b> Readers ignore properties they don't know, so a count added to <code>evaluate</code> could be missed by an older runtime. An instruction it doesn't know can't be.</li>
+    <li><b>The bytecode version stays at 0.</b> Existing programs compile to the same instructions as before, and an older runtime refuses a program that needs the new one.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

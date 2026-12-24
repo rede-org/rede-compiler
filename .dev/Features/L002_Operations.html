@@ -28,14 +28,14 @@
 
 Write Console Message :: writes a Console Message to the console : operation &lt;message&gt;.</code></pre>
   <p>In the bytecode listing, each condition and parameter has its own line:</p>
-<pre><code>operation rede.console:Write Console Message (external)
-  parameter message : rede.console:Console Message
-operation $app:Output Hello World
+<pre><code>operation $app:Output Hello World
   when initialized
   body
     0000  push String "Hello World!"
     0001  as rede.console:Console Message
-    0002  evaluate</code></pre>
+    0002  evaluate
+operation rede.console:Write Console Message (external)
+  parameter message : rede.console:Console Message</code></pre>
   <figure class="scroll">
     <svg viewBox="0 0 900 220" role="img" aria-label="Startup performs operations marked when initialized; evaluating an instance performs operations with a matching parameter">
       <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
@@ -76,7 +76,7 @@ operation $app:Output Hello World
   <p><b>In the IR,</b> each operation carries its parameters, qualifications, ordering and body. The compiler reads qualifications by kind. A kind it doesn't recognise is still read, so it can be refused with a clear message and a location.</p>
   <p><b>Validation</b> checks that each parameter names a known context, that no parameter name is repeated, and that every qualification is supported. The body and ordering have their own checks.</p>
   <p><b>Lowering</b> copies the parameters and qualifications across, keeping their order and the operation's symbol id. Nothing is resolved between operations: the bytecode never says "this evaluation runs that operation".</p>
-  <p><b>A runtime</b> does that matching. When the application starts, it performs every operation marked <code>when initialized</code>. When an instance is evaluated, it performs every operation whose parameters the instance can fill and whose qualifications hold, each at most once.</p>
+  <p><b>A runtime</b> does that matching. When the application starts, it performs every operation marked <code>when initialized</code>. When an instance is evaluated, it performs every operation that requires exactly that context and whose qualifications hold, each once. An operation that requires several contexts is performed when they are evaluated together, as <a href="L006_SeveralContexts.html" title="Evaluating several contexts together">L006</a> describes. When several operations are performed, they follow the module's order (<a href="L005_OperationOrdering.html" title="Operation ordering">L005</a>).</p>
 </section>
 
 <section id="record">
@@ -96,8 +96,7 @@ operation $app:Output Hello World
   </ul>
   <h3>Known limits</h3>
   <ul>
-    <li><b>Operations with several parameters compile, but nothing can perform them yet.</b> Only evaluating several contexts together does (S-EVAL-2), and the compiler refuses that statement so far. <a href="L003_Evaluate.html" title="Evaluate, literals and as">L003</a> covers it.</li>
-    <li><b>A <code>when initialized</code> operation with parameters isn't refused here.</b> Rede.Language reports it as an error (<code>RL2013</code>), so it reaches the compiler only from another producer. It compiles, and Rede.Net refuses to run it.</li>
+    <li><b><code>when initialized</code> is the only condition.</b> Conditions on contexts are planned in Rede.Language.</li>
   </ul>
   <h3>Decisions</h3>
   <ul>

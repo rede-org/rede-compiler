@@ -46,7 +46,7 @@
   "languageVersion": "0.1",</code></pre>
   <p>Capabilities, types, operations and an optional debug section follow. <code>redec dump</code> prints a shorter listing that is easier to read. A compact binary encoding is meant to replace the JSON later, holding the same information.</p>
   <h3>Identical bytes</h3>
-  <p>Compiling the same program twice gives files that match byte for byte. The layout of the IR makes no difference either: indentation and line endings in the input don't affect the output. This makes it possible to tell whether a program really changed by comparing files, and to test the compiler against saved results.</p>
+  <p>Compiling the same program twice gives files that match byte for byte. The layout of the IR makes no difference either: indentation, line endings and the order of the operations in the input don't affect the output. This makes it possible to tell whether a program really changed by comparing files, and to test the compiler against saved results.</p>
   <p>A small change stays small. Changing hello world's greeting changes only the operation that contains it.</p>
   <h3>When the check fails</h3>
   <p>The input has already been validated by now, so invalid bytecode means a fault in the compiler. It is reported as <code>RC9001</code> with the details, and nothing is written.</p>
@@ -55,7 +55,7 @@
 <section id="how-it-works">
   <h2>How it works</h2>
   <p><b>The check</b> (<code>BytecodeValidator</code>) covers the whole module. Ids are unique and references resolve. Types and their defaults are sound. Each body is followed instruction by instruction, tracking only the types on the stack. Debug entries match the code they describe. Every problem is listed, not only the first.</p>
-  <p><b>The encoding</b> is fixed in every detail that could vary: UTF-8 without a byte-order mark, two-space indentation, <code>\n</code> line endings on every system, a newline at the end, and declarations in IR order.</p>
+  <p><b>The encoding</b> is fixed in every detail that could vary: UTF-8 without a byte-order mark, two-space indentation, <code>\n</code> line endings on every system, a newline at the end, types in IR order, and operations in the order that <a href="L005_OperationOrdering.html" title="Operation ordering">L005</a> describes.</p>
   <p><b>The build guards the promise.</b> Clocks, random numbers, new GUIDs and the system's own line ending are banned from shipping code. Using one is a build error that says why.</p>
   <p><b>Reading</b> is part of the same library, for runtimes and for <code>redec dump</code>. The reader checks the header first and refuses a file that isn't bytecode or is a version it doesn't know. It doesn't check the contents, so a runtime should run the validator as well.</p>
 </section>
@@ -75,9 +75,9 @@
   <h3>How it is tested</h3>
   <ul>
     <li><b>Saved results</b> (<code>HelloWorldTests</code>): hello world's bytecode and listing must match files in the repository byte for byte. After an intended change, setting <code>REDE_UPDATE_GOLDEN=1</code> rewrites them for review.</li>
-    <li><b>Identical bytes</b> (<code>HelloWorldTests</code>): compiling twice, and compiling the same IR with different formatting.</li>
+    <li><b>Identical bytes</b> (<code>HelloWorldTests</code>): compiling twice, and compiling the same IR with different formatting. <code>OperationOrderTests</code> does the same with the operations reversed.</li>
     <li><b>Encoding</b> (<code>BytecodeFormatTests</code>): line endings, no byte-order mark, readable accented text, and reading a file and writing it back unchanged.</li>
-    <li><b>The check and the reader</b> (<code>BytecodeFormatTests</code>): eight kinds of damaged module and six files that aren't supported bytecode.</li>
+    <li><b>The check and the reader</b> (<code>BytecodeFormatTests</code>): ten kinds of damaged module and six files that aren't supported bytecode.</li>
   </ul>
   <h3>Known limits</h3>
   <ul>

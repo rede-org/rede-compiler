@@ -79,7 +79,7 @@
     <tr><td>Text and JSON output</td><td><code>WriteDiagnostics</code> in <code>src/Rede.Compiler.Cli/CliApp.cs</code></td></tr>
   </table></div>
   <h3>How it is tested</h3>
-  <p><code>InputValidationTests</code> starts from hello world's IR, breaks one thing at a time, and checks the code that results. Most of these tests also require that it is the only diagnostic, which guards against one mistake causing several reports. One checks the location and symbol too. No test covers a program with several separate problems.</p>
+  <p><code>InputValidationTests</code> starts from hello world's IR, breaks one thing at a time, and checks the code that results. Most of these tests also require that it is the only diagnostic, which guards against one mistake causing several reports. Some check the location and symbol too.</p>
   <h3>Known limits</h3>
   <ul>
     <li><b>Behaviors and compositions are only counted as unsupported.</b> They are refused without looking inside.</li>

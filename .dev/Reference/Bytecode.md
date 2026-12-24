@@ -8,7 +8,7 @@ What Rede.Compiler produces and target runtimes consume. Runtimes (such as Rede.
 
 - **Target-independent and high-level.** Contexts, operations, qualifications, ordering and `evaluate` stay visible. Each runtime implements selection and evaluation itself, following Rede.Language's [Execution Semantics](https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md). The bytecode says *what* an operation does, not how a target matches operations to contexts.
 - **Symbol ids everywhere.** Declarations are referenced by the IR's program-wide symbol ids, `"<origin>:<name>"` (for example `rede.console:Console Message`). Bindings for external operations are registered under the same ids.
-- **Deterministic.** The same IR and options always give the same bytes: UTF-8 without a byte-order mark, two-space indentation, `\n` line endings, a final newline, and declarations in IR order.
+- **Deterministic.** The same IR and options always give the same bytes: UTF-8 without a byte-order mark, two-space indentation, `\n` line endings, a final newline, types in IR order, and operations in a fixed order (see [Order of operations](#order-of-operations)).
 - **Debug information is separate.** The `debug` section maps declarations and instructions back to source. Removing it never changes behavior.
 
 ## Module
@@ -21,10 +21,10 @@ What Rede.Compiler produces and target runtimes consume. Runtimes (such as Rede.
 | `languageVersion` | The Rede language version the program was analyzed against. |
 | `capabilities` | `{ id, version }` for each capability the program uses. |
 | `types` | Context and record types, in IR order (contexts first). |
-| `operations` | Operations, in IR order. |
+| `operations` | Operations, in the order in which a runtime performs those that occur for the same reason. See [Order of operations](#order-of-operations). |
 | `debug` | Optional; see below. |
 
-Readers ignore properties they don't know: additive, optional properties don't change the version.
+Readers ignore properties they don't know: additive, optional properties don't change the version. They must refuse a module with an instruction (`op`) or qualification (`kind`) they don't know, so adding one doesn't change the version either.
 
 ### Types
 
@@ -44,6 +44,15 @@ Readers ignore properties they don't know: additive, optional properties don't c
 - `isExternal`: a capability's binding supplies the body (S-CAP-1). External operations have an empty `body`.
 - `body`: instructions, run in order on an operand stack that is empty at the start and the end.
 
+### Order of operations
+
+When several operations occur for the same reason (at startup, or for one evaluation), the language leaves their order unspecified, but the same on every run (S-ORD-1). The compiler chooses it, so that every runtime performs a program in the same order:
+
+- **A runtime performs them in the order of `operations`.** It doesn't sort them or compute anything.
+- **The compiler sorts `operations`** by the SHA-256 hash of each symbol id's UTF-8 bytes, comparing hashes byte by byte. The order depends only on the ids, and choosing names can't practically steer it.
+
+How this combines with relations in `ordering` isn't defined yet, because Rede source can't state an order.
+
 ### Instructions
 
 The discriminator is `op`.
@@ -52,7 +61,8 @@ The discriminator is `op`.
 |---|---|---|---|
 | `push` | `value: { type, value }` | … → …, value | Pushes a constant of a built-in type. |
 | `as` | `context: <symbol id>` | …, value → …, instance | `value as Context` (S-AS-1): a new instance whose primary value is the value and whose other data are at their defaults. |
-| `evaluate` | — | …, instance → … | `evaluate` (S-EVAL-1): performs every operation the instance qualifies, and waits until all have finished. |
+| `evaluate` | — | …, instance → … | `evaluate` (S-EVAL-1): performs every operation that requires exactly that context, and waits until all have finished. |
+| `evaluateTogether` | `count`: 2 or more | …, instance 1, …, instance *count* → … | `evaluate <a, b>` (S-EVAL-2): performs every operation that requires exactly these contexts, the same types and as many of each, and waits until all have finished. Instances of one type go to that type's parameters in the order they were pushed. |
 
 ### Debug section
 
@@ -70,7 +80,7 @@ A valid module satisfies the following (`BytecodeValidator` checks all of it). R
 - Field types and defaults are consistent (see Types). No type contains itself.
 - Parameter types are contexts. Ordering references name operations.
 - External operations have no body and come from a capability listed in `capabilities`.
-- Every body is stack-correct: `as` receives a value matching the context's primary value type, `evaluate` receives a context instance, and nothing is left over.
+- Every body is stack-correct: `as` receives a value matching the context's primary value type, `evaluate` receives a context instance, `evaluateTogether` receives `count` of them and `count` is at least 2, and nothing is left over.
 - Debug entries name declared symbols, map as many instructions as the body has, and refer to existing documents.
 
 ## Example: hello world
@@ -88,14 +98,14 @@ redebc 0 (IR 1, language 0.1)
 capability rede.console@0.1.0
 context rede.console:Console Message  ; …/console.rede(4,1)
   field itself : String (primary) = ""
-operation rede.console:Write Console Message (external)  ; …/console.rede(7,1)
-  parameter message : rede.console:Console Message
 operation $app:Output Hello World  ; …/main.rede(3,1)
   when initialized
   body
     0000  push String "Hello World!"            ; …/main.rede(5,18)
     0001  as rede.console:Console Message       ; …/main.rede(5,18)
     0002  evaluate                              ; …/main.rede(5,9)
+operation rede.console:Write Console Message (external)  ; …/console.rede(7,1)
+  parameter message : rede.console:Console Message
 ```
 
 The full file is [`tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc`](../../tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc).
@@ -105,6 +115,6 @@ The full file is [`tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc`]
 - **Separately compiled units**, linked by symbol id at load time, so Reder can recompile only what changed (per declaration or per document). Version 0 is one module per program.
 - **A compact binary encoding** of the same model (interned symbol ids, indexed constants).
 - **Lowering further** for native targets, if needed, without losing the high-level form translators use.
-- **Evaluating several contexts together** (`evaluate <a, b>`, S-EVAL-2). Rede.Language analyzes it, and version 0 has no form for it yet.
+- **Stated order** (`ordering`): how a runtime applies it, once the language defines it.
 
 How a runtime passes values to a capability binding isn't part of this format. Rede.Net defines [version 0 of that contract](https://github.com/rede-org/rede.net/blob/main/.dev/Features/N004_CapabilityBindings.html).

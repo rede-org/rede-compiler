@@ -2,7 +2,7 @@
 
 Rede.Compiler compiles analyzed Rede programs into Rede bytecode (`.redebc`). Its input is the **analyzed IR** that Rede.Language emits: a complete, target-independent program whose names, types and rules have already been resolved and checked. Its output is a compact, static, target-independent form that target runtimes run or translate.
 
-What it does today, feature by feature, is in the [feature map](.dev/Features/FeatureMap.html) (open it in a browser). To take your own program from source to a run, follow the [walkthrough](.dev/Reference/Walkthrough.md).
+What it does today, feature by feature, is in the [feature map](.dev/Features/FeatureMap.html) (open it in a browser). To take your own program from source to a run, follow the [walkthrough](.dev/Reference/Walkthrough.md). What is wrong now is in the [known issues](.dev/Issues/KnownIssues.html).
 
 ## Role in the toolchain
 
@@ -32,9 +32,9 @@ The projects share **only documented formats**: the IR (Rede.Language's) and `.r
 
 [Bytecode.md](.dev/Reference/Bytecode.md) specifies the format. In short:
 
-- **High-level and target-independent:** types, operations, qualifications and ordering stay visible. Operation bodies are a few stack instructions (`push`, `as`, `evaluate`), and each runtime implements selection and evaluation.
+- **High-level and target-independent:** types, operations, qualifications and ordering stay visible. Operation bodies are a few stack instructions (`push`, `as`, `evaluate`, `evaluateTogether`), and each runtime implements selection and evaluation.
 - **Version 0 is readable JSON**, so every step can be inspected. The model is the contract: a compact binary encoding of the same model follows once the format settles.
-- **Deterministic:** the same IR and options always give the same bytes.
+- **Deterministic:** the same IR and options always give the same bytes. The compiler also fixes the order of operations that occur for the same reason, so every runtime performs them alike.
 - **A debug section** (like .NET's `.pdb`) maps every declaration and instruction to its symbol id and source location, so failures in a runtime or generated code point at Rede source and can be shown in Reder.
 
 **Direction.** Targets will consume bytecode in two ways from the same model. **Interpreting** is a small runtime per target, with bindings injected, that runs `.redebc` directly: simplest, and the first path (Rede.Net). **Transpiling** translates the bytecode into target-language source (C#, Python, …): readable output in the target's own types, which matters most for cross-stack programs. Keeping the bytecode high-level is what keeps both possible.
@@ -171,6 +171,7 @@ src/Rede.Compiler.Cli/         redec, the standalone tool
 eng/                           Packaging, local install, release index, and a stand-in for Reder
 tests/Rede.Compiler.Tests/     Golden, determinism, rejection, format and CLI tests; fixtures in Fixtures/
 .dev/Features/                 The feature map, and a page for each language and compiler feature
+.dev/Issues/                   What is known to be wrong
 .dev/Reference/                The bytecode format, and the walkthrough from source to a run
 ```
 
@@ -187,7 +188,6 @@ Dependencies only point down the list: the CLI references the compiler, the comp
 
 - **Separately compiled units**, linked by symbol id at load time. Reder re-analyzes the whole program (it's cheap), compares declarations, and recompiles a declaration only if it or anything it transitively depends on (`dependsOn`) changed.
 - **Stable symbol identity** that survives renames (open in Rede.Language).
-- **Evaluating several contexts together** (`evaluate <a, b>`). Rede.Language analyzes it; the bytecode needs a form for it, which Rede.Net has to support too.
 - **Operations' semantics** (further conditions, stated ordering) as Rede.Language settles them. These shape the instructions and qualifications the bytecode needs.
 
 ## Requirements

@@ -11,7 +11,7 @@
 <header>
   <h1>Rede.Compiler: Feature Map</h1>
   <p>What the compiler does and which parts of the Rede language it supports, with a page that describes each.</p>
-  <p class="small">Current as of 2026-12-24: compiler 0.1.0, IR version 1, bytecode version 0, language 0.1.</p>
+  <p class="small">Current as of 2026-12-24: compiler 0.1.0, IR version 1, bytecode version 0, language 0.1. What is wrong now is in the <a href="../Issues/KnownIssues.html">known issues</a>.</p>
 </header>
 
 <section id="overview">
@@ -39,7 +39,7 @@
       <text class="mid title" x="672" y="138">Check, write</text><text class="mid dim" x="672" y="157">C003</text>
 
       <rect class="eval" x="340" y="62" width="245" height="28" rx="6"/>
-      <text class="mid" x="462" y="81">L001–L005 language support</text>
+      <text class="mid" x="462" y="81">L001–L006 language support</text>
       <path class="line" d="M392 90V110M532 90V110"/>
       <rect class="box" x="480" y="198" width="245" height="28" rx="6"/>
       <text class="mid" x="602" y="217">C004 Debug information</text>
@@ -65,9 +65,9 @@
     <tr><td>Contexts, with <code>Int</code>, <code>String</code> and record fields and their defaults</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L001_ContextsAndRecords.html">L001</a></td></tr>
     <tr><td>Records</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L001_ContextsAndRecords.html">L001</a></td></tr>
     <tr><td>Operations that run <code>when initialized</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L002_Operations.html">L002</a></td></tr>
-    <tr><td>Operations with a context parameter</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L002_Operations.html">L002</a></td></tr>
+    <tr><td>Operations with context parameters</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L002_Operations.html">L002</a></td></tr>
     <tr><td><code>evaluate</code>, one or several in a body</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
-    <tr><td><code>evaluate &lt;a, b&gt;</code>, several contexts together</td><td><span class="chip yes">yes</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
+    <tr><td><code>evaluate &lt;a, b&gt;</code>, several contexts together</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L006_SeveralContexts.html">L006</a></td></tr>
     <tr><td><code>String</code> literals and <code>as</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
     <tr><td><code>Int</code> literals in statements</td><td><span class="chip">no</span> <code>RL1009</code></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
     <tr><td>Capabilities and external operations</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L004_Capabilities.html">L004</a></td></tr>
@@ -87,7 +87,8 @@
     <tr><td class="id"><a href="L002_Operations.html">L002</a></td><td>Operations and <code>when initialized</code></td><td><span class="chip yes">implemented</span></td><td>Operations keep their parameters and conditions in the bytecode, so a runtime can decide when each one runs. Running at startup is the only condition so far.</td></tr>
     <tr><td class="id"><a href="L003_Evaluate.html">L003</a></td><td>Evaluate, literals and <code>as</code></td><td><span class="chip yes">implemented</span></td><td>What an operation's body can do: turn a value into a context instance and evaluate it. Each statement becomes a few stack instructions.</td></tr>
     <tr><td class="id"><a href="L004_Capabilities.html">L004</a></td><td>Capabilities and external operations</td><td><span class="chip yes">implemented</span></td><td>Operations with no body, declared by a capability and supplied by a binding on each target runtime.</td></tr>
-    <tr><td class="id"><a href="L005_OperationOrdering.html">L005</a></td><td>Operation ordering</td><td><span class="chip yes">implemented</span></td><td>Before and after relations between operations, checked and carried into the bytecode. Rede source can't express them yet.</td></tr>
+    <tr><td class="id"><a href="L005_OperationOrdering.html">L005</a></td><td>Operation ordering</td><td><span class="chip yes">implemented</span></td><td>The compiler puts operations in one fixed order, by a hash of their ids, so every runtime performs them alike. Orders that a program states are carried too, though Rede source can't state one yet.</td></tr>
+    <tr><td class="id"><a href="L006_SeveralContexts.html">L006</a></td><td>Evaluating several contexts together</td><td><span class="chip yes">implemented</span></td><td><code>evaluate &lt;a, b&gt;</code>, for operations that require more than one context. The runtime has to support it too.</td></tr>
   </table></div>
 </section>
 
@@ -109,7 +110,6 @@
   <p>Known work with no feature yet. Each gets an ID when its design starts.</p>
   <div class="scroll"><table>
     <tr><th>Work</th><th>What it is</th><th>Waiting on</th></tr>
-    <tr><td>Evaluating several contexts together</td><td>Bytecode for <code>evaluate &lt;a, b&gt;</code>, so that operations with several parameters can occur (S-EVAL-2).</td><td>The bytecode's design, which Rede.Net has to support too</td></tr>
     <tr><td>Separately compiled units</td><td>Compiling a declaration on its own and linking by symbol id at load time, so that a change recompiles only what it affects.</td><td>Design. Version 0 is one module per program.</td></tr>
     <tr><td>Binary encoding</td><td>A compact form of the same bytecode model, in place of version 0's readable JSON.</td><td>The format settling</td></tr>
     <tr><td>Lowering for native targets</td><td>A lower-level form for native output, without losing the high-level form that translators use.</td><td>A native target that needs it</td></tr>
@@ -124,6 +124,7 @@
     <li><b>IDs</b> are assigned when a feature enters design and are never reused or renumbered. A number doesn't imply an order or a dependency.</li>
     <li><b>Stages</b> are In design, Planned, Implemented and Replaced. A replaced feature's page stays, and points to the feature that replaced it.</li>
     <li><b>A page starts as the plan and becomes the record.</b> Once its feature is implemented, it describes what exists and has no open questions. When later work changes that behaviour, the page is updated.</li>
+    <li><b>A feature is something the compiler does. An issue is something it does wrong,</b> and goes in the <a href="../Issues/KnownIssues.html">known issues</a> until it is fixed.</li>
     <li><b>Every page has the same parts:</b> Summary, Behaviour, How it works, and Record. It can be understood without reading other feature pages.</li>
     <li><b>Each fact has one home.</b> Rede.Language defines what a construct means, and <a href="../Reference/Bytecode.md">Bytecode.md</a> defines the file format. Pages here link to both. The <a href="../Reference/Walkthrough.md">walkthrough</a> takes a program through every step by hand.</li>
     <li><b>Files</b> are named <code>&lt;ID&gt;_&lt;Name&gt;.html</code> and share <code>features.css</code>. Diagrams are inline SVG, so pages work offline.</li>

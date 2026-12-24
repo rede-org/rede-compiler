@@ -98,6 +98,7 @@ Reply :: answers a Note : operation <note>?
 | Record (plain data inside contexts) | `Point :: Int, Int : record x, y.` and `Segment :: from one Point to another Point : context start, finish.` |
 | Operation at startup | `Name :: operation when initialized? evaluate "text" as Console Message.` |
 | Operation that occurs when a context is evaluated | `Reply :: answers a Note : operation <note>? evaluate "text" as Console Message.` |
+| Several contexts evaluated together | `evaluate <"Hi" as Console Message, "Ada" as Note>` performs an operation that requires both, such as `operation <note, greeting>`. Rede.Net has to support it too. |
 | Several statements | separate them with `,` and end with `.` |
 
 The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, an `Int` literal in a statement (`evaluate 7 as Score`) gives `RL1009`.
@@ -143,8 +144,6 @@ context rede.console:Console Message  ; capabilities/console/console.rede(4,1)
   field itself : String (primary) = ""
 context $app:Counter  ; main.rede(3,1)
   field itself : Int (primary) = 5
-operation rede.console:Write Console Message (external)  ; capabilities/console/console.rede(7,1)
-  parameter message : rede.console:Console Message
 …
 operation $app:Say Hello  ; main.rede(7,1)
   when initialized
@@ -152,7 +151,8 @@ operation $app:Say Hello  ; main.rede(7,1)
     0000  push String "Hello from my own file!"  ; main.rede(8,14)
     0001  as rede.console:Console Message       ; main.rede(8,14)
     0002  evaluate                              ; main.rede(8,5)
-…
+operation rede.console:Write Console Message (external)  ; capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
 operation $app:Reply  ; main.rede(15,1)
   parameter note : $app:Note
   body
@@ -205,12 +205,12 @@ notepad out\program.redebc
 ```
 The last argument is the folder of the binding that performs the console capability's operations. Expect exit code 0 and:
 ```text
-Hello from my own file!
 Two messages,
 one operation.
 A note was evaluated.
+Hello from my own file!
 ```
-Which of the two startup operations goes first is unspecified, though it's the same on every run.
+`Say More` comes before `Say Hello` although the file has them the other way round. The language leaves that order unspecified, and the compiler [chooses it](../Features/L005_OperationOrdering.html) from the operations' ids.
 
 Add `--trace` to see each operation occur and what caused it. Leave out `$Console`, and the run stops with an error that names the operation without a binding.
 
