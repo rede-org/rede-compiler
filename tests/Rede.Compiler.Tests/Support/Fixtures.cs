@@ -17,9 +17,9 @@ internal static class Fixtures
     /// <summary>The hello world IR as a mutable tree, for deriving invalid or unsupported variants.</summary>
     public static JsonObject HelloWorldIrNode() => JsonNode.Parse(HelloWorldIr())!.AsObject();
 
-    /// <summary>The <c>app:Output Hello World</c> operation within an IR tree.</summary>
+    /// <summary>The <c>$app:Output Hello World</c> operation within an IR tree.</summary>
     public static JsonObject OutputHelloWorld(JsonObject ir) =>
-        ir["operations"]!.AsArray().Select(node => node!.AsObject()).Single(op => (string?)op["id"] == "app:Output Hello World");
+        ir["operations"]!.AsArray().Select(node => node!.AsObject()).Single(op => (string?)op["id"] == "$app:Output Hello World");
 
     /// <summary>The <c>evaluate</c> statement's target expression within an IR tree.</summary>
     public static JsonObject EvaluateTarget(JsonObject ir) => OutputHelloWorld(ir)["body"]![0]!["target"]!.AsObject();

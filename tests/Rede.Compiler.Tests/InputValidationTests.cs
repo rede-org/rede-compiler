@@ -82,7 +82,7 @@ public sealed class InputValidationTests
         Fixtures.EvaluateTarget(ir)["context"] = "rede.console:Console Mesage";
 
         var diagnostic = AssertRefused(ir, DiagnosticCodes.UnresolvedReference);
-        Assert.Equal("app:Output Hello World", diagnostic.Symbol);
+        Assert.Equal("$app:Output Hello World", diagnostic.Symbol);
         Assert.Equal((5, 18), (diagnostic.Location!.StartLine, diagnostic.Location.StartColumn));
     }
 
@@ -99,7 +99,7 @@ public sealed class InputValidationTests
     public void Ordering_against_an_unknown_operation_is_refused()
     {
         var ir = Fixtures.HelloWorldIrNode();
-        Fixtures.OutputHelloWorld(ir)["ordering"] = new JsonArray(new JsonObject { ["relation"] = "before", ["operation"] = "app:Nothing" });
+        Fixtures.OutputHelloWorld(ir)["ordering"] = new JsonArray(new JsonObject { ["relation"] = "before", ["operation"] = "$app:Nothing" });
 
         AssertRefused(ir, DiagnosticCodes.UnresolvedReference);
     }
@@ -198,12 +198,12 @@ public sealed class InputValidationTests
         var ir = Fixtures.HelloWorldIrNode();
         ir["records"] = new JsonArray(new JsonObject
         {
-            ["id"] = "app:Point",
+            ["id"] = "$app:Point",
             ["name"] = "Point",
             ["fields"] = new JsonArray(
                 new JsonObject { ["name"] = "x", ["type"] = "Int", ["isPrimary"] = false, ["default"] = new JsonObject { ["type"] = "Int", ["value"] = "-1" } }),
         });
-        ir["contexts"]![0]!["fields"]!.AsArray().Add(new JsonObject { ["name"] = "at", ["type"] = "app:Point", ["isPrimary"] = false });
+        ir["contexts"]![0]!["fields"]!.AsArray().Add(new JsonObject { ["name"] = "at", ["type"] = "$app:Point", ["isPrimary"] = false });
 
         var module = RedeCompiler.Compile(ir.ToJsonString()).Module!;
 
@@ -272,30 +272,30 @@ public sealed class InputValidationTests
     public void A_record_that_contains_itself_is_refused()
     {
         var ir = Fixtures.HelloWorldIrNode();
-        ir["records"] = new JsonArray(Record("app:Node", "app:Node"));
+        ir["records"] = new JsonArray(Record("$app:Node", "$app:Node"));
 
         var diagnostic = AssertRefused(ir, DiagnosticCodes.InvalidProgram);
-        Assert.Equal("app:Node", diagnostic.Symbol);
+        Assert.Equal("$app:Node", diagnostic.Symbol);
     }
 
     [Fact]
     public void Records_that_contain_each_other_are_refused_but_not_records_that_contain_them()
     {
         var ir = Fixtures.HelloWorldIrNode();
-        ir["records"] = new JsonArray(Record("app:Outer", "app:A"), Record("app:A", "app:B"), Record("app:B", "app:A"));
+        ir["records"] = new JsonArray(Record("$app:Outer", "$app:A"), Record("$app:A", "$app:B"), Record("$app:B", "$app:A"));
 
         var result = RedeCompiler.Compile(ir.ToJsonString());
 
         Assert.False(result.Succeeded);
         Assert.All(result.Diagnostics, diagnostic => Assert.Equal(DiagnosticCodes.InvalidProgram, diagnostic.Code));
-        Assert.Equal(["app:A", "app:B"], result.Diagnostics.Select(diagnostic => diagnostic.Symbol));
+        Assert.Equal(["$app:A", "$app:B"], result.Diagnostics.Select(diagnostic => diagnostic.Symbol));
     }
 
     [Fact]
     public void A_record_used_by_two_fields_does_not_contain_itself()
     {
         var ir = Fixtures.HelloWorldIrNode();
-        ir["records"] = new JsonArray(Record("app:Segment", "app:Point", "app:Point"), Record("app:Point"));
+        ir["records"] = new JsonArray(Record("$app:Segment", "$app:Point", "$app:Point"), Record("$app:Point"));
 
         Assert.True(RedeCompiler.Compile(ir.ToJsonString()).Succeeded);
     }
@@ -353,7 +353,7 @@ public sealed class InputValidationTests
     public void Behaviors_and_compositions_are_not_supported_yet(string property)
     {
         var ir = Fixtures.HelloWorldIrNode();
-        ir[property] = new JsonArray(new JsonObject { ["id"] = "app:Thing", ["name"] = "Thing", ["origin"] = "app" });
+        ir[property] = new JsonArray(new JsonObject { ["id"] = "$app:Thing", ["name"] = "Thing", ["origin"] = "$app" });
 
         AssertRefused(ir, DiagnosticCodes.UnsupportedConstruct);
     }

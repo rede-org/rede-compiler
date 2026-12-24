@@ -41,7 +41,7 @@
       "body": []
     },
     {
-      "id": "app:Output Hello World",
+      "id": "$app:Output Hello World",
       "parameters": [],
       "qualifications": [
         {
@@ -76,7 +76,7 @@
       },
       {
         "path": "tests/conformance/hello-world/main.rede",
-        "origin": "app"
+        "origin": "$app"
       }
     ],
     "symbols": [
@@ -109,7 +109,7 @@
         "instructions": []
       },
       {
-        "id": "app:Output Hello World",
+        "id": "$app:Output Hello World",
         "name": "Output Hello World",
         "location": {
           "document": 1,

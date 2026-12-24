@@ -6,7 +6,7 @@ using Rede.Compiler.Tests.Support;
 
 namespace Rede.Compiler.Tests;
 
-/// <summary>Hello world, step 5 of docs/handoffs/Hello-World-End-to-End.md.</summary>
+/// <summary>Hello world, from its IR to its bytecode and listing.</summary>
 public sealed class HelloWorldTests
 {
     [Fact]
@@ -64,7 +64,7 @@ public sealed class HelloWorldTests
     {
         var module = RedeCompiler.Compile(Fixtures.HelloWorldIr()).Module!;
 
-        var operation = module.Operations.Single(op => op.Id == "app:Output Hello World");
+        var operation = module.Operations.Single(op => op.Id == "$app:Output Hello World");
         Assert.False(operation.IsExternal);
         Assert.IsType<WhenInitializedQualification>(Assert.Single(operation.Qualifications));
         Assert.Collection(
@@ -80,7 +80,7 @@ public sealed class HelloWorldTests
         var module = RedeCompiler.Compile(Fixtures.HelloWorldIr()).Module!;
 
         var debug = module.Debug!;
-        var symbol = debug.Symbols.Single(s => s.Id == "app:Output Hello World");
+        var symbol = debug.Symbols.Single(s => s.Id == "$app:Output Hello World");
         Assert.Equal("Output Hello World", symbol.Name);
         Assert.Equal(3, symbol.Instructions.Count);
         var evaluate = symbol.Instructions[2]!;

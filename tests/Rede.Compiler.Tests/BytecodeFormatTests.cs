@@ -95,22 +95,22 @@ public sealed class BytecodeFormatTests
     [Fact]
     public void Validation_catches_an_unknown_context()
     {
-        var module = WithAppBody([Push("String", "x"), new AsInstruction { Context = "app:Missing" }, new EvaluateInstruction()]);
+        var module = WithAppBody([Push("String", "x"), new AsInstruction { Context = "$app:Missing" }, new EvaluateInstruction()]);
 
-        Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains("'app:Missing', which is not a context", StringComparison.Ordinal));
+        Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains("'$app:Missing', which is not a context", StringComparison.Ordinal));
     }
 
     [Fact]
     public void Validation_catches_records_that_contain_themselves()
     {
-        var a = new BytecodeDataType { Id = "app:A", Kind = BytecodeDataTypeKind.Record, Fields = [new BytecodeField { Name = "b", Type = "app:B" }] };
-        var b = new BytecodeDataType { Id = "app:B", Kind = BytecodeDataTypeKind.Record, Fields = [new BytecodeField { Name = "a", Type = "app:A" }] };
+        var a = new BytecodeDataType { Id = "$app:A", Kind = BytecodeDataTypeKind.Record, Fields = [new BytecodeField { Name = "b", Type = "$app:B" }] };
+        var b = new BytecodeDataType { Id = "$app:B", Kind = BytecodeDataTypeKind.Record, Fields = [new BytecodeField { Name = "a", Type = "$app:A" }] };
         var module = HelloWorld() with { Types = [.. HelloWorld().Types, a, b] };
 
         var problems = BytecodeValidator.Validate(module);
 
-        Assert.Contains(problems, p => p.Contains("'app:A' contains itself", StringComparison.Ordinal));
-        Assert.Contains(problems, p => p.Contains("'app:B' contains itself", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("'$app:A' contains itself", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("'$app:B' contains itself", StringComparison.Ordinal));
     }
 
     [Fact]

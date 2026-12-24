@@ -83,7 +83,7 @@ public sealed class CliTests : IDisposable
     public void Compile_errors_as_json()
     {
         var ir = Fixtures.HelloWorldIrNode();
-        Fixtures.EvaluateTarget(ir)["context"] = "app:Missing";
+        Fixtures.EvaluateTarget(ir)["context"] = "$app:Missing";
 
         var run = Run(["compile", "-", "--format", "json"], Encoding.UTF8.GetBytes(ir.ToJsonString()));
 
@@ -95,7 +95,7 @@ public sealed class CliTests : IDisposable
             PropertyNames(diagnostic.GetProperty("location")));
         Assert.Equal("RC0005", diagnostic.GetProperty("code").GetString());
         Assert.Equal("error", diagnostic.GetProperty("severity").GetString());
-        Assert.Equal("app:Output Hello World", diagnostic.GetProperty("symbol").GetString());
+        Assert.Equal("$app:Output Hello World", diagnostic.GetProperty("symbol").GetString());
         Assert.Equal(5, diagnostic.GetProperty("location").GetProperty("startLine").GetInt32());
     }
 

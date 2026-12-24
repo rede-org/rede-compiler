@@ -15,7 +15,7 @@
     },
     {
       "path": "tests/conformance/hello-world/main.rede",
-      "origin": "app"
+      "origin": "$app"
     }
   ],
   "contexts": [
@@ -115,9 +115,9 @@
       }
     },
     {
-      "id": "app:Output Hello World",
+      "id": "$app:Output Hello World",
       "name": "Output Hello World",
-      "origin": "app",
+      "origin": "$app",
       "description": "",
       "parameters": [],
       "qualifications": [
