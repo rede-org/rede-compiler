@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Nodes;
 using Rede.Compiler.Compilation;
 using Rede.Compiler.Contracts.Bytecode;
 using Rede.Compiler.Tests.Support;
@@ -58,6 +59,55 @@ public sealed class BytecodeFormatTests
 
         Assert.Null(read.Module);
         Assert.Contains(expected, read.Error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("capabilities")]
+    [InlineData("types")]
+    [InlineData("operations")]
+    public void Reading_refuses_a_null_list_or_item(string property)
+    {
+        AssertUnreadable(module => module[property] = null);
+        AssertUnreadable(module => module[property] = new JsonArray((JsonNode?)null));
+    }
+
+    [Theory]
+    [InlineData("parameters")]
+    [InlineData("qualifications")]
+    [InlineData("ordering")]
+    [InlineData("body")]
+    public void Reading_refuses_a_null_list_or_item_in_an_operation(string property)
+    {
+        AssertUnreadable(module => module["operations"]![0]![property] = null);
+        AssertUnreadable(module => module["operations"]![0]![property] = new JsonArray((JsonNode?)null));
+    }
+
+    [Fact]
+    public void Reading_refuses_null_where_a_value_is_needed()
+    {
+        AssertUnreadable(module => module["operations"]![0]!["id"] = null);
+        AssertUnreadable(module => module["operations"]![0]!["body"]![0]!["value"] = null);
+        AssertUnreadable(module => module["types"]![0]!["fields"] = new JsonArray((JsonNode?)null));
+        AssertUnreadable(module => module["debug"]!["symbols"] = new JsonArray((JsonNode?)null));
+    }
+
+    [Fact]
+    public void Reading_refuses_instructions_it_does_not_know()
+    {
+        AssertUnreadable(module => module["operations"]![0]!["body"]![0]!["op"] = "someFutureInstruction");
+        AssertUnreadable(module => module["operations"]![0]!["body"]![0]!.AsObject().Remove("op"));
+    }
+
+    [Fact]
+    public void An_instruction_without_a_location_is_readable()
+    {
+        var module = JsonNode.Parse(BytecodeSerializer.Write(HelloWorld()))!;
+        module["debug"]!["symbols"]![1]!["instructions"]![0] = null;
+
+        var read = BytecodeSerializer.Read(Encoding.UTF8.GetBytes(module.ToJsonString()));
+
+        Assert.Null(read.Error);
+        Assert.Empty(BytecodeValidator.Validate(read.Module!));
     }
 
     [Fact]
@@ -182,6 +232,18 @@ public sealed class BytecodeFormatTests
         var module = HelloWorld() with { Capabilities = [] };
 
         Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains("origin is not a capability", StringComparison.Ordinal));
+    }
+
+    /// <summary>Hello world's bytecode, damaged by <paramref name="change"/>, is refused with an explanation.</summary>
+    private static void AssertUnreadable(Action<JsonNode> change)
+    {
+        var module = JsonNode.Parse(BytecodeSerializer.Write(HelloWorld()))!;
+        change(module);
+
+        var read = BytecodeSerializer.Read(Encoding.UTF8.GetBytes(module.ToJsonString()));
+
+        Assert.Null(read.Module);
+        Assert.Contains("not valid Rede bytecode", read.Error, StringComparison.Ordinal);
     }
 
     private static BytecodeInstruction[] Message(string text) => [Push("String", text), new AsInstruction { Context = "rede.console:Console Message" }];

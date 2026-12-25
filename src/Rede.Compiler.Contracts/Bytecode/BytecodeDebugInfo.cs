@@ -18,7 +18,7 @@ public sealed record BytecodeDocument
 {
     public required string Path { get; init; }
 
-    /// <summary><c>app</c>, or the id of the capability the document belongs to.</summary>
+    /// <summary><c>$app</c>, or the id of the capability the document belongs to.</summary>
     public required string Origin { get; init; }
 }
 

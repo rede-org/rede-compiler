@@ -16,6 +16,8 @@ public static class BytecodeSerializer
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         AllowOutOfOrderMetadataProperties = true,
+        // An explicit null where the format needs a value is damage to report here, not for a runtime to trip over.
+        RespectNullableAnnotations = true,
         // Deterministic, OS-independent output: two-space indentation and "\n" line endings everywhere.
         WriteIndented = true,
         IndentSize = 2,
@@ -52,15 +54,27 @@ public static class BytecodeSerializer
             }
 
             var module = JsonSerializer.Deserialize(utf8Json, Context.BytecodeModule);
-            return module is null
-                ? BytecodeReadResult.Failure("The file contains no bytecode module.")
+            return module is null ? BytecodeReadResult.Failure("The file contains no bytecode module.")
+                : HasNullItem(module) ? BytecodeReadResult.Failure("The file is not valid Rede bytecode: a list contains null instead of an item.")
                 : BytecodeReadResult.Success(module);
         }
-        catch (JsonException exception)
+        // NotSupportedException: an instruction without "op", or a qualification without "kind".
+        catch (Exception exception) when (exception is JsonException or NotSupportedException)
         {
             return BytecodeReadResult.Failure($"The file is not valid Rede bytecode: {exception.Message}");
         }
     }
+
+    // The deserializer checks properties for null, but not the items of lists. An instruction's location may be null.
+    private static bool HasNullItem(BytecodeModule module) =>
+        module.Capabilities.Contains(null!)
+        || module.Types.Any(type => type is null || type.Fields.Contains(null!))
+        || module.Operations.Any(operation => operation is null
+            || operation.Parameters.Contains(null!)
+            || operation.Qualifications.Contains(null!)
+            || operation.Ordering.Contains(null!)
+            || operation.Body.Contains(null!))
+        || (module.Debug is { } debug && (debug.Documents.Contains(null!) || debug.Symbols.Contains(null!)));
 
     private static string? ReadHeaderError(JsonElement root)
     {

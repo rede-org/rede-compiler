@@ -22,7 +22,7 @@ The projects share **only documented formats**: the IR (Rede.Language's) and `.r
 
 ## Input: the analyzed IR
 
-- **How it arrives:** as JSON. a host such as Reder pipes the IR it holds from `rede/analyze` to `redec compile -` on stdin. A .NET host can also compile in process (`RedeCompiler.Compile`). From the command line, `rede-lang analyze … --emit-ir out.ir.json` writes it to a file.
+- **How it arrives:** as JSON. A host such as Reder pipes the IR it holds from `rede/analyze` to `redec compile -` on stdin. A .NET host can also compile in process (`RedeCompiler.Compile`). From the command line, `rede-lang analyze … --emit-ir out.ir.json` writes it to a file.
 - **Versions:** the compiler checks `irVersion` (currently `1`) before reading anything else and refuses versions it doesn't know.
 - **Only complete programs:** IR with `isComplete: false` comes from a program with errors. It exists for editors and is always refused.
 - **Identity:** declarations are referenced by symbol id, `"<origin>:<name>"`, where the origin is `$app` for the application or a capability id (`rede.console:Console Message`). Bytecode, bindings and debug information use the same ids.

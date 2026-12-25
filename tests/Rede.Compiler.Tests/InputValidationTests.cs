@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Rede.Compiler.Compilation;
+using Rede.Compiler.Contracts.Bytecode;
 using Rede.Compiler.Diagnostics;
 using Rede.Compiler.Tests.Support;
 
@@ -345,6 +346,70 @@ public sealed class InputValidationTests
         var value = Fixtures.HelloWorldIrNode();
         Fixtures.EvaluateTarget(value)["value"] = null;
         AssertRefused(value, DiagnosticCodes.MalformedInput);
+    }
+
+    [Fact]
+    public void An_operation_at_startup_that_requires_contexts_is_not_supported_yet()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        Fixtures.OutputHelloWorld(ir)["parameters"] = ir["operations"]![0]!["parameters"]!.DeepClone();
+
+        var diagnostic = AssertRefused(ir, DiagnosticCodes.UnsupportedConstruct);
+        Assert.Contains("can't be started with contexts yet", diagnostic.Message, StringComparison.Ordinal);
+        Assert.Equal("$app:Output Hello World", diagnostic.Symbol);
+    }
+
+    [Fact]
+    public void An_int_literal_compiles()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        var field = ir["contexts"]![0]!["fields"]![0]!;
+        field["type"] = "Int";
+        field["default"] = new JsonObject { ["type"] = "Int", ["value"] = "0" };
+        var literal = Fixtures.EvaluateTarget(ir)["value"]!;
+        literal["type"] = "Int";
+        literal["value"] = "-7";
+
+        var body = Fixtures.AppOperation(RedeCompiler.Compile(ir.ToJsonString()).Module!, "Output Hello World").Body;
+
+        Assert.Equal(new BytecodeValue { Type = "Int", Value = "-7" }, Assert.IsType<PushInstruction>(body[0]).Value);
+    }
+
+    [Fact]
+    public void As_on_a_context_without_a_primary_value_is_refused()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        ir["contexts"]![0]!["fields"]![0]!["isPrimary"] = false;
+
+        var diagnostic = AssertRefused(ir, DiagnosticCodes.InvalidProgram);
+        Assert.Contains("has no primary value", diagnostic.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Separate_problems_are_all_reported()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        ir["contexts"]![0]!["fields"]![0]!.AsObject().Remove("default");
+        ir["operations"]![0]!["parameters"]![0]!["type"] = "$app:Missing";
+        Fixtures.EvaluateTarget(ir)["value"]!["kind"] = "someFutureKind";
+
+        Assert.Equal(
+            [DiagnosticCodes.InvalidProgram, DiagnosticCodes.UnresolvedReference, DiagnosticCodes.UnsupportedConstruct],
+            RedeCompiler.Compile(ir.ToJsonString()).Diagnostics.Select(diagnostic => diagnostic.Code));
+    }
+
+    [Fact]
+    public void Missing_locations_and_unlisted_documents_are_accepted()
+    {
+        var ir = Fixtures.HelloWorldIrNode();
+        ir["documents"] = new JsonArray();
+        Fixtures.EvaluateTarget(ir).Remove("location");
+
+        var debug = RedeCompiler.Compile(ir.ToJsonString()).Module!.Debug!;
+
+        var instructions = debug.Symbols.Single(symbol => symbol.Id == "$app:Output Hello World").Instructions;
+        Assert.Null(instructions[1]);
+        Assert.Equal("tests/conformance/hello-world/main.rede", debug.Documents[instructions[2]!.Document].Path);
     }
 
     [Theory]

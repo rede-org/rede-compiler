@@ -196,6 +196,12 @@ internal sealed class IrValidator
             }
         }
 
+        if (operation.Parameters.Count > 0 && operation.Qualifications.FirstOrDefault(qualification => qualification is IrWhenInitialized) is { } initialized)
+        {
+            // S-INIT-1: nothing can supply contexts at startup yet.
+            Report(DiagnosticCodes.UnsupportedConstruct, $"'{operation.Id}' has parameters, so it can't occur 'when initialized'; an application can't be started with contexts yet.", initialized.Location ?? operation.Location, operation.Id);
+        }
+
         foreach (var ordering in operation.Ordering)
         {
             if (ordering.Relation is not ("before" or "after"))

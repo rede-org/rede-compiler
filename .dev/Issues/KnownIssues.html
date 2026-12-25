@@ -19,10 +19,8 @@
   <div class="scroll"><table>
     <tr><th>Issue</th><th>Severity</th><th>Feature</th></tr>
     <tr><td><b>Builds that behave differently report the same version.</b><br>Every build so far is <code>0.1.0</code>, including those from before bytecode had <code>evaluateTogether</code> or <code>input</code>. <code>redec version</code> can't tell whether an installed copy is current. The way around it is to run <code>eng/install-local.ps1</code> again.</td><td>Medium</td><td><a href="../Features/C006_LocalInstall.html">C006</a></td></tr>
-    <tr><td><b>An operation at startup that requires contexts is accepted.</b><br>Rede.Language refuses <code>when initialized</code> with parameters (<code>RL2013</code>). IR from another tool that has one compiles, and Rede.Net then refuses the program. The compiler should refuse it, until the language allows it.</td><td>Low</td><td><a href="../Features/L002_Operations.html">L002</a></td></tr>
     <tr><td><b>Stated orders that contradict each other are accepted.</b><br>Two operations that each come before the other compile without a diagnostic, and so does one that comes before itself. Rede source can't state an order yet, so this affects only other tools.</td><td>Low</td><td><a href="../Features/L005_OperationOrdering.html">L005</a></td></tr>
     <tr><td><b>Malformed input is described in the JSON library's words.</b><br>The detail after <code>RC0001</code> names .NET types and byte positions. It should say which part of the IR is wrong.</td><td>Low</td><td><a href="../Features/C001_ReadingIr.html">C001</a></td></tr>
-    <tr><td><b>Some behaviour has no test.</b><br>An <code>Int</code> literal that compiles, <code>as</code> on a context with no primary value, a program with several separate problems, and IR with missing locations or an unlisted document.</td><td>Low</td><td><a href="../Features/C002_InputValidation.html">C002</a></td></tr>
     <tr><td><b>The installer isn't tested everywhere.</b><br>The native build hasn't been tried on Windows, and nothing has been run on macOS.</td><td>Low</td><td><a href="../Features/C006_LocalInstall.html">C006</a></td></tr>
   </table></div>
 </section>
