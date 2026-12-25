@@ -11,28 +11,44 @@
 <header>
   <h1>L003 · Evaluate, literals and <code>as</code></h1>
   <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0.</p>
-  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a> and <a href="L002_Operations.html">L002 · Operations and <code>when initialized</code></a>. Language rules: S-AS-1, S-EVAL-1 and S-MODEL-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a> and <a href="L002_Operations.html">L002 · Operations and <code>when initialized</code></a>. Language rules: S-AS-1, S-INPUT-1, S-EVAL-1 and S-MODEL-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
 </header>
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>This feature is what an operation's body can do today. A statement takes a literal value, turns it into an instance of a context with <code>as</code>, and hands that instance to <code>evaluate</code>, which performs the operations the instance qualifies. In Rede, that is how one operation causes others to happen.</p>
-  <p>The compiler turns each statement into three instructions for a small stack machine: <code>push</code>, <code>as</code> and <code>evaluate</code>. It doesn't work out which operations an evaluation will perform. That choice stays visible in the bytecode for the runtime to make.</p>
+  <p>This feature is what an operation's body can do today. A statement hands a context instance to <code>evaluate</code>, which performs the operations the instance qualifies. The instance is either new, made from a literal value with <code>as</code>, or one the operation was given, used by its parameter's name. In Rede, that is how one operation causes others to happen.</p>
+  <p>The compiler turns each statement into two or three instructions for a small stack machine: <code>push</code> and <code>as</code>, or <code>input</code>, and then <code>evaluate</code>. It doesn't work out which operations an evaluation will perform. That choice stays visible in the bytecode for the runtime to make.</p>
 </section>
 
 <section id="behaviour">
   <h2>Behaviour</h2>
-  <p>Hello world uses the whole feature in one statement:</p>
+  <p>Hello world makes a context and evaluates it in one statement:</p>
 <pre><code>Output Hello World ::
     operation when initialized?
         evaluate "Hello World!" as Console Message.</code></pre>
   <p>The literal <code>"Hello World!"</code> is a <code>String</code>. <code>Console Message</code> is a context whose primary value is also a <code>String</code>, so <code>as</code> can create a message holding that text. Evaluating the message performs <code>Write Console Message</code>, the console capability's operation that takes one.</p>
 
+  <p>An operation can also evaluate the contexts it was given. This program prints <code>Hello World, from Rede!</code> and then <code>Success!</code>:</p>
+<pre><code>Hello :: operation when initialized?
+    evaluate &lt;"Hello World, from Rede!" as Console Message,
+        "Success!" as Console Message&gt;.
+
+Say Together :: Console Message with Console Message :
+    operation &lt;a, b&gt;?
+        evaluate a,
+        evaluate b.</code></pre>
+  <p><code>Say Together</code> occurs because two messages are evaluated together. It evaluates each alone, and that is what writes it. Its body becomes:</p>
+<pre><code>0000  input a
+0001  evaluate
+0002  input b
+0003  evaluate</code></pre>
+
   <h3>What can be written</h3>
   <ul>
-    <li><b>Statements.</b> A body is a list of <code>evaluate</code> statements, compiled in the order they are written. Each finishes, along with everything it caused, before the next one starts. Several contexts can also be evaluated together (<a href="L006_SeveralContexts.html">L006</a>).</li>
+    <li><b>Statements.</b> A body is a list of <code>evaluate</code> statements, compiled in the order they are written. Each finishes, along with everything it caused, before the next one starts. Several contexts can also be evaluated together (<a href="L007_SeveralContexts.html">L007</a>).</li>
     <li><b>Literals.</b> <code>String</code> and <code>Int</code> values compile. Rede.Language doesn't accept an <code>Int</code> literal in a statement yet (<code>RL1009</code>), so for now only <code>String</code> can be reached from Rede source.</li>
     <li><b><code>as</code>.</b> The context must have a primary value, and the literal must be of that value's type. The new instance's other fields start at their defaults.</li>
+    <li><b>Input contexts.</b> The name of one of the operation's own parameters is the context it was given: that same instance, never a copy. It can be used any number of times, alone or in a group. An operation can cause itself this way without end. That compiles, and the runtime's nesting limit stops it.</li>
   </ul>
 
   <h3>What is refused</h3>
@@ -43,9 +59,12 @@
     <tr><td><code>as</code> names something that isn't a context</td><td class="tight"><code>RC0005</code></td><td>'as' names '$app:Missing', which is not a context.</td></tr>
     <tr><td>The context has no primary value</td><td class="tight"><code>RC0007</code></td><td>Context '$app:Position' has no primary value, so 'as' can't create it.</td></tr>
     <tr><td>The value's type doesn't match the primary value's</td><td class="tight"><code>RC0007</code></td><td>'as' gives Int, but the primary value of 'rede.console:Console Message' is String.</td></tr>
+    <tr><td>An input's name isn't one of the operation's parameters</td><td class="tight"><code>RC0005</code></td><td>'c' is not a parameter of '$app:Say Together'.</td></tr>
+    <tr><td>An input's type isn't its parameter's</td><td class="tight"><code>RC0007</code></td><td>Input 'a' has type 'String', but the parameter's type is 'rede.console:Console Message'.</td></tr>
+    <tr><td>An input is the value of <code>as</code></td><td class="tight"><code>RC0007</code></td><td>'as' gives rede.console:Console Message, but the primary value of 'rede.console:Console Message' is String.</td></tr>
     <tr><td>An <code>Int</code> isn't written as an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td><td>'1.5' is not an Int.</td></tr>
     <tr><td>Any other kind of statement</td><td class="tight"><code>RC0006</code></td><td>This statement can't be compiled yet; only 'evaluate' is supported.</td></tr>
-    <tr><td>Any other kind of expression, such as field access</td><td class="tight"><code>RC0006</code></td><td>This expression can't be compiled yet; only literals and 'as' are supported.</td></tr>
+    <tr><td>Any other kind of expression, such as field access</td><td class="tight"><code>RC0006</code></td><td>This expression can't be compiled yet; only literals, input contexts and 'as' are supported.</td></tr>
   </table></div>
   <p>Each diagnostic names the operation, and points at the source when the IR gives a location. Separate problems are all reported in one run. A problem inside an expression is reported once, without further errors from the statement around it.</p>
 </section>
@@ -80,6 +99,7 @@
     </svg>
     <figcaption>The tree is written innermost first. Matching colours show which node each instruction came from.</figcaption>
   </figure>
+  <p>An input context is a single <code>input</code> node with the parameter's name and type. It becomes one <code>input</code> instruction, which carries only the name, since the operation's parameters already give the type.</p>
   <p>Contexts are named by symbol id (<code>rede.console:Console Message</code>), the same id their declaration has in the bytecode. Each instruction's source location goes into the debug section, so a failure while running can point back at the line of Rede that caused it.</p>
 
   <h3>Running the instructions</h3>
@@ -107,12 +127,13 @@
   <h3>What the runtime must do</h3>
   <ul>
     <li>For <code>as</code>, create a <b>new</b> instance each time: the primary value is the one taken from the stack, and every other field is at its default.</li>
+    <li>For <code>input</code>, push the instance the operation was given for that parameter, not a new one with the same data. The instances have to stay available until the operation has finished.</li>
     <li>For <code>evaluate</code>, perform every operation the instance qualifies, in the order the module lists them (<a href="L005_OperationOrdering.html">L005</a>), and wait until all of them have finished. If none qualifies, nothing happens, and that isn't an error.</li>
   </ul>
   <p>The exact rules are in the Execution Semantics, and the instructions are specified in <a href="../Reference/Bytecode.md">Bytecode.md</a>.</p>
 
   <h3>Checking the result</h3>
-  <p>Before writing the file, the compiler steps through each body using only the types on the stack. It confirms that <code>as</code> receives the right type of value, <code>evaluate</code> receives a context instance, and nothing is left over. A failure here is a fault in the compiler, so it is reported as <code>RC9001</code> and no bytecode is written. Runtimes can use the same check before running a file.</p>
+  <p>Before writing the file, the compiler steps through each body using only the types on the stack. It confirms that <code>input</code> names one of the operation's parameters, <code>as</code> receives the right type of value, <code>evaluate</code> receives a context instance, and nothing is left over. A failure here is a fault in the compiler, so it is reported as <code>RC9001</code> and no bytecode is written. Runtimes can use the same check before running a file.</p>
 </section>
 
 <section id="record">
@@ -121,7 +142,7 @@
   <div class="scroll"><table>
     <tr><th>Part</th><th>Code</th></tr>
     <tr><td>Reading the statement and expression kinds</td><td><code>IrStatement</code> and <code>IrExpression</code> in <code>src/Rede.Compiler/Input/Ir/IrDtos.cs</code></td></tr>
-    <tr><td>Refusing what can't be compiled</td><td><code>ValidateStatement</code>, <code>ValidateExpression</code>, <code>ValidateAs</code> and <code>ValidateLiteral</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Refusing what can't be compiled</td><td><code>ValidateStatement</code>, <code>ValidateExpression</code>, <code>ValidateInput</code>, <code>ValidateAs</code> and <code>ValidateLiteral</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
     <tr><td>Writing the instructions</td><td><code>LowerOperation</code> and <code>LowerExpression</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
     <tr><td>The instructions themselves</td><td><code>src/Rede.Compiler.Contracts/Bytecode/BytecodeInstruction.cs</code></td></tr>
     <tr><td>Checking finished bodies</td><td><code>ValidateBody</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
@@ -130,13 +151,16 @@
   <h3>How it is tested</h3>
   <ul>
     <li><b>The result</b> (<code>HelloWorldTests</code>): hello world compiles to exactly these three instructions, its bytecode and listing match saved files, and the <code>evaluate</code> maps to line 5, column 9.</li>
+    <li><b>Input contexts</b> (<code>InputContextsTests</code>): Rede.Language's <code>input-contexts</code> conformance case, the second program above, matches saved bytecode and a saved listing. Using an input twice, in a group, and in an operation that causes itself all compile. An unknown name, another operation's parameter, a wrong type, a missing name, and an input under <code>as</code> are refused.</li>
     <li><b>Refusals</b> (<code>InputValidationTests</code>): evaluating a plain value, an unknown context, a mismatched type, and unsupported statements and expressions, including kinds the compiler has never heard of. Each gives exactly one diagnostic.</li>
-    <li><b>The final check</b> (<code>BytecodeFormatTests</code>): a missing value, a leftover value, a plain value given to <code>evaluate</code>, a wrong type given to <code>as</code>, and an unknown context are all caught.</li>
+    <li><b>The final check</b> (<code>BytecodeFormatTests</code>): a missing value, a leftover value, a plain value given to <code>evaluate</code>, a wrong type given to <code>as</code>, an unknown context, and an input that isn't a parameter are all caught.</li>
   </ul>
 
   <h3>Known limits</h3>
   <ul>
     <li><b><code>as</code> sets only the primary value.</b> Other fields can't be given values, because context instances aren't supported yet.</li>
+    <li><b>The data inside an input can't be read or changed.</b> The language doesn't define that yet.</li>
+    <li><b>A runtime has to support <code>input</code>.</b> One that doesn't know the instruction refuses the whole program. Rede.Net didn't support it yet when this was written.</li>
     <li><b>A record can't be the value of <code>as</code>.</b> No supported expression produces one, so a context whose primary value is a record can't be created in a body.</li>
   </ul>
 
@@ -144,6 +168,8 @@
   <ul>
     <li><b>The bytecode keeps <code>evaluate</code> as one high-level instruction.</b> Each runtime does the matching of instances to operations. This keeps one file usable on every target, and lets it be either interpreted or translated into readable source.</li>
     <li><b>Bodies are stack instructions.</b> The order of work is explicit, and a body can be checked by following types alone.</li>
+    <li><b>An input is named, not numbered.</b> The name is unique within the operation, matches what bindings receive, and keeps the file readable. A binary encoding can use positions instead.</li>
+    <li><b>The bytecode version stays at 0</b> with <code>input</code>. Existing programs compile to the same bytes, and an older runtime refuses a program that needs the new instruction.</li>
     <li><b>Unsupported kinds are read, then refused.</b> The reader accepts kinds it doesn't recognise, so the compiler can report <code>RC0006</code> with a location instead of failing to read the whole program.</li>
   </ul>
 </section>

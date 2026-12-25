@@ -32,7 +32,7 @@ The projects share **only documented formats**: the IR (Rede.Language's) and `.r
 
 [Bytecode.md](.dev/Reference/Bytecode.md) specifies the format. In short:
 
-- **High-level and target-independent:** types, operations, qualifications and ordering stay visible. Operation bodies are a few stack instructions (`push`, `as`, `evaluate`, `evaluateTogether`), and each runtime implements selection and evaluation.
+- **High-level and target-independent:** types, operations, qualifications and ordering stay visible. Operation bodies are a few stack instructions (`push`, `input`, `as`, `evaluate`, `evaluateTogether`), and each runtime implements selection and evaluation.
 - **Version 0 is readable JSON**, so every step can be inspected. The model is the contract: a compact binary encoding of the same model follows once the format settles.
 - **Deterministic:** the same IR and options always give the same bytes. The compiler also fixes the order of operations that occur for the same reason, so every runtime performs them alike.
 - **A debug section** (like .NET's `.pdb`) maps every declaration and instruction to its symbol id and source location, so failures in a runtime or generated code point at Rede source and can be shown in Reder.

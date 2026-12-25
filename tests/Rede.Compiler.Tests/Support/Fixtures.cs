@@ -19,6 +19,10 @@ internal static class Fixtures
     public static string SeveralContextsIr() =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "several-contexts", "several-contexts.ir.json"));
 
+    /// <summary>The IR of a program whose operation evaluates the contexts it was given, one after the other.</summary>
+    public static string InputContextsIr() =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "input-contexts", "input-contexts.ir.json"));
+
     /// <summary>The hello world IR as a mutable tree, for deriving invalid or unsupported variants.</summary>
     public static JsonObject HelloWorldIrNode() => JsonNode.Parse(HelloWorldIr())!.AsObject();
 

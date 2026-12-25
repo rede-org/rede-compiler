@@ -77,6 +77,7 @@ public static class BytecodeListing
     private static string FormatInstruction(BytecodeInstruction instruction) => instruction switch
     {
         PushInstruction push => $"push {FormatValue(push.Value)}",
+        InputInstruction input => $"input {input.Name}",
         AsInstruction asInstruction => $"as {asInstruction.Context}",
         EvaluateInstruction => "evaluate",
         EvaluateTogetherInstruction together => string.Create(CultureInfo.InvariantCulture, $"evaluate {together.Count} together"),

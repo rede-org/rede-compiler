@@ -244,7 +244,7 @@ internal sealed class IrValidator
 
         foreach (var target in evaluate.Target is IrOperable operable ? operable.Contexts : [evaluate.Target])
         {
-            if (ValidateExpression(target, operation.Id) is { } type && !_contexts.ContainsKey(type))
+            if (ValidateExpression(target, operation) is { } type && !_contexts.ContainsKey(type))
             {
                 // S-EVAL-1: only contexts are evaluated.
                 Report(DiagnosticCodes.InvalidProgram, $"Only contexts can be evaluated, but this is {type}.", target.Location ?? statement.Location, operation.Id);
@@ -253,29 +253,53 @@ internal sealed class IrValidator
     }
 
     /// <summary>Validates an expression and returns its type, or null when it is invalid.</summary>
-    private string? ValidateExpression(IrExpression expression, string symbol)
+    private string? ValidateExpression(IrExpression expression, IrOperation operation)
     {
+        var symbol = operation.Id;
         switch (expression)
         {
             case IrLiteral literal:
                 return ValidateLiteral(literal, literal.Type, symbol) ? literal.Type : null;
 
+            case IrInput input:
+                return ValidateInput(input, operation);
+
             case IrAs asExpression:
-                return ValidateAs(asExpression, symbol);
+                return ValidateAs(asExpression, operation);
 
             case IrOperable:
                 Report(DiagnosticCodes.InvalidProgram, "Contexts can be grouped only directly after 'evaluate'.", expression.Location, symbol);
                 return null;
 
             default:
-                Report(DiagnosticCodes.UnsupportedConstruct, "This expression can't be compiled yet; only literals and 'as' are supported.", expression.Location, symbol);
+                Report(DiagnosticCodes.UnsupportedConstruct, "This expression can't be compiled yet; only literals, input contexts and 'as' are supported.", expression.Location, symbol);
                 return null;
         }
     }
 
-    private string? ValidateAs(IrAs asExpression, string symbol)
+    private string? ValidateInput(IrInput input, IrOperation operation)
     {
-        var valueType = ValidateExpression(asExpression.Value, symbol);
+        var parameter = operation.Parameters.FirstOrDefault(parameter => parameter.Name == input.Name);
+        if (parameter is null)
+        {
+            Report(DiagnosticCodes.UnresolvedReference, $"'{input.Name}' is not a parameter of '{operation.Id}'.", input.Location, operation.Id);
+            return null;
+        }
+
+        if (input.Type != parameter.Type)
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"Input '{input.Name}' has type '{input.Type}', but the parameter's type is '{parameter.Type}'.", input.Location, operation.Id);
+            return null;
+        }
+
+        // A parameter that isn't a context has been reported where it is declared.
+        return _contexts.ContainsKey(parameter.Type) ? parameter.Type : null;
+    }
+
+    private string? ValidateAs(IrAs asExpression, IrOperation operation)
+    {
+        var symbol = operation.Id;
+        var valueType = ValidateExpression(asExpression.Value, operation);
         if (!_contexts.TryGetValue(asExpression.Context, out var context))
         {
             Report(DiagnosticCodes.UnresolvedReference, $"'as' names '{asExpression.Context}', which is not a context.", asExpression.Location, symbol);

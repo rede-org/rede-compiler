@@ -60,9 +60,19 @@ The discriminator is `op`.
 | `op` | Operands | Stack | Meaning |
 |---|---|---|---|
 | `push` | `value: { type, value }` | … → …, value | Pushes a constant of a built-in type. |
+| `input` | `name`: one of the operation's own `parameters` | … → …, instance | The parameter's name used as a value (S-INPUT-1): pushes the context instance the operation was given for that parameter. It is that same instance each time, never a copy. |
 | `as` | `context: <symbol id>` | …, value → …, instance | `value as Context` (S-AS-1): a new instance whose primary value is the value and whose other data are at their defaults. |
 | `evaluate` | — | …, instance → … | `evaluate` (S-EVAL-1): performs every operation that requires exactly that context, and waits until all have finished. |
 | `evaluateTogether` | `count`: 2 or more | …, instance 1, …, instance *count* → … | `evaluate <a, b>` (S-EVAL-2): performs every operation that requires exactly these contexts, the same types and as many of each, and waits until all have finished. Instances of one type go to that type's parameters in the order they were pushed. |
+
+For example, `evaluate a` in an operation with the parameter `a` is:
+
+```json
+{ "op": "input", "name": "a" },
+{ "op": "evaluate" }
+```
+
+A runtime keeps the instances an operation was given until that operation has finished. A body can push each of them any number of times, or never. In `evaluate <a, a>`, the one instance is pushed twice and counts as two contexts.
 
 ### Debug section
 
@@ -80,6 +90,7 @@ A valid module satisfies the following (`BytecodeValidator` checks all of it). R
 - Field types and defaults are consistent (see Types). No type contains itself.
 - Parameter types are contexts. Ordering references name operations.
 - External operations have no body and come from a capability listed in `capabilities`.
+- Every `input` names a parameter of its own operation, and pushes a value of that parameter's type.
 - Every body is stack-correct: `as` receives a value matching the context's primary value type, `evaluate` receives a context instance, `evaluateTogether` receives `count` of them and `count` is at least 2, and nothing is left over.
 - Debug entries name declared symbols, map as many instructions as the body has, and refer to existing documents.
 

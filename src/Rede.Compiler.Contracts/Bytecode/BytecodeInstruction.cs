@@ -8,6 +8,7 @@ namespace Rede.Compiler.Contracts.Bytecode;
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "op")]
 [JsonDerivedType(typeof(PushInstruction), "push")]
+[JsonDerivedType(typeof(InputInstruction), "input")]
 [JsonDerivedType(typeof(AsInstruction), "as")]
 [JsonDerivedType(typeof(EvaluateInstruction), "evaluate")]
 [JsonDerivedType(typeof(EvaluateTogetherInstruction), "evaluateTogether")]
@@ -17,6 +18,16 @@ public abstract record BytecodeInstruction;
 public sealed record PushInstruction : BytecodeInstruction
 {
     public required BytecodeValue Value { get; init; }
+}
+
+/// <summary>
+/// A parameter's name used as a value (S-INPUT-1): pushes the context instance the operation was given for that
+/// parameter. It is that same instance each time, never a copy. Stack: … → …, instance.
+/// </summary>
+public sealed record InputInstruction : BytecodeInstruction
+{
+    /// <summary>The name of one of the operation's own parameters.</summary>
+    public required string Name { get; init; }
 }
 
 /// <summary>

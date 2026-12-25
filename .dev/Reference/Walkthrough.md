@@ -99,6 +99,7 @@ Reply :: answers a Note : operation <note>?
 | Operation at startup | `Name :: operation when initialized? evaluate "text" as Console Message.` |
 | Operation that occurs when a context is evaluated | `Reply :: answers a Note : operation <note>? evaluate "text" as Console Message.` |
 | Several contexts evaluated together | `evaluate <"Hi" as Console Message, "Ada" as Note>` performs an operation that requires both, such as `operation <note, greeting>`. Rede.Net has to support it too. |
+| An operation evaluating a context it was given | `Repeat :: Console Message with Note : operation <text, note>? evaluate text.` evaluates the message it received. Rede.Net has to support it too. |
 | Several statements | separate them with `,` and end with `.` |
 
 The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, an `Int` literal in a statement (`evaluate 7 as Score`) gives `RL1009`.

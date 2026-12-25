@@ -408,7 +408,7 @@ public sealed class InputValidationTests
     [InlineData("contextType")]
     [InlineData("fieldAccess")]
     [InlineData("someFutureKind")]
-    public void Expressions_other_than_literals_and_as_are_not_supported_yet(string kind)
+    public void Expressions_of_other_kinds_are_not_supported_yet(string kind)
     {
         var ir = Fixtures.HelloWorldIrNode();
         Fixtures.EvaluateTarget(ir)["value"] = new JsonObject { ["kind"] = kind, ["type"] = "String", ["context"] = "rede.console:Console Message" };

@@ -114,6 +114,7 @@ internal sealed record IrExpressionStatement : IrStatement;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", IgnoreUnrecognizedTypeDiscriminators = true)]
 [JsonDerivedType(typeof(IrLiteral), "literal")]
+[JsonDerivedType(typeof(IrInput), "input")]
 [JsonDerivedType(typeof(IrAs), "as")]
 [JsonDerivedType(typeof(IrContextInstance), "contextInstance")]
 [JsonDerivedType(typeof(IrContextTypeReference), "contextType")]
@@ -129,6 +130,12 @@ internal record IrExpression
 internal sealed record IrLiteral : IrExpression
 {
     public required string Value { get; init; }
+}
+
+/// <summary>A context the operation was given, named by the operation's own parameter. Its type is the parameter's.</summary>
+internal sealed record IrInput : IrExpression
+{
+    public required string Name { get; init; }
 }
 
 internal sealed record IrAs : IrExpression

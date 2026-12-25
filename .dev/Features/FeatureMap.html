@@ -11,7 +11,7 @@
 <header>
   <h1>Rede.Compiler: Feature Map</h1>
   <p>What the compiler does and which parts of the Rede language it supports, with a page that describes each.</p>
-  <p class="small">Current as of 2026-12-24: compiler 0.1.0, IR version 1, bytecode version 0, language 0.1. What is wrong now is in the <a href="../Issues/KnownIssues.html">known issues</a>.</p>
+  <p class="small">Current as of 2026-12-25: compiler 0.1.0, IR version 1, bytecode version 0, language 0.1. What is wrong now is in the <a href="../Issues/KnownIssues.html">known issues</a>.</p>
 </header>
 
 <section id="overview">
@@ -39,7 +39,7 @@
       <text class="mid title" x="672" y="138">Check, write</text><text class="mid dim" x="672" y="157">C003</text>
 
       <rect class="eval" x="340" y="62" width="245" height="28" rx="6"/>
-      <text class="mid" x="462" y="81">L001–L006 language support</text>
+      <text class="mid" x="462" y="81">L001–L007 language support</text>
       <path class="line" d="M392 90V110M532 90V110"/>
       <rect class="box" x="480" y="198" width="245" height="28" rx="6"/>
       <text class="mid" x="602" y="217">C004 Debug information</text>
@@ -67,8 +67,9 @@
     <tr><td>Operations that run <code>when initialized</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L002_Operations.html">L002</a></td></tr>
     <tr><td>Operations with context parameters</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L002_Operations.html">L002</a></td></tr>
     <tr><td><code>evaluate</code>, one or several in a body</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
-    <tr><td><code>evaluate &lt;a, b&gt;</code>, several contexts together</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L006_SeveralContexts.html">L006</a></td></tr>
+    <tr><td><code>evaluate &lt;a, b&gt;</code>, several contexts together</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L007_SeveralContexts.html">L007</a></td></tr>
     <tr><td><code>String</code> literals and <code>as</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
+    <tr><td>Input contexts: a parameter's name in <code>evaluate</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
     <tr><td><code>Int</code> literals in statements</td><td><span class="chip">no</span> <code>RL1009</code></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
     <tr><td>Capabilities and external operations</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L004_Capabilities.html">L004</a></td></tr>
     <tr><td>Ordering an operation before or after another</td><td><span class="chip part">provisional</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L005_OperationOrdering.html">L005</a></td></tr>
@@ -76,7 +77,7 @@
     <tr><td>Context instances and field access in expressions</td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
     <tr><td>Behaviors and compositions</td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
   </table></div>
-  <p class="small"><b>Provisional</b> means the construct's IR shape is at least partly defined, and Rede.Language will produce it once its grammar is. The Rede.Language column was checked on 2026-12-24 by running it. What each construct means is defined in Rede.Language's <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>.</p>
+  <p class="small"><b>Provisional</b> means the construct's IR shape is at least partly defined, and Rede.Language will produce it once its grammar is. The Rede.Language column was checked on 2026-12-24 by running it, and input contexts on 2026-12-25. What each construct means is defined in Rede.Language's <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>.</p>
 </section>
 
 <section id="language-features">
@@ -85,10 +86,10 @@
     <tr><th>ID</th><th>Feature</th><th>Stage</th><th>Summary</th></tr>
     <tr><td class="id"><a href="L001_ContextsAndRecords.html">L001</a></td><td>Contexts and records</td><td><span class="chip yes">implemented</span></td><td>The program's data types: fields, the primary value, and defaults. A record field starts as that record's own default instance.</td></tr>
     <tr><td class="id"><a href="L002_Operations.html">L002</a></td><td>Operations and <code>when initialized</code></td><td><span class="chip yes">implemented</span></td><td>Operations keep their parameters and conditions in the bytecode, so a runtime can decide when each one runs. Running at startup is the only condition so far.</td></tr>
-    <tr><td class="id"><a href="L003_Evaluate.html">L003</a></td><td>Evaluate, literals and <code>as</code></td><td><span class="chip yes">implemented</span></td><td>What an operation's body can do: turn a value into a context instance and evaluate it. Each statement becomes a few stack instructions.</td></tr>
+    <tr><td class="id"><a href="L003_Evaluate.html">L003</a></td><td>Evaluate, literals and <code>as</code></td><td><span class="chip yes">implemented</span></td><td>What an operation's body can do: evaluate a context, either made from a value or given to the operation. Each statement becomes a few stack instructions.</td></tr>
     <tr><td class="id"><a href="L004_Capabilities.html">L004</a></td><td>Capabilities and external operations</td><td><span class="chip yes">implemented</span></td><td>Operations with no body, declared by a capability and supplied by a binding on each target runtime.</td></tr>
     <tr><td class="id"><a href="L005_OperationOrdering.html">L005</a></td><td>Operation ordering</td><td><span class="chip yes">implemented</span></td><td>The compiler puts operations in one fixed order, by a hash of their ids, so every runtime performs them alike. Orders that a program states are carried too, though Rede source can't state one yet.</td></tr>
-    <tr><td class="id"><a href="L006_SeveralContexts.html">L006</a></td><td>Evaluating several contexts together</td><td><span class="chip yes">implemented</span></td><td><code>evaluate &lt;a, b&gt;</code>, for operations that require more than one context. The runtime has to support it too.</td></tr>
+    <tr><td class="id"><a href="L007_SeveralContexts.html">L007</a></td><td>Evaluating several contexts together</td><td><span class="chip yes">implemented</span></td><td><code>evaluate &lt;a, b&gt;</code>, for operations that require more than one context. The runtime has to support it too.</td></tr>
   </table></div>
 </section>
 
@@ -121,7 +122,8 @@
 <section id="conventions">
   <h2>Conventions</h2>
   <ul>
-    <li><b>IDs</b> are assigned when a feature enters design and are never reused or renumbered. A number doesn't imply an order or a dependency.</li>
+    <li><b>IDs</b> are assigned when a feature enters design and are never reused. A number doesn't imply an order or a dependency.</li>
+    <li><b>L IDs are Rede.Language's.</b> A language feature has the ID it has in <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Features/FeatureMap.html">Rede.Language's feature map</a>. L006 (words, names and comments) is missing here because the compiler reads the IR, not source text.</li>
     <li><b>Stages</b> are In design, Planned, Implemented and Replaced. A replaced feature's page stays, and points to the feature that replaced it.</li>
     <li><b>A page starts as the plan and becomes the record.</b> Once its feature is implemented, it describes what exists and has no open questions. When later work changes that behaviour, the page is updated.</li>
     <li><b>A feature is something the compiler does. An issue is something it does wrong,</b> and goes in the <a href="../Issues/KnownIssues.html">known issues</a> until it is fixed.</li>

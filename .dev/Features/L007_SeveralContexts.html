@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L006: Evaluating several contexts together (implemented)</title>
+<titleL007: Evaluating several contexts together (implemented)</title>
 <link rel="stylesheet" href="features.css">
 </head>
 <body>
 <main>
 <header>
-  <h1>L006 · Evaluating several contexts together</h1>
+  <h1>L007 · Evaluating several contexts together</h1>
   <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0.</p>
   <p class="small">Extends <a href="L003_Evaluate.html">L003 · Evaluate, literals and <code>as</code></a>. Language rule: S-EVAL-2 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
 </header>
@@ -38,6 +38,7 @@ Start :: operation when initialized?
   <ul>
     <li><b>Any number of contexts</b> can be evaluated together, from two up. Rede.Language treats <code>evaluate &lt;a&gt;</code> as <code>evaluate a</code>, so the compiler sees an ordinary evaluation.</li>
     <li><b>The order written is kept.</b> It matters only between contexts of the same type, which go to that type's parameters in that order.</li>
+    <li><b>An operation's own inputs</b> can be in the group, by name (<a href="L003_Evaluate.html">L003</a>). In <code>evaluate &lt;a, a&gt;</code>, one instance counts as two contexts.</li>
   </ul>
   <h3>What is refused</h3>
   <div class="scroll"><table>
@@ -83,6 +84,7 @@ Start :: operation when initialized?
   <ul>
     <li><b>The result</b> (<code>SeveralContextsTests</code>): Rede.Language's <code>several-contexts</code> conformance case compiles to a saved listing, and the bytecode reads back unchanged.</li>
     <li><b>Refusals</b> (<code>InputValidationTests</code>): too few contexts, a plain value in the group, a group inside a group or under <code>as</code>, and <code>null</code> in place of a context.</li>
+    <li><b>With inputs</b> (<code>InputContextsTests</code>): <code>evaluate &lt;b, a&gt;</code> keeps its order, and <code>evaluate &lt;a, a&gt;</code> compiles.</li>
     <li><b>The final check</b> (<code>BytecodeFormatTests</code>): a count that is too low or too high, and a plain value on the stack.</li>
   </ul>
   <h3>Known limits</h3>

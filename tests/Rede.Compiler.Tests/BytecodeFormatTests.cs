@@ -119,6 +119,27 @@ public sealed class BytecodeFormatTests
         Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains("'evaluateTogether' received String", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Validation_catches_an_input_that_is_not_a_parameter()
+    {
+        var module = WithAppBody([new InputInstruction { Name = "message" }, new EvaluateInstruction()]);
+
+        Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains("'input' names 'message', which is not a parameter", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void An_input_puts_a_context_of_its_parameters_type_on_the_stack()
+    {
+        var parameter = new BytecodeParameter { Name = "message", Type = "rede.console:Console Message" };
+        var input = new InputInstruction { Name = "message" };
+
+        Assert.Empty(BytecodeValidator.Validate(WithAppBody([input, new EvaluateInstruction()], parameter) with { Debug = null }));
+
+        // Its type is the context, so it isn't a value 'as' can take.
+        var asValue = WithAppBody([input, new AsInstruction { Context = "rede.console:Console Message" }, new EvaluateInstruction()], parameter);
+        Assert.Contains(BytecodeValidator.Validate(asValue), p => p.Contains("'as' received rede.console:Console Message", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("$app:Say Hello", "$app")]
     [InlineData("npm:console:Write", "npm:console")]
@@ -167,10 +188,10 @@ public sealed class BytecodeFormatTests
 
     private static PushInstruction Push(string type, string value) => new() { Value = new BytecodeValue { Type = type, Value = value } };
 
-    private static BytecodeModule WithAppBody(IReadOnlyList<BytecodeInstruction> body)
+    private static BytecodeModule WithAppBody(IReadOnlyList<BytecodeInstruction> body, params BytecodeParameter[] parameters)
     {
         var module = HelloWorld();
         var changed = Fixtures.AppOperation(module, "Output Hello World");
-        return module with { Operations = [.. module.Operations.Select(operation => operation == changed ? operation with { Body = body } : operation)] };
+        return module with { Operations = [.. module.Operations.Select(operation => operation == changed ? operation with { Body = body, Parameters = parameters } : operation)] };
     }
 }

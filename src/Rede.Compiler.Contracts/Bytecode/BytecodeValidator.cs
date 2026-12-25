@@ -197,12 +197,14 @@ public static class BytecodeValidator
             return;
         }
 
-        ValidateBody(where, operation.Body, types, problems);
+        ValidateBody(where, operation, types, problems);
     }
 
     private static void ValidateBody(
-        string where, IReadOnlyList<BytecodeInstruction> body, Dictionary<string, BytecodeDataType> types, List<string> problems)
+        string where, BytecodeOperation operation, Dictionary<string, BytecodeDataType> types, List<string> problems)
     {
+        var body = operation.Body;
+
         // Simulates the operand stack by type.
         var stack = new Stack<string>();
         for (var index = 0; index < body.Count; index++)
@@ -223,6 +225,17 @@ public static class BytecodeValidator
                     }
 
                     stack.Push(push.Value.Type);
+                    break;
+
+                case InputInstruction input:
+                    var parameter = operation.Parameters.FirstOrDefault(parameter => parameter.Name == input.Name);
+                    if (parameter is null)
+                    {
+                        problems.Add($"{at}: 'input' names '{input.Name}', which is not a parameter of the operation.");
+                        return;
+                    }
+
+                    stack.Push(parameter.Type);
                     break;
 
                 case AsInstruction asInstruction:

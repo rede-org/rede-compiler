@@ -127,6 +127,10 @@ internal sealed class Lowerer
                 Emit(new PushInstruction { Value = new BytecodeValue { Type = literal.Type, Value = literal.Value } }, literal.Location, body, locations);
                 break;
 
+            case IrInput input:
+                Emit(new InputInstruction { Name = input.Name }, input.Location, body, locations);
+                break;
+
             case IrAs asExpression:
                 LowerExpression(asExpression.Value, body, locations);
                 Emit(new AsInstruction { Context = asExpression.Context }, asExpression.Location, body, locations);

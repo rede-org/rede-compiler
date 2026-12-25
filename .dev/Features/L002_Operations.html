@@ -56,7 +56,7 @@ operation rede.console:Write Console Message (external)
   </figure>
   <h3>The parts of an operation</h3>
   <ul>
-    <li><b>Parameters</b> name the contexts the operation needs. Their types must be contexts, because only contexts are evaluated.</li>
+    <li><b>Parameters</b> name the contexts the operation needs. Their types must be contexts, because only contexts are evaluated. The body can use a parameter's name for the context it was given (<a href="L003_Evaluate.html">L003</a>).</li>
     <li><b>Conditions</b> say when the operation applies. The IR and bytecode call them qualifications. Only <code>when initialized</code> is supported.</li>
     <li><b>Ordering</b> places the operation before or after another. See <a href="L005_OperationOrdering.html" title="Operation ordering">L005</a>.</li>
     <li><b>The body</b> is a list of statements, described in <a href="L003_Evaluate.html" title="Evaluate, literals and as">L003</a>. An external operation has none, as <a href="L004_Capabilities.html" title="Capabilities and external operations">L004</a> explains.</li>
@@ -76,7 +76,7 @@ operation rede.console:Write Console Message (external)
   <p><b>In the IR,</b> each operation carries its parameters, qualifications, ordering and body. The compiler reads qualifications by kind. A kind it doesn't recognise is still read, so it can be refused with a clear message and a location.</p>
   <p><b>Validation</b> checks that each parameter names a known context, that no parameter name is repeated, and that every qualification is supported. The body and ordering have their own checks.</p>
   <p><b>Lowering</b> copies the parameters and qualifications across, keeping their order and the operation's symbol id. Nothing is resolved between operations: the bytecode never says "this evaluation runs that operation".</p>
-  <p><b>A runtime</b> does that matching. When the application starts, it performs every operation marked <code>when initialized</code>. When an instance is evaluated, it performs every operation that requires exactly that context and whose qualifications hold, each once. An operation that requires several contexts is performed when they are evaluated together, as <a href="L006_SeveralContexts.html" title="Evaluating several contexts together">L006</a> describes. When several operations are performed, they follow the module's order (<a href="L005_OperationOrdering.html" title="Operation ordering">L005</a>).</p>
+  <p><b>A runtime</b> does that matching. When the application starts, it performs every operation marked <code>when initialized</code>. When an instance is evaluated, it performs every operation that requires exactly that context and whose qualifications hold, each once. An operation that requires several contexts is performed when they are evaluated together, as <a href="L007_SeveralContexts.html" title="Evaluating several contexts together">L007</a> describes. When several operations are performed, they follow the module's order (<a href="L005_OperationOrdering.html" title="Operation ordering">L005</a>).</p>
 </section>
 
 <section id="record">
