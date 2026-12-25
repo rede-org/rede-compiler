@@ -79,12 +79,13 @@
   </table></div>
   <h3>How it is tested</h3>
   <ul>
-    <li><b>Refusals</b> (<code>InputValidationTests</code>): incomplete IR, IR that doesn't state completeness, unknown versions, a newer version with a different shape, six kinds of malformed input, and <code>null</code> in each list and in required values.</li>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): incomplete IR, IR that doesn't state completeness, unknown versions, a newer version with a different shape, nine kinds of malformed input, and <code>null</code> in each list and in required values.</li>
     <li><b>Tolerance</b> (<code>InputValidationTests</code>, <code>HelloWorldTests</code> and <code>CliTests</code>): comments, trailing commas, unknown properties and a byte-order mark.</li>
   </ul>
   <p>The input for most tests is hello world's IR, produced by Rede.Language and saved in <code>tests/Rede.Compiler.Tests/Fixtures/hello-world/</code>.</p>
   <h3>Known limits</h3>
   <ul>
+    <li><b>A new property that changes what a program does would be missed.</b> Unknown properties are ignored, so Rede.Language has to add such a change as a new kind of node, which is refused, or as a new IR version.</li>
     <li><b>Version 1 is the only version.</b> Supporting a second would need a way to read both shapes, which hasn't been designed.</li>
   </ul>
   <h3>Decisions</h3>

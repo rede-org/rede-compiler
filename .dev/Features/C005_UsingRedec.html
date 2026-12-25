@@ -57,7 +57,8 @@
   <h3>For programs that run redec</h3>
   <p>Standard output carries only what was asked for, and everything else goes to standard error. With <code>--format json</code>, the diagnostics are one line holding a JSON array, which is <code>[]</code> when there are none. A wrong command or an unreadable file is still reported as plain text starting with <code>error: </code>.</p>
   <p>The names in the JSON output don't change, though new ones may be added. The <a href="../../README.md">README</a> lists them all. A host can call <code>redec version --json</code> to find out whether a compiler accepts the IR it has:</p>
-<pre><code>{"toolVersion":"0.1.0","bytecodeVersion":0,"irVersions":[1]}</code></pre>
+<pre><code>{"toolVersion":"0.1.0","commit":"35d7f9be85111defdf24912002999fe206a6ad4f","bytecodeVersion":0,"irVersions":[1]}</code></pre>
+  <p>The commit is the one the tool was built from, so two builds of the same version can be told apart. Changes that weren't committed don't show.</p>
   <h3>From .NET</h3>
 <pre><code>var result = RedeCompiler.Compile(irJson);
 if (result.Succeeded) Save(result.Bytecode);

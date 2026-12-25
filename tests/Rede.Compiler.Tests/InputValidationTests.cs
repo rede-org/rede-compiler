@@ -53,6 +53,9 @@ public sealed class InputValidationTests
     [InlineData("""{ "isComplete": true }""")]
     [InlineData("""{ "irVersion": "1", "isComplete": true }""")]
     [InlineData("""{ "irVersion": 1, "isComplete": true, "operations": 5 }""")]
+    [InlineData("""{ "\ud800": 1, "irVersion": 1, "isComplete": true }""")]
+    [InlineData("""{ "irVersion": 1, "isComplete": true, "languageVersion": "\ud800" }""")]
+    [InlineData("""{ "irVersion": 1, "isComplete": true, "operations": [{ "\ud800": 1 }] }""")]
     public void Malformed_input_is_refused(string json) => AssertRefused(json, DiagnosticCodes.MalformedInput);
 
     [Fact]
@@ -307,8 +310,6 @@ public sealed class InputValidationTests
     [InlineData("contexts")]
     [InlineData("records")]
     [InlineData("operations")]
-    [InlineData("behaviors")]
-    [InlineData("compositions")]
     public void A_null_list_or_item_is_refused(string property)
     {
         var ir = Fixtures.HelloWorldIrNode();
@@ -457,37 +458,20 @@ public sealed class InputValidationTests
         AssertRefused(ir, DiagnosticCodes.MalformedInput);
     }
 
-    [Theory]
-    [InlineData("behaviors")]
-    [InlineData("compositions")]
-    public void Behaviors_and_compositions_are_not_supported_yet(string property)
+    [Fact]
+    public void Expressions_of_unknown_kinds_are_not_supported()
     {
         var ir = Fixtures.HelloWorldIrNode();
-        ir[property] = new JsonArray(new JsonObject { ["id"] = "$app:Thing", ["name"] = "Thing", ["origin"] = "$app" });
+        Fixtures.EvaluateTarget(ir)["value"] = new JsonObject { ["kind"] = "someFutureKind", ["type"] = "String", ["context"] = "rede.console:Console Message" };
 
         AssertRefused(ir, DiagnosticCodes.UnsupportedConstruct);
     }
 
-    [Theory]
-    [InlineData("contextInstance")]
-    [InlineData("contextType")]
-    [InlineData("fieldAccess")]
-    [InlineData("someFutureKind")]
-    public void Expressions_of_other_kinds_are_not_supported_yet(string kind)
+    [Fact]
+    public void Statements_of_unknown_kinds_are_not_supported()
     {
         var ir = Fixtures.HelloWorldIrNode();
-        Fixtures.EvaluateTarget(ir)["value"] = new JsonObject { ["kind"] = kind, ["type"] = "String", ["context"] = "rede.console:Console Message" };
-
-        AssertRefused(ir, DiagnosticCodes.UnsupportedConstruct);
-    }
-
-    [Theory]
-    [InlineData("expression")]
-    [InlineData("someFutureStatement")]
-    public void Statements_other_than_evaluate_are_not_supported_yet(string kind)
-    {
-        var ir = Fixtures.HelloWorldIrNode();
-        Fixtures.OutputHelloWorld(ir)["body"]![0]!["kind"] = kind;
+        Fixtures.OutputHelloWorld(ir)["body"]![0]!["kind"] = "someFutureStatement";
 
         AssertRefused(ir, DiagnosticCodes.UnsupportedConstruct);
     }

@@ -65,7 +65,8 @@ internal static class IrReader
 
             return program;
         }
-        catch (JsonException exception)
+        // InvalidOperationException: a name with a broken Unicode escape, such as "\ud800".
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
         {
             diagnostics.Add(Error(DiagnosticCodes.MalformedInput, $"The input is not valid IR JSON: {exception.Message}"));
             return null;
@@ -117,8 +118,7 @@ internal static class IrReader
             || operation.Parameters.Contains(null!)
             || operation.Qualifications.Contains(null!)
             || operation.Ordering.Contains(null!)
-            || operation.Body.Any(statement => statement is null || (statement is IrEvaluateStatement evaluate && HasNullItem(evaluate.Target))))
-        || program.Behaviors.Concat(program.Compositions).Contains(null!);
+            || operation.Body.Any(statement => statement is null || (statement is IrEvaluateStatement evaluate && HasNullItem(evaluate.Target))));
 
     private static bool HasNullItem(IrExpression expression) => expression switch
     {

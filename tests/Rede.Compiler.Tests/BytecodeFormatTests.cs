@@ -53,6 +53,8 @@ public sealed class BytecodeFormatTests
     [InlineData("""{ "format": "redebc", "bytecodeVersion": "0" }""", "no valid \"bytecodeVersion\"")]
     [InlineData("""{ "format": "redebc", "bytecodeVersion": 1 }""", "version 1 is not supported")]
     [InlineData("not json", "not valid Rede bytecode")]
+    [InlineData("""{ "format": "\ud800", "bytecodeVersion": 0 }""", "not valid Rede bytecode")]
+    [InlineData("""{ "format": "redebc", "bytecodeVersion": 0, "irVersion": 1, "languageVersion": "\ud800" }""", "not valid Rede bytecode")]
     public void Reading_refuses_files_that_are_not_supported_bytecode(string json, string expected)
     {
         var read = BytecodeSerializer.Read(Encoding.UTF8.GetBytes(json));

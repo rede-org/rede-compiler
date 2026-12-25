@@ -77,7 +77,7 @@
     <li><b>Saved results</b> (<code>HelloWorldTests</code>): hello world's bytecode and listing must match files in the repository byte for byte. After an intended change, setting <code>REDE_UPDATE_GOLDEN=1</code> rewrites them for review.</li>
     <li><b>Identical bytes</b> (<code>HelloWorldTests</code>): compiling twice, and compiling the same IR with different formatting. <code>OperationOrderTests</code> does the same with the operations reversed.</li>
     <li><b>Encoding</b> (<code>BytecodeFormatTests</code>): line endings, no byte-order mark, readable accented text, and reading a file and writing it back unchanged.</li>
-    <li><b>The check and the reader</b> (<code>BytecodeFormatTests</code>): eleven kinds of damaged module and six files that aren't supported bytecode. Reading also refuses <code>null</code> where a value is needed, and instructions it doesn't know.</li>
+    <li><b>The check and the reader</b> (<code>BytecodeFormatTests</code>): eleven kinds of damaged module and eight files that aren't supported bytecode. Reading also refuses <code>null</code> where a value is needed, and instructions it doesn't know.</li>
   </ul>
   <h3>Known limits</h3>
   <ul>

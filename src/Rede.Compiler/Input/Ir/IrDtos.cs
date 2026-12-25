@@ -6,8 +6,8 @@ namespace Rede.Compiler.Input.Ir;
 // Re-implemented rather than referenced, so the projects share only the documented JSON. Only what the compiler
 // reads is declared; unknown properties are ignored, since additive fields don't change the IR version.
 //
-// Node kinds the compiler can't compile yet are still declared (or fall back to the base type for unknown kinds), so
-// it can report them as unsupported with a location instead of failing to read the IR.
+// A node of a kind that isn't declared here is read as its base type, so the compiler can report it as unsupported
+// with a location instead of failing to read the IR.
 //
 // Convention: optional properties with a default value use { get; set; } = default (see RedeJson in Rede.Language).
 
@@ -21,8 +21,6 @@ internal sealed record IrProgram
     public IReadOnlyList<IrDataType> Contexts { get; set; } = [];
     public IReadOnlyList<IrDataType> Records { get; set; } = [];
     public IReadOnlyList<IrOperation> Operations { get; set; } = [];
-    public IReadOnlyList<IrNamedDeclaration> Behaviors { get; set; } = [];
-    public IReadOnlyList<IrNamedDeclaration> Compositions { get; set; } = [];
 }
 
 internal sealed record IrCapability
@@ -90,16 +88,8 @@ internal sealed record IrOrdering
     public required string Operation { get; init; }
 }
 
-/// <summary>A behavior or composition. The compiler reads only enough to report them as unsupported.</summary>
-internal sealed record IrNamedDeclaration
-{
-    public required string Id { get; init; }
-    public IrLocation? Location { get; init; }
-}
-
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", IgnoreUnrecognizedTypeDiscriminators = true)]
 [JsonDerivedType(typeof(IrEvaluateStatement), "evaluate")]
-[JsonDerivedType(typeof(IrExpressionStatement), "expression")]
 internal record IrStatement
 {
     public IrLocation? Location { get; init; }
@@ -110,15 +100,10 @@ internal sealed record IrEvaluateStatement : IrStatement
     public required IrExpression Target { get; init; }
 }
 
-internal sealed record IrExpressionStatement : IrStatement;
-
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", IgnoreUnrecognizedTypeDiscriminators = true)]
 [JsonDerivedType(typeof(IrLiteral), "literal")]
 [JsonDerivedType(typeof(IrInput), "input")]
 [JsonDerivedType(typeof(IrAs), "as")]
-[JsonDerivedType(typeof(IrContextInstance), "contextInstance")]
-[JsonDerivedType(typeof(IrContextTypeReference), "contextType")]
-[JsonDerivedType(typeof(IrFieldAccess), "fieldAccess")]
 [JsonDerivedType(typeof(IrOperable), "operable")]
 [JsonDerivedType(typeof(IrErrorExpression), "error")]
 internal record IrExpression
@@ -143,12 +128,6 @@ internal sealed record IrAs : IrExpression
     public required IrExpression Value { get; init; }
     public required string Context { get; init; }
 }
-
-internal sealed record IrContextInstance : IrExpression;
-
-internal sealed record IrContextTypeReference : IrExpression;
-
-internal sealed record IrFieldAccess : IrExpression;
 
 /// <summary>Several contexts evaluated together, in the order written. Only the target of an evaluate statement.</summary>
 internal sealed record IrOperable : IrExpression

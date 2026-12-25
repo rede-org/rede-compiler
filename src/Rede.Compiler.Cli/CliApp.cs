@@ -160,13 +160,16 @@ internal static class CliApp
             return UsageFailure(stderr, "version accepts only --json.");
         }
 
+        // The SDK writes "<version>+<commit>" when it builds from a Git checkout.
+        var build = typeof(CliApp).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+', 2) ?? ["unknown"];
         var info = new VersionInfo(
-            typeof(CliApp).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "unknown",
+            build[0],
+            build.Length > 1 ? build[1] : null,
             BytecodeVersions.Bytecode,
             [.. BytecodeVersions.SupportedIrVersions]);
         return WriteText(stdout, json
             ? JsonSerializer.Serialize(info, CliJsonContext.Default.VersionInfo) + "\n"
-            : $"redec {info.ToolVersion} (bytecode {info.BytecodeVersion}, IR {string.Join(", ", info.IrVersions)})\n");
+            : $"redec {info.ToolVersion}{(info.Commit is { } commit ? $" ({commit[..Math.Min(7, commit.Length)]})" : "")} (bytecode {info.BytecodeVersion}, IR {string.Join(", ", info.IrVersions)})\n");
     }
 
     private static string DefaultOutputPath(string input)
@@ -231,7 +234,7 @@ internal static class CliApp
     }
 }
 
-internal sealed record VersionInfo(string ToolVersion, int BytecodeVersion, IReadOnlyList<int> IrVersions);
+internal sealed record VersionInfo(string ToolVersion, string? Commit, int BytecodeVersion, IReadOnlyList<int> IrVersions);
 
 internal sealed record DiagnosticJson(string Code, string Severity, string Message, string? Symbol, SourceLocation? Location);
 

@@ -102,12 +102,13 @@ Reder and other hosts rely on the following. Changes are **additive**: new prope
 One JSON object on stdout, with exit code `0`:
 
 ```json
-{"toolVersion":"0.1.0","bytecodeVersion":0,"irVersions":[1]}
+{"toolVersion":"0.1.0","commit":"35d7f9be85111defdf24912002999fe206a6ad4f","bytecodeVersion":0,"irVersions":[1]}
 ```
 
 | Property | Meaning |
 |---|---|
 | `toolVersion` | This `redec`'s version: the name of its install folder and its `version` in the release index. |
+| `commit` | The Git commit it was built from, which tells apart builds of the same version. Omitted when it wasn't built from a Git checkout. |
 | `bytecodeVersion` | The `.redebc` version it writes. |
 | `irVersions` | The IR versions it accepts. |
 

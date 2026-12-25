@@ -54,16 +54,6 @@ internal sealed class IrValidator
         {
             ValidateOperation(operation);
         }
-
-        foreach (var behavior in _program.Behaviors)
-        {
-            Report(DiagnosticCodes.UnsupportedConstruct, "Behaviors can't be compiled yet.", behavior.Location, behavior.Id);
-        }
-
-        foreach (var composition in _program.Compositions)
-        {
-            Report(DiagnosticCodes.UnsupportedConstruct, "Compositions can't be compiled yet.", composition.Location, composition.Id);
-        }
     }
 
     private void IndexDeclarations()

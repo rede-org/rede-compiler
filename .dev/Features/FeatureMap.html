@@ -73,11 +73,9 @@
     <tr><td><code>Int</code> literals in statements</td><td><span class="chip">no</span> <code>RL1009</code></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
     <tr><td>Capabilities and external operations</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L004_Capabilities.html">L004</a></td></tr>
     <tr><td>Ordering an operation before or after another</td><td><span class="chip part">provisional</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L005_OperationOrdering.html">L005</a></td></tr>
-    <tr><td>Operation conditions other than <code>when initialized</code></td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
-    <tr><td>Context instances and field access in expressions</td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
-    <tr><td>Behaviors and compositions</td><td><span class="chip part">provisional</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
+    <tr><td>Operation conditions other than <code>when initialized</code></td><td><span class="chip">no</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
   </table></div>
-  <p class="small"><b>Provisional</b> means the construct's IR shape is at least partly defined, and Rede.Language will produce it once its grammar is. The Rede.Language column was checked on 2026-12-24 by running it, and input contexts on 2026-12-25. What each construct means is defined in Rede.Language's <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>.</p>
+  <p class="small"><b>Provisional</b> means the IR has a place for the construct, but Rede.Language doesn't produce it yet. The compiler refuses any kind of statement, expression or condition it doesn't know. The Rede.Language column was checked on 2026-12-24 by running it, and input contexts on 2026-12-25. What each construct means is defined in Rede.Language's <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>.</p>
 </section>
 
 <section id="language-features">

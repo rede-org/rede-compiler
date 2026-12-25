@@ -138,12 +138,24 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public void Version_shows_the_commit_it_was_built_from()
+    {
+        using var json = JsonDocument.Parse(Run(["version", "--json"]).Stdout);
+        var version = json.RootElement.GetProperty("toolVersion").GetString();
+        var commit = json.RootElement.TryGetProperty("commit", out var value) ? $" ({value.GetString()![..7]})" : "";
+
+        Assert.StartsWith($"redec {version}{commit} (bytecode 0, IR 1)", Encoding.UTF8.GetString(Run(["version"]).Stdout), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Version_as_json()
     {
         var run = Run(["version", "--json"]);
 
         using var json = JsonDocument.Parse(run.Stdout);
-        Assert.Equal(["toolVersion", "bytecodeVersion", "irVersions"], PropertyNames(json.RootElement));
+        // "commit" is there only when the tool was built from a Git checkout.
+        Assert.Equal(["toolVersion", "bytecodeVersion", "irVersions"], PropertyNames(json.RootElement).Where(name => name != "commit"));
+        Assert.DoesNotContain("+", json.RootElement.GetProperty("toolVersion").GetString(), StringComparison.Ordinal);
         Assert.Equal(0, json.RootElement.GetProperty("bytecodeVersion").GetInt32());
         Assert.Equal([1], json.RootElement.GetProperty("irVersions").EnumerateArray().Select(v => v.GetInt32()));
     }

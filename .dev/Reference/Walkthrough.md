@@ -27,7 +27,7 @@ $Console  = "$env:LOCALAPPDATA\Rede\bindings\rede.net.console\0.1.0"
 2. **redec**, built from this repository:
    ```powershell
    dotnet build "$Repos\Rede.Compiler\Rede.Compiler.slnx"
-   & $Redec version                  # redec 0.1.0 (bytecode 0, IR 1)
+   & $Redec version                  # redec 0.1.0 (<commit>) (bytecode 0, IR 1)
    ```
 3. **rede-net** and its console binding, for step 8, installed from Rede.Net:
    ```powershell
@@ -98,8 +98,8 @@ Reply :: answers a Note : operation <note>?
 | Record (plain data inside contexts) | `Point :: Int, Int : record x, y.` and `Segment :: from one Point to another Point : context start, finish.` |
 | Operation at startup | `Name :: operation when initialized? evaluate "text" as Console Message.` |
 | Operation that occurs when a context is evaluated | `Reply :: answers a Note : operation <note>? evaluate "text" as Console Message.` |
-| Several contexts evaluated together | `evaluate <"Hi" as Console Message, "Ada" as Note>` performs an operation that requires both, such as `operation <note, greeting>`. Rede.Net has to support it too. |
-| An operation evaluating a context it was given | `Repeat :: Console Message with Note : operation <text, note>? evaluate text.` evaluates the message it received. Rede.Net has to support it too. |
+| Several contexts evaluated together | `evaluate <"Hi" as Console Message, "Ada" as Note>` performs an operation that requires both, such as `operation <note, greeting>`. |
+| An operation evaluating a context it was given | `Repeat :: Console Message with Note : operation <text, note>? evaluate text.` evaluates the message it received. |
 | Several statements | separate them with `,` and end with `.` |
 
 The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, an `Int` literal in a statement (`evaluate 7 as Score`) gives `RL1009`.

@@ -64,7 +64,7 @@ Say Together :: Console Message with Console Message :
     <tr><td>An input is the value of <code>as</code></td><td class="tight"><code>RC0007</code></td><td>'as' gives rede.console:Console Message, but the primary value of 'rede.console:Console Message' is String.</td></tr>
     <tr><td>An <code>Int</code> isn't written as an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td><td>'1.5' is not an Int.</td></tr>
     <tr><td>Any other kind of statement</td><td class="tight"><code>RC0006</code></td><td>This statement can't be compiled yet; only 'evaluate' is supported.</td></tr>
-    <tr><td>Any other kind of expression, such as field access</td><td class="tight"><code>RC0006</code></td><td>This expression can't be compiled yet; only literals, input contexts and 'as' are supported.</td></tr>
+    <tr><td>Any other kind of expression, which can only come from a newer tool</td><td class="tight"><code>RC0006</code></td><td>This expression can't be compiled yet; only literals, input contexts and 'as' are supported.</td></tr>
   </table></div>
   <p>Each diagnostic names the operation, and points at the source when the IR gives a location. Separate problems are all reported in one run. A problem inside an expression is reported once, without further errors from the statement around it.</p>
 </section>
@@ -158,9 +158,9 @@ Say Together :: Console Message with Console Message :
 
   <h3>Known limits</h3>
   <ul>
-    <li><b><code>as</code> sets only the primary value.</b> Other fields can't be given values, because context instances aren't supported yet.</li>
+    <li><b><code>as</code> sets only the primary value.</b> Other fields can't be given values, because the language has no way to write them yet.</li>
     <li><b>The data inside an input can't be read or changed.</b> The language doesn't define that yet.</li>
-    <li><b>A runtime has to support <code>input</code>.</b> One that doesn't know the instruction refuses the whole program. Rede.Net didn't support it yet when this was written.</li>
+    <li><b>A runtime has to support <code>input</code>.</b> One that doesn't know the instruction refuses the whole program.</li>
     <li><b>A record can't be the value of <code>as</code>.</b> No supported expression produces one, so a context whose primary value is a record can't be created in a body.</li>
   </ul>
 

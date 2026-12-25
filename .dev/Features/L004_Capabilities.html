@@ -47,7 +47,7 @@ operation rede.console:Write Console Message (external)
     <figcaption>The compiler handles the declaration. The runtime connects it to a binding by symbol id.</figcaption>
   </figure>
   <h3>Symbol ids hold it together</h3>
-  <p>Every declaration has an id made of its origin and its name. For the program's own declarations the origin is <code>app</code>, and for a capability's it is the capability's id. The same id appears in the IR, the bytecode and the binding, so <code>rede.console:Write Console Message</code> means one thing everywhere.</p>
+  <p>Every declaration has an id made of its origin and its name. For the program's own declarations the origin is <code>$app</code>, and for a capability's it is the capability's id. The same id appears in the IR, the bytecode and the binding, so <code>rede.console:Write Console Message</code> means one thing everywhere.</p>
   <p>A capability's contexts are ordinary contexts. The program creates and evaluates them exactly as it does its own.</p>
   <h3>What is refused</h3>
   <div class="scroll"><table>
@@ -56,13 +56,13 @@ operation rede.console:Write Console Message (external)
     <tr><td>An external operation's origin isn't one of the program's capabilities</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A capability is listed twice</td><td class="tight"><code>RC0004</code></td></tr>
   </table></div>
-  <p>An external operation in the program itself falls under the second row, because <code>app</code> isn't a capability.</p>
+  <p>An external operation in the program itself falls under the second row, because <code>$app</code> isn't a capability.</p>
 </section>
 
 <section id="how-it-works">
   <h2>How it works</h2>
   <p><b>In the IR,</b> the capability's declarations sit in the same lists as the program's. A separate list gives each capability's id and version, and an operation is marked with <code>isExternal</code>.</p>
-  <p><b>Validation</b> takes the part of the operation's id before the first colon, and looks for it among the capabilities.</p>
+  <p><b>Validation</b> takes the part of the operation's id before the last colon, and looks for it among the capabilities.</p>
   <p><b>Lowering</b> copies the capability list and the external mark. The operation's body is an empty list.</p>
   <p><b>The final check</b> confirms the same two rules on the bytecode, so a runtime that uses it is protected from a damaged or hand-written file too.</p>
   <p><b>A runtime</b> selects an external operation exactly like any other. Performing it means calling the binding registered under its id with the values of its contexts. If there is no binding, the runtime must stop with an error that names the operation.</p>

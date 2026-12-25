@@ -59,7 +59,8 @@ public static class BytecodeSerializer
                 : BytecodeReadResult.Success(module);
         }
         // NotSupportedException: an instruction without "op", or a qualification without "kind".
-        catch (Exception exception) when (exception is JsonException or NotSupportedException)
+        // InvalidOperationException: text with a broken Unicode escape, such as "\ud800".
+        catch (Exception exception) when (exception is JsonException or NotSupportedException or InvalidOperationException)
         {
             return BytecodeReadResult.Failure($"The file is not valid Rede bytecode: {exception.Message}");
         }
