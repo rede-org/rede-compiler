@@ -71,7 +71,7 @@ Create `main.rede` in any editor (VS Code saves UTF-8 without a byte-order mark)
 [IO.File]::WriteAllText("$Sandbox\main.rede", @'
 `My first Rede program. Text in backticks is a comment.`
 
-Counter :: an Int that counts : context itself[5].
+Counter :: a Num that counts : context itself[5].
 
 Note :: a String of text : context.
 
@@ -93,16 +93,16 @@ Reply :: answers a Note : operation <note>?
 | Construct | Example |
 |---|---|
 | Comment | `` `anything` `` |
-| Context (evaluable state) with defaults | `Position :: a location by Int and Int : context x[-1], y[-1].` |
-| Context whose primary value is the type itself | `Counter :: Int : context itself[5].` |
-| Record (plain data inside contexts) | `Point :: Int, Int : record x, y.` and `Segment :: from one Point to another Point : context start, finish.` |
+| Context (evaluable state) with defaults | `Position :: a location by Num and Num : context x[-1], y[-1].` |
+| Context whose primary value is the type itself | `Counter :: Num : context itself[5].` |
+| Record (plain data inside contexts) | `Point :: Num, Num : record x, y.` and `Segment :: from one Point to another Point : context start, finish.` |
 | Operation at startup | `Name :: operation when initialized? evaluate "text" as Console Message.` |
 | Operation that occurs when a context is evaluated | `Reply :: answers a Note : operation <note>? evaluate "text" as Console Message.` |
 | Several contexts evaluated together | `evaluate <"Hi" as Console Message, "Ada" as Note>` performs an operation that requires both, such as `operation <note, greeting>`. |
 | An operation evaluating a context it was given | `Repeat :: Console Message with Note : operation <text, note>? evaluate text.` evaluates the message it received. |
 | Several statements | separate them with `,` and end with `.` |
 
-The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, an `Int` literal in a statement (`evaluate 7 as Score`) gives `RL1009`.
+The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, a `Num` literal in a statement (`evaluate 7 as Score`) gives `RL1009`.
 
 ## 3. Check: diagnostics only
 
@@ -144,7 +144,7 @@ capability rede.console@0.1.0
 context rede.console:Console Message  ; capabilities/console/console.rede(4,1)
   field itself : String (primary) = ""
 context $app:Counter  ; main.rede(3,1)
-  field itself : Int (primary) = 5
+  field itself : Num (primary) = 5
 …
 operation $app:Say Hello  ; main.rede(7,1)
   when initialized

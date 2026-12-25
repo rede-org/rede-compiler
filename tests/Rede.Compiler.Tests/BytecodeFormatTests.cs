@@ -139,9 +139,9 @@ public sealed class BytecodeFormatTests
     [Fact]
     public void Validation_catches_as_with_the_wrong_value_type()
     {
-        var module = WithAppBody([Push("Int", "1"), new AsInstruction { Context = "rede.console:Console Message" }, new EvaluateInstruction()]);
+        var module = WithAppBody([Push("Num", "1"), new AsInstruction { Context = "rede.console:Console Message" }, new EvaluateInstruction()]);
 
-        Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains("received Int", StringComparison.Ordinal));
+        Assert.Contains(BytecodeValidator.Validate(module), p => p.Contains("received Num", StringComparison.Ordinal));
     }
 
     [Fact]

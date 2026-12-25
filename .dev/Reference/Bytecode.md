@@ -30,9 +30,9 @@ Readers ignore properties they don't know: additive, optional properties don't c
 
 `{ id, kind: "context" | "record", fields: [...] }`. Each field is `{ name, type, isPrimary, default }`:
 
-- `type` is a built-in type (`Int`, `String`) or a **record's** symbol id. Contexts never nest (S-MODEL-1).
+- `type` is a built-in type (`Num`, `String`) or a **record's** symbol id. Contexts never nest (S-MODEL-1).
 - `isPrimary` marks the primary value, named `itself`. A type has at most one.
-- `default` is `{ type, value }` for built-in types: the effective default (S-STATE-1), with `value` in canonical text form (`Int`: an optional `-` and decimal digits). It is absent for record-typed fields, which means that record's own default instance (built recursively; records never contain themselves).
+- `default` is `{ type, value }` for built-in types: the effective default (S-STATE-1), with `value` in canonical text form (`Num`: an optional `-` and decimal digits). It is absent for record-typed fields, which means that record's own default instance (built recursively; records never contain themselves).
 
 ### Operations
 

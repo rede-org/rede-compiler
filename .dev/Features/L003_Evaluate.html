@@ -46,7 +46,7 @@ Say Together :: Console Message with Console Message :
   <h3>What can be written</h3>
   <ul>
     <li><b>Statements.</b> A body is a list of <code>evaluate</code> statements, compiled in the order they are written. Each finishes, along with everything it caused, before the next one starts. Several contexts can also be evaluated together (<a href="L007_SeveralContexts.html">L007</a>).</li>
-    <li><b>Literals.</b> <code>String</code> and <code>Int</code> values compile. Rede.Language doesn't accept an <code>Int</code> literal in a statement yet (<code>RL1009</code>), so for now only <code>String</code> can be reached from Rede source.</li>
+    <li><b>Literals.</b> <code>String</code> and <code>Num</code> values compile. Rede.Language doesn't accept a <code>Num</code> literal in a statement yet (<code>RL1009</code>), so for now only <code>String</code> can be reached from Rede source.</li>
     <li><b><code>as</code>.</b> The context must have a primary value, and the literal must be of that value's type. The new instance's other fields start at their defaults.</li>
     <li><b>Input contexts.</b> The name of one of the operation's own parameters is the context it was given: that same instance, never a copy. It can be used any number of times, alone or in a group. An operation can cause itself this way without end. That compiles, and the runtime's nesting limit stops it.</li>
   </ul>
@@ -58,11 +58,11 @@ Say Together :: Console Message with Console Message :
     <tr><td>The evaluated value isn't a context instance</td><td class="tight"><code>RC0007</code></td><td>Only contexts can be evaluated, but this is String.</td></tr>
     <tr><td><code>as</code> names something that isn't a context</td><td class="tight"><code>RC0005</code></td><td>'as' names '$app:Missing', which is not a context.</td></tr>
     <tr><td>The context has no primary value</td><td class="tight"><code>RC0007</code></td><td>Context '$app:Position' has no primary value, so 'as' can't create it.</td></tr>
-    <tr><td>The value's type doesn't match the primary value's</td><td class="tight"><code>RC0007</code></td><td>'as' gives Int, but the primary value of 'rede.console:Console Message' is String.</td></tr>
+    <tr><td>The value's type doesn't match the primary value's</td><td class="tight"><code>RC0007</code></td><td>'as' gives Num, but the primary value of 'rede.console:Console Message' is String.</td></tr>
     <tr><td>An input's name isn't one of the operation's parameters</td><td class="tight"><code>RC0005</code></td><td>'c' is not a parameter of '$app:Say Together'.</td></tr>
     <tr><td>An input's type isn't its parameter's</td><td class="tight"><code>RC0007</code></td><td>Input 'a' has type 'String', but the parameter's type is 'rede.console:Console Message'.</td></tr>
     <tr><td>An input is the value of <code>as</code></td><td class="tight"><code>RC0007</code></td><td>'as' gives rede.console:Console Message, but the primary value of 'rede.console:Console Message' is String.</td></tr>
-    <tr><td>An <code>Int</code> isn't written as an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td><td>'1.5' is not an Int.</td></tr>
+    <tr><td>A <code>Num</code> isn't written as an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td><td>'1.5' is not a Num.</td></tr>
     <tr><td>Any other kind of statement</td><td class="tight"><code>RC0006</code></td><td>This statement can't be compiled yet; only 'evaluate' is supported.</td></tr>
     <tr><td>Any other kind of expression, which can only come from a newer tool</td><td class="tight"><code>RC0006</code></td><td>This expression can't be compiled yet; only literals, input contexts and 'as' are supported.</td></tr>
   </table></div>

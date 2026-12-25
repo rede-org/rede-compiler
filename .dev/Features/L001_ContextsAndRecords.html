@@ -23,32 +23,32 @@
 <section id="behaviour">
   <h2>Behaviour</h2>
   <p>Four declarations cover the possibilities:</p>
-<pre><code>Counter :: an Int that counts : context itself[5].
-Position :: a location by Int and Int : context x[-1], y[-1].
-Point :: Int, Int : record x, y.
+<pre><code>Counter :: a Num that counts : context itself[5].
+Position :: a location by Num and Num : context x[-1], y[-1].
+Point :: Num, Num : record x, y.
 Segment :: from one Point to another Point : context start, finish.</code></pre>
   <p><code>redec dump</code> shows what they become:</p>
 <pre><code>context $app:Counter
-  field itself : Int (primary) = 5
+  field itself : Num (primary) = 5
 context $app:Position
-  field x : Int = -1
-  field y : Int = -1
+  field x : Num = -1
+  field y : Num = -1
 context $app:Segment
   field start : $app:Point = default instance
   field finish : $app:Point = default instance
 record $app:Point
-  field x : Int = 0
-  field y : Int = 0</code></pre>
+  field x : Num = 0
+  field y : Num = 0</code></pre>
   <h3>Fields and their types</h3>
   <ul>
-    <li><b>Built-in types</b> are <code>Int</code> and <code>String</code>. Their defaults are <code>0</code> and an empty string, unless the declaration gives another in square brackets.</li>
+    <li><b>Built-in types</b> are <code>Num</code> and <code>String</code>. Their defaults are <code>0</code> and an empty string, unless the declaration gives another in square brackets.</li>
     <li><b>Records</b> can be the type of a field in a context or in another record.</li>
     <li><b>Contexts can't be the type of a field.</b> Contexts never nest, so evaluating one never involves another hidden inside it.</li>
   </ul>
   <h3>The primary value</h3>
-  <p>A type can have one primary value, named <code>itself</code>. It is the value the type is about: a <code>Counter</code> is an <code>Int</code> that counts. It matters most for <code>as</code>, which creates a context from its primary value alone, as <a href="L003_Evaluate.html" title="Evaluate, literals and as">L003</a> describes. <code>Position</code> has no primary value, so <code>as</code> can't create one.</p>
+  <p>A type can have one primary value, named <code>itself</code>. It is the value the type is about: a <code>Counter</code> is a <code>Num</code> that counts. It matters most for <code>as</code>, which creates a context from its primary value alone, as <a href="L003_Evaluate.html" title="Evaluate, literals and as">L003</a> describes. <code>Position</code> has no primary value, so <code>as</code> can't create one.</p>
   <h3>Defaults</h3>
-  <p>A new instance starts with every field at its default. For <code>Int</code> and <code>String</code>, the bytecode holds the value. For a record field it holds nothing, which means a new default instance of that record, built the same way from the record's own fields.</p>
+  <p>A new instance starts with every field at its default. For <code>Num</code> and <code>String</code>, the bytecode holds the value. For a record field it holds nothing, which means a new default instance of that record, built the same way from the record's own fields.</p>
   <figure class="scroll">
     <svg viewBox="0 0 900 210" role="img" aria-label="A new Segment has two Points, each a separate instance with x and y at 0">
       <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
@@ -67,8 +67,8 @@ record $app:Point
   <h3>What is refused</h3>
   <div class="scroll"><table>
     <tr><th>Problem</th><th>Code</th></tr>
-    <tr><td>An <code>Int</code> or <code>String</code> field has no default</td><td class="tight"><code>RC0007</code></td></tr>
-    <tr><td>A default has the wrong type, or an <code>Int</code> default isn't an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A <code>Num</code> or <code>String</code> field has no default</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A default has the wrong type, or a <code>Num</code> default isn't an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A record field has a default of its own</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A field's type is a context</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A field name is used twice, or a type has two primary values</td><td class="tight"><code>RC0007</code></td></tr>
@@ -101,13 +101,13 @@ record $app:Point
   <h3>How it is tested</h3>
   <ul>
     <li><b>The result:</b> <code>HelloWorldTests</code> checks the <code>Console Message</code> context field by field. <code>InputValidationTests</code> compiles a record inside a context and checks both defaults.</li>
-    <li><b>Refusals</b> (<code>InputValidationTests</code>): a missing default, <code>Int</code> defaults that aren't valid, a context inside a context, an unknown field type, a repeated field name, a second primary value, and records that contain themselves or each other.</li>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): a missing default, <code>Num</code> defaults that aren't valid, a context inside a context, an unknown field type, a repeated field name, a second primary value, and records that contain themselves or each other.</li>
     <li><b>The final check</b> (<code>BytecodeFormatTests</code>): two records that contain each other.</li>
   </ul>
   <p>Two cases are refused but have no test: a record field with a default of its own, and two types with the same id.</p>
   <h3>Known limits</h3>
   <ul>
-    <li><b><code>Int</code> has no range.</b> The language hasn't set one, so the compiler accepts any number of digits, and values are kept as text.</li>
+    <li><b><code>Num</code> has no range.</b> The language sets no largest or smallest value, so the compiler accepts any number of digits, and values are kept as text.</li>
   </ul>
   <h3>Decisions</h3>
   <ul>

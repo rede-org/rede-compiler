@@ -144,7 +144,7 @@ public sealed class InputValidationTests
     {
         var ir = Fixtures.HelloWorldIrNode();
         var literal = Fixtures.EvaluateTarget(ir)["value"]!;
-        literal["type"] = "Int";
+        literal["type"] = "Num";
         literal["value"] = "5";
 
         AssertRefused(ir, DiagnosticCodes.InvalidProgram);
@@ -156,16 +156,16 @@ public sealed class InputValidationTests
     [InlineData("-")]
     [InlineData("1.5")]
     [InlineData("+1")]
-    public void Non_canonical_int_defaults_are_refused(string value)
+    public void Non_canonical_num_defaults_are_refused(string value)
     {
         var ir = Fixtures.HelloWorldIrNode();
         var field = ir["contexts"]![0]!["fields"]![0]!;
-        field["type"] = "Int";
-        field["default"] = new JsonObject { ["type"] = "Int", ["value"] = value };
+        field["type"] = "Num";
+        field["default"] = new JsonObject { ["type"] = "Num", ["value"] = value };
 
-        // The 'as' now also mismatches (a String into an Int); only the default is under test here.
+        // The 'as' now also mismatches (a String into a Num); only the default is under test here.
         var result = RedeCompiler.Compile(ir.ToJsonString());
-        Assert.Contains(result.Diagnostics, d => d.Code == DiagnosticCodes.InvalidProgram && d.Message.Contains("is not an Int", StringComparison.Ordinal));
+        Assert.Contains(result.Diagnostics, d => d.Code == DiagnosticCodes.InvalidProgram && d.Message.Contains("is not a Num", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -187,11 +187,13 @@ public sealed class InputValidationTests
         AssertRefused(ir, DiagnosticCodes.InvalidProgram);
     }
 
-    [Fact]
-    public void An_unknown_field_type_is_refused()
+    [Theory]
+    [InlineData("?error")]
+    [InlineData("Int")] // Num's former name is not an alias.
+    public void An_unknown_field_type_is_refused(string type)
     {
         var ir = Fixtures.HelloWorldIrNode();
-        ir["contexts"]![0]!["fields"]![0]!["type"] = "?error";
+        ir["contexts"]![0]!["fields"]![0]!["type"] = type;
 
         Assert.Contains(RedeCompiler.Compile(ir.ToJsonString()).Diagnostics, d => d.Code == DiagnosticCodes.UnresolvedReference);
     }
@@ -205,7 +207,7 @@ public sealed class InputValidationTests
             ["id"] = "$app:Point",
             ["name"] = "Point",
             ["fields"] = new JsonArray(
-                new JsonObject { ["name"] = "x", ["type"] = "Int", ["isPrimary"] = false, ["default"] = new JsonObject { ["type"] = "Int", ["value"] = "-1" } }),
+                new JsonObject { ["name"] = "x", ["type"] = "Num", ["isPrimary"] = false, ["default"] = new JsonObject { ["type"] = "Num", ["value"] = "-1" } }),
         });
         ir["contexts"]![0]!["fields"]!.AsArray().Add(new JsonObject { ["name"] = "at", ["type"] = "$app:Point", ["isPrimary"] = false });
 
@@ -361,19 +363,19 @@ public sealed class InputValidationTests
     }
 
     [Fact]
-    public void An_int_literal_compiles()
+    public void A_num_literal_compiles()
     {
         var ir = Fixtures.HelloWorldIrNode();
         var field = ir["contexts"]![0]!["fields"]![0]!;
-        field["type"] = "Int";
-        field["default"] = new JsonObject { ["type"] = "Int", ["value"] = "0" };
+        field["type"] = "Num";
+        field["default"] = new JsonObject { ["type"] = "Num", ["value"] = "0" };
         var literal = Fixtures.EvaluateTarget(ir)["value"]!;
-        literal["type"] = "Int";
+        literal["type"] = "Num";
         literal["value"] = "-7";
 
         var body = Fixtures.AppOperation(RedeCompiler.Compile(ir.ToJsonString()).Module!, "Output Hello World").Body;
 
-        Assert.Equal(new BytecodeValue { Type = "Int", Value = "-7" }, Assert.IsType<PushInstruction>(body[0]).Value);
+        Assert.Equal(new BytecodeValue { Type = "Num", Value = "-7" }, Assert.IsType<PushInstruction>(body[0]).Value);
     }
 
     [Fact]

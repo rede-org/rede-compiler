@@ -362,8 +362,8 @@ public static class BytecodeValidator
             return $"the value has type {value.Type}, but {expectedType} is required.";
         }
 
-        return expectedType == BuiltInTypes.Int && !BuiltInTypes.IsCanonicalInt(value.Value)
-            ? $"'{value.Value}' is not an Int."
+        return expectedType == BuiltInTypes.Num && !BuiltInTypes.IsCanonicalNum(value.Value)
+            ? $"'{value.Value}' is not a Num."
             : null;
     }
 

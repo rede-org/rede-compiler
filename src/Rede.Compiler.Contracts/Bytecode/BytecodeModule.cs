@@ -101,20 +101,18 @@ public sealed record BytecodeValue
 /// <summary>The built-in types of language version 0.1.</summary>
 public static class BuiltInTypes
 {
-    // Named after the Rede types they denote.
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720", Justification = "The Rede type's name.")]
-    public const string Int = "Int";
+    public const string Num = "Num";
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720", Justification = "The Rede type's name.")]
     public const string String = "String";
 
-    public static bool IsBuiltIn(string type) => type is Int or String;
+    public static bool IsBuiltIn(string type) => type is Num or String;
 
     /// <summary>
-    /// True when <paramref name="text"/> is the canonical form of an Int: an optional '-' and decimal digits. The
-    /// language doesn't fix Int's range yet, so none is checked.
+    /// True when <paramref name="text"/> is the canonical form of a Num: an optional '-' and decimal digits. A
+    /// Num has no largest or smallest value, so no range is checked.
     /// </summary>
-    public static bool IsCanonicalInt(string text)
+    public static bool IsCanonicalNum(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         var digits = text is ['-', ..] ? text.AsSpan(1) : text.AsSpan();

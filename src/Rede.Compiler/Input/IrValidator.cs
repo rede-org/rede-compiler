@@ -322,7 +322,7 @@ internal sealed class IrValidator
     {
         var problem = !BuiltInTypes.IsBuiltIn(literal.Type) ? $"'{literal.Type}' is not a built-in type."
             : literal.Type != expectedType ? $"The value has type {literal.Type}, but {expectedType} is required."
-            : literal.Type == BuiltInTypes.Int && !BuiltInTypes.IsCanonicalInt(literal.Value) ? $"'{literal.Value}' is not an Int."
+            : literal.Type == BuiltInTypes.Num && !BuiltInTypes.IsCanonicalNum(literal.Value) ? $"'{literal.Value}' is not a Num."
             : null;
         if (problem is not null)
         {
