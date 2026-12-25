@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L004: Capabilities and external operations (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L004 · Capabilities and external operations</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0.</p>
+  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a> and <a href="L002_Operations.html">L002 · Operations and <code>when initialized</code></a>. Language rule: S-CAP-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>A capability gives a Rede program something the language can't do by itself, such as writing to a console. It declares contexts and operations in Rede, but some of those operations are <b>external</b>: they have no body. Each target runtime supplies the missing part with a <b>binding</b>, which is ordinary code for that target.</p>
+  <p>The compiler never sees a binding. It records which capabilities a program uses and which operations are external, by symbol id, so that a runtime can connect the two.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <p>The console capability is a stand-in until the real one is decided. It has one context and one external operation:</p>
+<pre><code>Console Message :: a String of text to show in the console : context.
+Write Console Message :: writes a Console Message to the console : operation &lt;message&gt;.</code></pre>
+  <p>A program that uses it compiles to bytecode that names the capability and marks the operation:</p>
+<pre><code>capability rede.console@0.1.0
+context rede.console:Console Message
+  field itself : String (primary) = ""
+operation rede.console:Write Console Message (external)
+  parameter message : rede.console:Console Message</code></pre>
+  <figure class="scroll">
+    <svg viewBox="0 0 900 250" role="img" aria-label="The capability declaration is compiled into bytecode; the runtime matches the external operation to a binding by symbol id">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="outside" x="20" y="30" width="220" height="62" rx="8"/><text class="mid title" x="130.0" y="56.5">Capability</text><text class="mid dim" x="130.0" y="75.5">declared in Rede</text>
+      <rect class="as" x="340" y="30" width="220" height="62" rx="8"/><text class="mid title" x="450.0" y="56.5">.redebc</text><text class="mid dim" x="450.0" y="75.5">external, no body</text>
+      <rect class="eval" x="660" y="30" width="220" height="62" rx="8"/><text class="mid title" x="770.0" y="56.5">Target runtime</text><text class="mid dim" x="770.0" y="75.5">performs the operation</text>
+      <path class="line" marker-end="url(#arrow)" d="M240 61H338"/><text class="mid dim" x="289" y="50">analyze, compile</text>
+      <path class="line" marker-end="url(#arrow)" d="M560 61H658"/><text class="mid dim" x="609" y="50">load</text>
+      <rect class="push" x="660" y="165" width="220" height="62" rx="8"/><text class="mid title" x="770.0" y="191.5">Binding</text><text class="mid dim" x="770.0" y="210.5">code for that target</text>
+      <path class="line" marker-end="url(#arrow)" d="M770 92V163"/>
+      <text class="dim" style="text-anchor:end" x="645" y="120">looks up rede.console:Write Console Message</text>
+      <text class="dim" style="text-anchor:end" x="645" y="139">and passes message = { itself: "Hello World!" }</text>
+    </svg>
+    <figcaption>The compiler handles the declaration. The runtime connects it to a binding by symbol id.</figcaption>
+  </figure>
+  <h3>Symbol ids hold it together</h3>
+  <p>Every declaration has an id made of its origin and its name. For the program's own declarations the origin is <code>$app</code>, and for a capability's it is the capability's id. The same id appears in the IR, the bytecode and the binding, so <code>rede.console:Write Console Message</code> means one thing everywhere.</p>
+  <p>A capability's contexts are ordinary contexts. The program creates and evaluates them exactly as it does its own.</p>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th></tr>
+    <tr><td>An external operation has a body</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>An external operation's origin isn't one of the program's capabilities</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A capability is listed twice</td><td class="tight"><code>RC0004</code></td></tr>
+  </table></div>
+  <p>An external operation in the program itself falls under the second row, because <code>$app</code> isn't a capability.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> the capability's declarations sit in the same lists as the program's. A separate list gives each capability's id and version, and an operation is marked with <code>isExternal</code>.</p>
+  <p><b>Validation</b> takes the part of the operation's id before the last colon, and looks for it among the capabilities.</p>
+  <p><b>Lowering</b> copies the capability list and the external mark. The operation's body is an empty list.</p>
+  <p><b>The final check</b> confirms the same two rules on the bytecode, so a runtime that uses it is protected from a damaged or hand-written file too.</p>
+  <p><b>A runtime</b> selects an external operation exactly like any other. Performing it means calling the binding registered under its id with the values of its contexts. If there is no binding, the runtime must stop with an error that names the operation.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Reading capabilities and <code>isExternal</code></td><td><code>IrCapability</code> and <code>IrOperation</code> in <code>src/Rede.Compiler/Input/Ir/IrDtos.cs</code></td></tr>
+    <tr><td>Checking them</td><td><code>IndexDeclarations</code> and <code>ValidateOperation</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>Run</code> and <code>LowerOperation</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>Splitting a symbol id</td><td><code>SymbolIds</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>HelloWorldTests</code>): <code>Write Console Message</code> is external, takes one context and has no body.</li>
+    <li><b>Refusals</b> (<code>InputValidationTests</code>): an external operation with a body, and one outside any capability.</li>
+    <li><b>The final check</b> (<code>BytecodeFormatTests</code>): an external operation whose capability is missing from the module.</li>
+  </ul>
+  <p>A capability listed twice is refused, but has no test.</p>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Versions are recorded, not checked.</b> The compiler copies each capability's version. Deciding whether a binding suits it is the runtime's job.</li>
+    <li><b>A missing binding shows only when running.</b> The compiler doesn't know which bindings a runtime has, so it can't warn about one.</li>
+    <li><b>The contract between runtimes and bindings is at version 0.</b> Rede.Net defines it, on its <a href="https://github.com/rede-org/rede.net/blob/main/.dev/Features/N004_CapabilityBindings.html">capability bindings page</a>.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>The compiler has no plugins.</b> Everything specific to a package or target is in a binding, so one bytecode file works with any runtime that has the bindings.</li>
+    <li><b>Bindings are found by symbol id.</b> The bytecode holds no file names, types or addresses from any target.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

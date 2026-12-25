@@ -1,0 +1,385 @@
+using System.Globalization;
+
+namespace Rede.Compiler.Contracts.Bytecode;
+
+/// <summary>
+/// Checks that a module is well formed: every reference resolves, every value suits its type, and every body is
+/// stack-correct. Runtimes should validate a module before running it; the compiler validates its own output.
+/// </summary>
+public static class BytecodeValidator
+{
+    /// <summary>Returns every problem found, in module order; empty when the module is valid.</summary>
+    public static IReadOnlyList<string> Validate(BytecodeModule module)
+    {
+        ArgumentNullException.ThrowIfNull(module);
+        var problems = new List<string>();
+        var types = IndexTypes(module, problems);
+        var operations = IndexOperations(module, types, problems);
+        var capabilities = IndexCapabilities(module, problems);
+
+        foreach (var type in module.Types)
+        {
+            ValidateType(type, types, problems);
+        }
+
+        ValidateRecordsDoNotContainThemselves(module, types, problems);
+
+        foreach (var operation in module.Operations)
+        {
+            ValidateOperation(operation, types, operations, capabilities, problems);
+        }
+
+        if (module.Debug is { } debug)
+        {
+            ValidateDebug(module, debug, problems);
+        }
+
+        return problems;
+    }
+
+    private static Dictionary<string, BytecodeDataType> IndexTypes(BytecodeModule module, List<string> problems)
+    {
+        var types = new Dictionary<string, BytecodeDataType>(StringComparer.Ordinal);
+        foreach (var type in module.Types)
+        {
+            if (!types.TryAdd(type.Id, type))
+            {
+                problems.Add($"Type '{type.Id}' is declared more than once.");
+            }
+        }
+
+        return types;
+    }
+
+    private static Dictionary<string, BytecodeOperation> IndexOperations(
+        BytecodeModule module, Dictionary<string, BytecodeDataType> types, List<string> problems)
+    {
+        var operations = new Dictionary<string, BytecodeOperation>(StringComparer.Ordinal);
+        foreach (var operation in module.Operations)
+        {
+            if (types.ContainsKey(operation.Id) || !operations.TryAdd(operation.Id, operation))
+            {
+                problems.Add($"Symbol '{operation.Id}' is declared more than once.");
+            }
+        }
+
+        return operations;
+    }
+
+    private static HashSet<string> IndexCapabilities(BytecodeModule module, List<string> problems)
+    {
+        var capabilities = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var capability in module.Capabilities)
+        {
+            if (!capabilities.Add(capability.Id))
+            {
+                problems.Add($"Capability '{capability.Id}' is listed more than once.");
+            }
+        }
+
+        return capabilities;
+    }
+
+    private static void ValidateType(BytecodeDataType type, Dictionary<string, BytecodeDataType> types, List<string> problems)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        var primaryCount = 0;
+        foreach (var field in type.Fields)
+        {
+            var where = $"Field '{field.Name}' of '{type.Id}'";
+            if (!names.Add(field.Name))
+            {
+                problems.Add($"{where} is declared more than once.");
+            }
+
+            if (field.IsPrimary)
+            {
+                primaryCount++;
+            }
+
+            if (BuiltInTypes.IsBuiltIn(field.Type))
+            {
+                if (field.Default is null)
+                {
+                    problems.Add($"{where} has type {field.Type} but no default value.");
+                }
+                else if (ValueProblem(field.Default, field.Type) is { } valueProblem)
+                {
+                    problems.Add($"{where}: {valueProblem}");
+                }
+            }
+            else if (!types.TryGetValue(field.Type, out var fieldType) || fieldType.Kind != BytecodeDataTypeKind.Record)
+            {
+                problems.Add($"{where} has type '{field.Type}', which is neither a built-in type nor a record.");
+            }
+            else if (field.Default is not null)
+            {
+                problems.Add($"{where} has record type '{field.Type}', so its default must be the record's default instance (null).");
+            }
+        }
+
+        if (primaryCount > 1)
+        {
+            problems.Add($"Type '{type.Id}' has more than one primary value.");
+        }
+    }
+
+    private static void ValidateRecordsDoNotContainThemselves(
+        BytecodeModule module, Dictionary<string, BytecodeDataType> types, List<string> problems)
+    {
+        // Default instances are built recursively, so a type containing itself (directly or not) would never end.
+        foreach (var type in module.Types)
+        {
+            if (ReachesItself(type.Id, type.Id, types, new HashSet<string>(StringComparer.Ordinal)))
+            {
+                problems.Add($"Type '{type.Id}' contains itself, so it has no finite default instance.");
+            }
+        }
+    }
+
+    private static bool ReachesItself(string start, string current, Dictionary<string, BytecodeDataType> types, HashSet<string> visited)
+    {
+        if (!types.TryGetValue(current, out var type) || !visited.Add(current))
+        {
+            return false;
+        }
+
+        return type.Fields.Any(field => field.Type == start || ReachesItself(start, field.Type, types, visited));
+    }
+
+    private static void ValidateOperation(
+        BytecodeOperation operation,
+        Dictionary<string, BytecodeDataType> types,
+        Dictionary<string, BytecodeOperation> operations,
+        HashSet<string> capabilities,
+        List<string> problems)
+    {
+        var where = $"Operation '{operation.Id}'";
+        var parameterNames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var parameter in operation.Parameters)
+        {
+            if (!parameterNames.Add(parameter.Name))
+            {
+                problems.Add($"{where} has more than one parameter named '{parameter.Name}'.");
+            }
+
+            if (!IsContext(parameter.Type, types))
+            {
+                problems.Add($"{where}: parameter '{parameter.Name}' has type '{parameter.Type}', which is not a context.");
+            }
+        }
+
+        foreach (var ordering in operation.Ordering)
+        {
+            if (ordering.Relation is not ("before" or "after"))
+            {
+                problems.Add($"{where}: ordering relation '{ordering.Relation}' is neither 'before' nor 'after'.");
+            }
+
+            if (!operations.ContainsKey(ordering.Operation))
+            {
+                problems.Add($"{where} is ordered against '{ordering.Operation}', which is not an operation.");
+            }
+        }
+
+        if (operation.IsExternal)
+        {
+            if (operation.Body.Count > 0)
+            {
+                problems.Add($"{where} is external, so it must not have a body.");
+            }
+
+            if (!capabilities.Contains(SymbolIds.OriginOf(operation.Id)))
+            {
+                problems.Add($"{where} is external, but its origin is not a capability of the module.");
+            }
+
+            return;
+        }
+
+        ValidateBody(where, operation, types, problems);
+    }
+
+    private static void ValidateBody(
+        string where, BytecodeOperation operation, Dictionary<string, BytecodeDataType> types, List<string> problems)
+    {
+        var body = operation.Body;
+
+        // Simulates the operand stack by type.
+        var stack = new Stack<string>();
+        for (var index = 0; index < body.Count; index++)
+        {
+            var at = $"{where}, instruction {index.ToString(CultureInfo.InvariantCulture)}";
+            switch (body[index])
+            {
+                case PushInstruction push:
+                    if (!BuiltInTypes.IsBuiltIn(push.Value.Type))
+                    {
+                        problems.Add($"{at}: '{push.Value.Type}' is not a built-in type.");
+                        return;
+                    }
+
+                    if (ValueProblem(push.Value, push.Value.Type) is { } valueProblem)
+                    {
+                        problems.Add($"{at}: {valueProblem}");
+                    }
+
+                    stack.Push(push.Value.Type);
+                    break;
+
+                case InputInstruction input:
+                    var parameter = operation.Parameters.FirstOrDefault(parameter => parameter.Name == input.Name);
+                    if (parameter is null)
+                    {
+                        problems.Add($"{at}: 'input' names '{input.Name}', which is not a parameter of the operation.");
+                        return;
+                    }
+
+                    stack.Push(parameter.Type);
+                    break;
+
+                case AsInstruction asInstruction:
+                    if (!types.TryGetValue(asInstruction.Context, out var context) || context.Kind != BytecodeDataTypeKind.Context)
+                    {
+                        problems.Add($"{at}: 'as' names '{asInstruction.Context}', which is not a context.");
+                        return;
+                    }
+
+                    var primary = context.Fields.FirstOrDefault(field => field.IsPrimary);
+                    if (primary is null)
+                    {
+                        problems.Add($"{at}: context '{context.Id}' has no primary value for 'as'.");
+                        return;
+                    }
+
+                    if (!stack.TryPop(out var valueType))
+                    {
+                        problems.Add($"{at}: 'as' needs a value on the stack.");
+                        return;
+                    }
+
+                    if (valueType != primary.Type)
+                    {
+                        problems.Add($"{at}: 'as' received {valueType}, but '{context.Id}' has a {primary.Type} primary value.");
+                    }
+
+                    stack.Push(context.Id);
+                    break;
+
+                case EvaluateInstruction:
+                    if (!stack.TryPop(out var evaluatedType))
+                    {
+                        problems.Add($"{at}: 'evaluate' needs a context instance on the stack.");
+                        return;
+                    }
+
+                    if (!IsContext(evaluatedType, types))
+                    {
+                        problems.Add($"{at}: 'evaluate' received {evaluatedType}, which is not a context.");
+                    }
+
+                    break;
+
+                case EvaluateTogetherInstruction together:
+                    if (together.Count < 2)
+                    {
+                        problems.Add($"{at}: 'evaluateTogether' needs a count of at least 2, not {together.Count.ToString(CultureInfo.InvariantCulture)}.");
+                        return;
+                    }
+
+                    for (var remaining = together.Count; remaining > 0; remaining--)
+                    {
+                        if (!stack.TryPop(out var togetherType))
+                        {
+                            problems.Add($"{at}: 'evaluateTogether' needs {together.Count.ToString(CultureInfo.InvariantCulture)} context instances on the stack.");
+                            return;
+                        }
+
+                        if (!IsContext(togetherType, types))
+                        {
+                            problems.Add($"{at}: 'evaluateTogether' received {togetherType}, which is not a context.");
+                        }
+                    }
+
+                    break;
+
+                default:
+                    problems.Add($"{at}: unknown instruction.");
+                    return;
+            }
+        }
+
+        if (stack.Count > 0)
+        {
+            problems.Add($"{where}: the body leaves {stack.Count.ToString(CultureInfo.InvariantCulture)} value(s) on the stack.");
+        }
+    }
+
+    private static void ValidateDebug(BytecodeModule module, BytecodeDebugInfo debug, List<string> problems)
+    {
+        var bodies = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var type in module.Types)
+        {
+            bodies.TryAdd(type.Id, 0);
+        }
+
+        foreach (var operation in module.Operations)
+        {
+            bodies.TryAdd(operation.Id, operation.Body.Count);
+        }
+
+        foreach (var symbol in debug.Symbols)
+        {
+            if (!bodies.TryGetValue(symbol.Id, out var instructionCount))
+            {
+                problems.Add($"Debug information names '{symbol.Id}', which is not declared.");
+                continue;
+            }
+
+            if (symbol.Instructions.Count != 0 && symbol.Instructions.Count != instructionCount)
+            {
+                problems.Add($"Debug information for '{symbol.Id}' maps {symbol.Instructions.Count.ToString(CultureInfo.InvariantCulture)} instruction(s), but it has {instructionCount.ToString(CultureInfo.InvariantCulture)}.");
+            }
+
+            foreach (var location in symbol.Instructions.Prepend(symbol.Location))
+            {
+                if (location is not null && (location.Document < 0 || location.Document >= debug.Documents.Count))
+                {
+                    problems.Add($"Debug information for '{symbol.Id}' refers to document {location.Document.ToString(CultureInfo.InvariantCulture)}, which does not exist.");
+                }
+            }
+        }
+    }
+
+    private static bool IsContext(string type, Dictionary<string, BytecodeDataType> types) =>
+        types.TryGetValue(type, out var dataType) && dataType.Kind == BytecodeDataTypeKind.Context;
+
+    /// <summary>Why a constant doesn't suit a built-in type, or null when it does.</summary>
+    private static string? ValueProblem(BytecodeValue value, string expectedType)
+    {
+        if (value.Type != expectedType)
+        {
+            return $"the value has type {value.Type}, but {expectedType} is required.";
+        }
+
+        return expectedType == BuiltInTypes.Int && !BuiltInTypes.IsCanonicalInt(value.Value)
+            ? $"'{value.Value}' is not an Int."
+            : null;
+    }
+
+}
+
+/// <summary>Helpers for symbol ids (<c>"&lt;origin&gt;:&lt;name&gt;"</c>).</summary>
+public static class SymbolIds
+{
+    /// <summary>
+    /// The origin part of a symbol id: <c>$app</c> or a capability id. A capability id may contain ':', but a name never
+    /// does, so the last ':' separates them.
+    /// </summary>
+    public static string OriginOf(string symbolId)
+    {
+        ArgumentNullException.ThrowIfNull(symbolId);
+        var separator = symbolId.LastIndexOf(':', StringComparison.Ordinal);
+        return separator < 0 ? string.Empty : symbolId[..separator];
+    }
+}

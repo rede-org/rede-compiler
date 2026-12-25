@@ -1,0 +1,349 @@
+using Rede.Compiler.Contracts.Bytecode;
+using Rede.Compiler.Diagnostics;
+using Rede.Compiler.Input.Ir;
+
+namespace Rede.Compiler.Input;
+
+/// <summary>
+/// Checks that a complete IR program is one the compiler can lower: every reference resolves, every construct is
+/// supported, and values suit their types. This is not semantic analysis (Rede.Language has done that); it guards
+/// against IR from other producers, version skew, and constructs the compiler doesn't support yet.
+/// </summary>
+internal sealed class IrValidator
+{
+    private readonly IrProgram _program;
+    private readonly List<CompilerDiagnostic> _diagnostics;
+    private readonly Dictionary<string, IrDataType> _contexts = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IrDataType> _records = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _operations = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _capabilities = new(StringComparer.Ordinal);
+
+    private IrValidator(IrProgram program, List<CompilerDiagnostic> diagnostics)
+    {
+        _program = program;
+        _diagnostics = diagnostics;
+    }
+
+    /// <summary>Adds a diagnostic for every problem; returns true when there were none.</summary>
+    public static bool Validate(IrProgram program, List<CompilerDiagnostic> diagnostics)
+    {
+        var errorsBefore = diagnostics.Count;
+        new IrValidator(program, diagnostics).Run();
+        return diagnostics.Count == errorsBefore;
+    }
+
+    private void Run()
+    {
+        IndexDeclarations();
+
+        foreach (var context in _program.Contexts)
+        {
+            ValidateDataType(context);
+        }
+
+        foreach (var record in _program.Records)
+        {
+            ValidateDataType(record);
+            if (ContainsItself(record))
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"Record '{record.Id}' contains itself, so it has no finite default instance.", record.Location, record.Id);
+            }
+        }
+
+        foreach (var operation in _program.Operations)
+        {
+            ValidateOperation(operation);
+        }
+    }
+
+    private void IndexDeclarations()
+    {
+        var symbols = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var capability in _program.Capabilities)
+        {
+            if (!_capabilities.Add(capability.Id))
+            {
+                Report(DiagnosticCodes.DuplicateSymbol, $"Capability '{capability.Id}' is listed more than once.", null, null);
+            }
+        }
+
+        foreach (var (declarations, index) in new[] { (_program.Contexts, _contexts), (_program.Records, _records) })
+        {
+            foreach (var declaration in declarations)
+            {
+                if (symbols.Add(declaration.Id))
+                {
+                    index[declaration.Id] = declaration;
+                }
+                else
+                {
+                    ReportDuplicate(declaration.Id, declaration.Location);
+                }
+            }
+        }
+
+        foreach (var operation in _program.Operations)
+        {
+            if (symbols.Add(operation.Id))
+            {
+                _operations.Add(operation.Id);
+            }
+            else
+            {
+                ReportDuplicate(operation.Id, operation.Location);
+            }
+        }
+    }
+
+    private void ValidateDataType(IrDataType type)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var field in type.Fields)
+        {
+            var where = $"Field '{field.Name}' of '{type.Id}'";
+            if (!names.Add(field.Name))
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"{where} is declared more than once.", field.Location, type.Id);
+            }
+
+            if (BuiltInTypes.IsBuiltIn(field.Type))
+            {
+                if (field.Default is null)
+                {
+                    Report(DiagnosticCodes.InvalidProgram, $"{where} has type {field.Type} but no default value.", field.Location, type.Id);
+                }
+                else
+                {
+                    ValidateLiteral(field.Default, field.Type, type.Id);
+                }
+            }
+            else if (_contexts.ContainsKey(field.Type))
+            {
+                // S-MODEL-1: contexts never nest.
+                Report(DiagnosticCodes.InvalidProgram, $"{where} has context type '{field.Type}'; contexts can't be part of contexts or records.", field.TypeLocation ?? field.Location, type.Id);
+            }
+            else if (!_records.ContainsKey(field.Type))
+            {
+                Report(DiagnosticCodes.UnresolvedReference, $"{where} has type '{field.Type}', which is neither a built-in type nor a record.", field.TypeLocation ?? field.Location, type.Id);
+            }
+            else if (field.Default is not null)
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"{where} has record type '{field.Type}', so its default must be the record's default instance.", field.Location, type.Id);
+            }
+        }
+
+        foreach (var extra in type.Fields.Where(field => field.IsPrimary).Skip(1))
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"Field '{extra.Name}' of '{type.Id}' is a second primary value; a type has at most one.", extra.Location, type.Id);
+        }
+    }
+
+    /// <summary>Whether a record reaches itself through its fields. Default instances are built recursively, so it could never have one.</summary>
+    private bool ContainsItself(IrDataType record)
+    {
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<IrDataType>([record]);
+        while (pending.TryPop(out var current))
+        {
+            foreach (var field in current.Fields)
+            {
+                if (field.Type == record.Id)
+                {
+                    return true;
+                }
+
+                if (_records.TryGetValue(field.Type, out var next) && visited.Add(field.Type))
+                {
+                    pending.Push(next);
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private void ValidateOperation(IrOperation operation)
+    {
+        var parameterNames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var parameter in operation.Parameters)
+        {
+            if (!parameterNames.Add(parameter.Name))
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"'{operation.Id}' has more than one parameter named '{parameter.Name}'.", parameter.Location ?? operation.Location, operation.Id);
+            }
+
+            if (!_contexts.ContainsKey(parameter.Type))
+            {
+                Report(DiagnosticCodes.UnresolvedReference, $"Parameter '{parameter.Name}' of '{operation.Id}' has type '{parameter.Type}', which is not a context.", parameter.TypeLocation ?? parameter.Location, operation.Id);
+            }
+        }
+
+        foreach (var qualification in operation.Qualifications)
+        {
+            if (qualification is not IrWhenInitialized)
+            {
+                Report(DiagnosticCodes.UnsupportedConstruct, $"'{operation.Id}' has a qualification that can't be compiled yet.", qualification.Location ?? operation.Location, operation.Id);
+            }
+        }
+
+        if (operation.Parameters.Count > 0 && operation.Qualifications.FirstOrDefault(qualification => qualification is IrWhenInitialized) is { } initialized)
+        {
+            // S-INIT-1: nothing can supply contexts at startup yet.
+            Report(DiagnosticCodes.UnsupportedConstruct, $"'{operation.Id}' has parameters, so it can't occur 'when initialized'; an application can't be started with contexts yet.", initialized.Location ?? operation.Location, operation.Id);
+        }
+
+        foreach (var ordering in operation.Ordering)
+        {
+            if (ordering.Relation is not ("before" or "after"))
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"'{operation.Id}' has ordering relation '{ordering.Relation}'; expected 'before' or 'after'.", operation.Location, operation.Id);
+            }
+
+            if (!_operations.Contains(ordering.Operation))
+            {
+                Report(DiagnosticCodes.UnresolvedReference, $"'{operation.Id}' is ordered against '{ordering.Operation}', which is not an operation.", operation.Location, operation.Id);
+            }
+        }
+
+        if (operation.IsExternal)
+        {
+            if (operation.Body.Count > 0)
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"External operation '{operation.Id}' must not have a body.", operation.Location, operation.Id);
+            }
+
+            if (!_capabilities.Contains(SymbolIds.OriginOf(operation.Id)))
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"External operation '{operation.Id}' doesn't come from a capability of the program.", operation.Location, operation.Id);
+            }
+        }
+
+        foreach (var statement in operation.Body)
+        {
+            ValidateStatement(statement, operation);
+        }
+    }
+
+    private void ValidateStatement(IrStatement statement, IrOperation operation)
+    {
+        if (statement is not IrEvaluateStatement evaluate)
+        {
+            Report(DiagnosticCodes.UnsupportedConstruct, "This statement can't be compiled yet; only 'evaluate' is supported.", statement.Location, operation.Id);
+            return;
+        }
+
+        if (evaluate.Target is IrOperable { Contexts.Count: < 2 } single)
+        {
+            Report(DiagnosticCodes.InvalidProgram, "Evaluating contexts together needs at least two.", single.Location ?? statement.Location, operation.Id);
+            return;
+        }
+
+        foreach (var target in evaluate.Target is IrOperable operable ? operable.Contexts : [evaluate.Target])
+        {
+            if (ValidateExpression(target, operation) is { } type && !_contexts.ContainsKey(type))
+            {
+                // S-EVAL-1: only contexts are evaluated.
+                Report(DiagnosticCodes.InvalidProgram, $"Only contexts can be evaluated, but this is {type}.", target.Location ?? statement.Location, operation.Id);
+            }
+        }
+    }
+
+    /// <summary>Validates an expression and returns its type, or null when it is invalid.</summary>
+    private string? ValidateExpression(IrExpression expression, IrOperation operation)
+    {
+        var symbol = operation.Id;
+        switch (expression)
+        {
+            case IrLiteral literal:
+                return ValidateLiteral(literal, literal.Type, symbol) ? literal.Type : null;
+
+            case IrInput input:
+                return ValidateInput(input, operation);
+
+            case IrAs asExpression:
+                return ValidateAs(asExpression, operation);
+
+            case IrOperable:
+                Report(DiagnosticCodes.InvalidProgram, "Contexts can be grouped only directly after 'evaluate'.", expression.Location, symbol);
+                return null;
+
+            default:
+                Report(DiagnosticCodes.UnsupportedConstruct, "This expression can't be compiled yet; only literals, input contexts and 'as' are supported.", expression.Location, symbol);
+                return null;
+        }
+    }
+
+    private string? ValidateInput(IrInput input, IrOperation operation)
+    {
+        var parameter = operation.Parameters.FirstOrDefault(parameter => parameter.Name == input.Name);
+        if (parameter is null)
+        {
+            Report(DiagnosticCodes.UnresolvedReference, $"'{input.Name}' is not a parameter of '{operation.Id}'.", input.Location, operation.Id);
+            return null;
+        }
+
+        if (input.Type != parameter.Type)
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"Input '{input.Name}' has type '{input.Type}', but the parameter's type is '{parameter.Type}'.", input.Location, operation.Id);
+            return null;
+        }
+
+        // A parameter that isn't a context has been reported where it is declared.
+        return _contexts.ContainsKey(parameter.Type) ? parameter.Type : null;
+    }
+
+    private string? ValidateAs(IrAs asExpression, IrOperation operation)
+    {
+        var symbol = operation.Id;
+        var valueType = ValidateExpression(asExpression.Value, operation);
+        if (!_contexts.TryGetValue(asExpression.Context, out var context))
+        {
+            Report(DiagnosticCodes.UnresolvedReference, $"'as' names '{asExpression.Context}', which is not a context.", asExpression.Location, symbol);
+            return null;
+        }
+
+        var primary = context.Fields.FirstOrDefault(field => field.IsPrimary);
+        if (primary is null)
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"Context '{context.Id}' has no primary value, so 'as' can't create it.", asExpression.Location, symbol);
+            return null;
+        }
+
+        if (valueType is not null && valueType != primary.Type)
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"'as' gives {valueType}, but the primary value of '{context.Id}' is {primary.Type}.", asExpression.Location, symbol);
+            return null;
+        }
+
+        return context.Id;
+    }
+
+    private bool ValidateLiteral(IrLiteral literal, string expectedType, string symbol)
+    {
+        var problem = !BuiltInTypes.IsBuiltIn(literal.Type) ? $"'{literal.Type}' is not a built-in type."
+            : literal.Type != expectedType ? $"The value has type {literal.Type}, but {expectedType} is required."
+            : literal.Type == BuiltInTypes.Int && !BuiltInTypes.IsCanonicalInt(literal.Value) ? $"'{literal.Value}' is not an Int."
+            : null;
+        if (problem is not null)
+        {
+            Report(DiagnosticCodes.InvalidProgram, problem, literal.Location, symbol);
+        }
+
+        return problem is null;
+    }
+
+
+    private void ReportDuplicate(string id, IrLocation? location) =>
+        Report(DiagnosticCodes.DuplicateSymbol, $"Symbol '{id}' is declared more than once.", location, id);
+
+    private void Report(string code, string message, IrLocation? location, string? symbol) =>
+        _diagnostics.Add(new CompilerDiagnostic(code, DiagnosticSeverity.Error, message, location.ToSourceLocation(), symbol));
+}
+
+internal static class IrLocationExtensions
+{
+    public static SourceLocation? ToSourceLocation(this IrLocation? location) =>
+        location is null
+            ? null
+            : new SourceLocation(location.Path, location.Start, location.Length, location.StartLine, location.StartColumn, location.EndLine, location.EndColumn);
+}

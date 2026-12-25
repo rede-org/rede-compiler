@@ -1,0 +1,6 @@
+# Source and docs use LF everywhere, so builds and golden output are identical on every OS.
+* text=auto eol=lf
+
+# Test fixtures and golden files are compared byte for byte: never convert them.
+tests/**/Fixtures/** -text
+*.redebc -text

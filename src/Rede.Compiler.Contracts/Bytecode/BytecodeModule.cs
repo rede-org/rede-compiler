@@ -1,0 +1,169 @@
+using System.Text.Json.Serialization;
+
+namespace Rede.Compiler.Contracts.Bytecode;
+
+// The .redebc bytecode model.
+//
+// A module is target-independent and high-level: context and record types, operations with their parameters,
+// qualifications and ordering, and operation bodies as a short sequence of stack instructions. Runtimes implement
+// evaluation and selection themselves (.dev/Language/Semantics.md in Rede.Language); the bytecode states *what*
+// each operation does, not how a target matches operations to contexts.
+//
+// Everything is referred to by symbol id ("<origin>:<name>", e.g. "rede.console:Console Message"), the same ids the
+// analyzed IR uses, so bindings and debug information agree across tools.
+//
+// The model is the contract; JSON is its version-0 encoding. A compact binary encoding can follow with the same model.
+//
+// Convention (as in Rede.Language.Contracts): optional properties with a default value use { get; set; } = default,
+// because the JSON source generator assigns default to absent init-only properties, discarding the initializer.
+
+/// <summary>A compiled Rede program: the root of a <c>.redebc</c> file.</summary>
+public sealed record BytecodeModule
+{
+    /// <summary>Always <see cref="BytecodeVersions.FormatName"/>: identifies the file as Rede bytecode.</summary>
+    public string Format { get; set; } = BytecodeVersions.FormatName;
+
+    public int BytecodeVersion { get; set; } = BytecodeVersions.Bytecode;
+
+    /// <summary>The IR version the module was compiled from.</summary>
+    public required int IrVersion { get; init; }
+
+    /// <summary>The Rede language version the program was analyzed against.</summary>
+    public required string LanguageVersion { get; init; }
+
+    /// <summary>Capabilities the program uses. A runtime needs a binding for each external operation that can occur.</summary>
+    public IReadOnlyList<BytecodeCapability> Capabilities { get; set; } = [];
+
+    /// <summary>Context and record types, in IR order.</summary>
+    public IReadOnlyList<BytecodeDataType> Types { get; set; } = [];
+
+    /// <summary>
+    /// Operations, in the order in which those that occur for the same reason are performed (S-ORD-1). The compiler
+    /// chooses the order, so that every runtime performs a program in the same one. See <see cref="OperationOrder"/>.
+    /// </summary>
+    public IReadOnlyList<BytecodeOperation> Operations { get; set; } = [];
+
+    /// <summary>Maps the module back to symbols and source locations. Absent when compiled without debug information.</summary>
+    public BytecodeDebugInfo? Debug { get; init; }
+}
+
+/// <summary>A capability the program uses.</summary>
+public sealed record BytecodeCapability
+{
+    public required string Id { get; init; }
+    public required string Version { get; init; }
+}
+
+/// <summary>Whether a data type is a context (evaluable state) or a record (plain data).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<BytecodeDataTypeKind>))]
+public enum BytecodeDataTypeKind
+{
+    [JsonStringEnumMemberName("context")] Context,
+    [JsonStringEnumMemberName("record")] Record,
+}
+
+/// <summary>A context or record type.</summary>
+public sealed record BytecodeDataType
+{
+    /// <summary>The type's symbol id.</summary>
+    public required string Id { get; init; }
+
+    public required BytecodeDataTypeKind Kind { get; init; }
+
+    public IReadOnlyList<BytecodeField> Fields { get; set; } = [];
+}
+
+/// <summary>A data value of a context or record.</summary>
+public sealed record BytecodeField
+{
+    /// <summary>The data name; <c>itself</c> for the primary value.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>A built-in type (<see cref="BuiltInTypes"/>) or a record's symbol id.</summary>
+    public required string Type { get; init; }
+
+    public bool IsPrimary { get; set; }
+
+    /// <summary>The effective default; null means the default instance of the field's record type.</summary>
+    public BytecodeValue? Default { get; init; }
+}
+
+/// <summary>A constant of a built-in type.</summary>
+public sealed record BytecodeValue
+{
+    /// <summary>A built-in type name (<see cref="BuiltInTypes"/>).</summary>
+    public required string Type { get; init; }
+
+    /// <summary>The canonical text form (invariant culture), as in the IR.</summary>
+    public required string Value { get; init; }
+}
+
+/// <summary>The built-in types of language version 0.1.</summary>
+public static class BuiltInTypes
+{
+    // Named after the Rede types they denote.
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720", Justification = "The Rede type's name.")]
+    public const string Int = "Int";
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720", Justification = "The Rede type's name.")]
+    public const string String = "String";
+
+    public static bool IsBuiltIn(string type) => type is Int or String;
+
+    /// <summary>
+    /// True when <paramref name="text"/> is the canonical form of an Int: an optional '-' and decimal digits. The
+    /// language doesn't fix Int's range yet, so none is checked.
+    /// </summary>
+    public static bool IsCanonicalInt(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var digits = text is ['-', ..] ? text.AsSpan(1) : text.AsSpan();
+        return !digits.IsEmpty && !digits.ContainsAnyExceptInRange('0', '9');
+    }
+}
+
+/// <summary>An operation: logic that occurs when the contexts it requires are evaluated and its qualifications hold.</summary>
+public sealed record BytecodeOperation
+{
+    /// <summary>The operation's symbol id; bindings for external operations are registered under it.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>The contexts the operation requires, in declaration order.</summary>
+    public IReadOnlyList<BytecodeParameter> Parameters { get; set; } = [];
+
+    public IReadOnlyList<BytecodeQualification> Qualifications { get; set; } = [];
+
+    public IReadOnlyList<BytecodeOrdering> Ordering { get; set; } = [];
+
+    /// <summary>True when a binding supplies the body. External operations have no instructions.</summary>
+    public bool IsExternal { get; set; }
+
+    /// <summary>The body, run in order on an operand stack that starts and ends empty.</summary>
+    public IReadOnlyList<BytecodeInstruction> Body { get; set; } = [];
+}
+
+/// <summary>A context an operation requires.</summary>
+public sealed record BytecodeParameter
+{
+    public required string Name { get; init; }
+
+    /// <summary>The context type's symbol id.</summary>
+    public required string Type { get; init; }
+}
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonDerivedType(typeof(WhenInitializedQualification), "whenInitialized")]
+public abstract record BytecodeQualification;
+
+/// <summary><c>when initialized</c>: the operation occurs when the application starts (S-INIT-1).</summary>
+public sealed record WhenInitializedQualification : BytecodeQualification;
+
+/// <summary>An explicit ordering relative to another operation.</summary>
+public sealed record BytecodeOrdering
+{
+    /// <summary><c>before</c> or <c>after</c>.</summary>
+    public required string Relation { get; init; }
+
+    /// <summary>The other operation's symbol id.</summary>
+    public required string Operation { get; init; }
+}

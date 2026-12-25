@@ -1,0 +1,63 @@
+/* Shared by every page in .dev/Features. Colours and type follow Reder's feature pages. */
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --ink: #1d2330; --muted: #5b6577; --line: #e2e6ee; --code: #f1f3f7;
+  --accent: #3a5bd9; --accent-soft: #e8edff;
+  --warn: #c77a12; --warn-soft: #fff4e2;
+  --ok: #1f7a4d; --ok-soft: #e3f5ea;
+  /* One colour per instruction, used the same way in every diagram. */
+  --push: #1f7a4d; --push-soft: #e3f5ea;
+  --as: #8a4fc4; --as-soft: #f3eafc;
+  --eval: #3a5bd9; --eval-soft: #e8edff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151c; --panel: #1a1f29; --ink: #e4e8f0; --muted: #9aa4b6; --line: #2b3240; --code: #232937;
+    --accent: #8ea6ff; --accent-soft: #232c45;
+    --warn: #e0a04a; --warn-soft: #3a2d17;
+    --ok: #6fd0a0; --ok-soft: #1a3529;
+    --push: #6fd0a0; --push-soft: #1a3529;
+    --as: #c9a0f0; --as-soft: #33264a;
+    --eval: #8ea6ff; --eval-soft: #232c45;
+  }
+}
+body { margin: 0; font: 15px/1.6 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+a { color: var(--accent); }
+main { max-width: 960px; margin: 0 auto; padding: 34px 26px 80px; }
+code, pre { font-family: "Cascadia Code", Consolas, monospace; }
+code { font-size: .87em; background: var(--code); padding: .08em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { font-size: 13px; line-height: 1.55; background: var(--code); border-radius: 8px; padding: 12px 14px; margin: 10px 0; overflow-x: auto; }
+pre code { font-size: inherit; background: none; padding: 0; overflow-wrap: normal; }
+header { background: linear-gradient(135deg, var(--accent-soft), transparent); border: 1px solid var(--line); border-radius: 14px; padding: 22px 26px; margin-bottom: 24px; }
+header h1 { margin: 0 0 6px; font-size: 26px; }
+header p { margin: 4px 0; color: var(--muted); }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 20px; margin: 14px 0; }
+section h2 { font-size: 18px; margin: 4px 0 8px; }
+section h3 { font-size: 15px; margin: 20px 0 6px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--code); }
+td.id, td.tight { white-space: nowrap; }
+.small { font-size: 13px; color: var(--muted); }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; white-space: nowrap; background: var(--code); color: var(--muted); }
+.chip.yes { background: var(--ok-soft); color: var(--ok); }
+.chip.part { background: var(--warn-soft); color: var(--warn); }
+.callout { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+figure { margin: 14px 0; }
+figure svg { display: block; width: 100%; min-width: 700px; height: auto; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+/* Diagrams */
+svg text { font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px; fill: var(--ink); }
+svg .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; }
+svg .dim { fill: var(--muted); font-size: 12px; }
+svg .title { font-weight: 600; }
+svg .mid { text-anchor: middle; }
+svg .box { fill: var(--panel); stroke: var(--muted); stroke-width: 1.2; }
+svg .outside { fill: var(--code); stroke: var(--line); stroke-width: 1.2; }
+svg .frame { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .push { fill: var(--push-soft); stroke: var(--push); stroke-width: 1.4; }
+svg .as { fill: var(--as-soft); stroke: var(--as); stroke-width: 1.4; }
+svg .eval { fill: var(--eval-soft); stroke: var(--eval); stroke-width: 1.4; }
+svg .line { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+svg .head { fill: var(--muted); }

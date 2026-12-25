@@ -1,0 +1,62 @@
+using System.Text.Json.Serialization;
+
+namespace Rede.Compiler.Contracts.Bytecode;
+
+/// <summary>
+/// One step of an operation body. Bodies run on an operand stack: each instruction pops its inputs and pushes its
+/// result. The stack is empty at the start and end of a body. The discriminator is <c>op</c>.
+/// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "op")]
+[JsonDerivedType(typeof(PushInstruction), "push")]
+[JsonDerivedType(typeof(InputInstruction), "input")]
+[JsonDerivedType(typeof(AsInstruction), "as")]
+[JsonDerivedType(typeof(EvaluateInstruction), "evaluate")]
+[JsonDerivedType(typeof(EvaluateTogetherInstruction), "evaluateTogether")]
+public abstract record BytecodeInstruction;
+
+/// <summary>Pushes a constant. Stack: … → …, value.</summary>
+public sealed record PushInstruction : BytecodeInstruction
+{
+    public required BytecodeValue Value { get; init; }
+}
+
+/// <summary>
+/// A parameter's name used as a value (S-INPUT-1): pushes the context instance the operation was given for that
+/// parameter. It is that same instance each time, never a copy. Stack: … → …, instance.
+/// </summary>
+public sealed record InputInstruction : BytecodeInstruction
+{
+    /// <summary>The name of one of the operation's own parameters.</summary>
+    public required string Name { get; init; }
+}
+
+/// <summary>
+/// <c>value as Context</c> (S-AS-1): pops a value and pushes a new instance of <see cref="Context"/> whose primary
+/// value is that value and whose other data are at their defaults. Stack: …, value → …, instance.
+/// </summary>
+public sealed record AsInstruction : BytecodeInstruction
+{
+    /// <summary>The context type's symbol id.</summary>
+    public required string Context { get; init; }
+}
+
+/// <summary>
+/// <c>evaluate</c> (S-EVAL-1): pops a context instance and performs every operation it qualifies, waiting until all
+/// have finished. Stack: …, instance → ….
+/// </summary>
+public sealed record EvaluateInstruction : BytecodeInstruction;
+
+/// <summary>
+/// <c>evaluate &lt;a, b&gt;</c> (S-EVAL-2): pops <see cref="Count"/> context instances and performs every operation that
+/// requires exactly those contexts, waiting until all have finished. The instances were pushed in the order written,
+/// which decides between parameters of the same type. Stack: …, instance 1, …, instance n → ….
+/// </summary>
+/// <remarks>
+/// It is separate from <see cref="EvaluateInstruction"/>, and not a count on it, because readers ignore properties they
+/// don't know. A runtime without support for it refuses the module instead of evaluating only one of the contexts.
+/// </remarks>
+public sealed record EvaluateTogetherInstruction : BytecodeInstruction
+{
+    /// <summary>How many contexts are evaluated together: at least 2.</summary>
+    public required int Count { get; init; }
+}

@@ -1,0 +1,361 @@
+{
+  "irVersion": 1,
+  "languageVersion": "0.1",
+  "isComplete": true,
+  "capabilities": [
+    {
+      "id": "rede.console",
+      "version": "0.1.0"
+    }
+  ],
+  "documents": [
+    {
+      "path": "tests/conformance/_capabilities/console/console.rede",
+      "origin": "rede.console"
+    },
+    {
+      "path": "tests/conformance/input-contexts/main.rede",
+      "origin": "$app"
+    }
+  ],
+  "contexts": [
+    {
+      "id": "rede.console:Console Message",
+      "name": "Console Message",
+      "origin": "rede.console",
+      "description": "a String of text to show in the console",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "value": "",
+            "type": "String"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 193,
+            "length": 6,
+            "startLine": 4,
+            "startColumn": 22,
+            "endLine": 4,
+            "endColumn": 28
+          },
+          "typeLocation": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 193,
+            "length": 6,
+            "startLine": 4,
+            "startColumn": 22,
+            "endLine": 4,
+            "endColumn": 28
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "start": 172,
+        "length": 69,
+        "startLine": 4,
+        "startColumn": 1,
+        "endLine": 4,
+        "endColumn": 70
+      }
+    }
+  ],
+  "records": [],
+  "operations": [
+    {
+      "id": "rede.console:Write Console Message",
+      "name": "Write Console Message",
+      "origin": "rede.console",
+      "description": "writes a Console Message to the console",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "rede.console:Console Message",
+          "location": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 417,
+            "length": 7,
+            "startLine": 7,
+            "startColumn": 79,
+            "endLine": 7,
+            "endColumn": 86
+          },
+          "typeLocation": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 373,
+            "length": 15,
+            "startLine": 7,
+            "startColumn": 35,
+            "endLine": 7,
+            "endColumn": 50
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [],
+      "isExternal": true,
+      "dependsOn": [
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "start": 339,
+        "length": 87,
+        "startLine": 7,
+        "startColumn": 1,
+        "endLine": 7,
+        "endColumn": 88
+      }
+    },
+    {
+      "id": "$app:Hello",
+      "name": "Hello",
+      "origin": "$app",
+      "description": "",
+      "parameters": [],
+      "qualifications": [
+        {
+          "kind": "whenInitialized",
+          "location": {
+            "path": "tests/conformance/input-contexts/main.rede",
+            "start": 75,
+            "length": 16,
+            "startLine": 3,
+            "startColumn": 20,
+            "endLine": 3,
+            "endColumn": 36
+          }
+        }
+      ],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "operable",
+            "contexts": [
+              {
+                "kind": "as",
+                "value": {
+                  "kind": "literal",
+                  "value": "Hello World, from Rede!",
+                  "type": "String",
+                  "location": {
+                    "path": "tests/conformance/input-contexts/main.rede",
+                    "start": 107,
+                    "length": 25,
+                    "startLine": 4,
+                    "startColumn": 15,
+                    "endLine": 4,
+                    "endColumn": 40
+                  }
+                },
+                "context": "rede.console:Console Message",
+                "type": "rede.console:Console Message",
+                "location": {
+                  "path": "tests/conformance/input-contexts/main.rede",
+                  "start": 107,
+                  "length": 44,
+                  "startLine": 4,
+                  "startColumn": 15,
+                  "endLine": 4,
+                  "endColumn": 59
+                }
+              },
+              {
+                "kind": "as",
+                "value": {
+                  "kind": "literal",
+                  "value": "Success!",
+                  "type": "String",
+                  "location": {
+                    "path": "tests/conformance/input-contexts/main.rede",
+                    "start": 161,
+                    "length": 10,
+                    "startLine": 5,
+                    "startColumn": 9,
+                    "endLine": 5,
+                    "endColumn": 19
+                  }
+                },
+                "context": "rede.console:Console Message",
+                "type": "rede.console:Console Message",
+                "location": {
+                  "path": "tests/conformance/input-contexts/main.rede",
+                  "start": 161,
+                  "length": 29,
+                  "startLine": 5,
+                  "startColumn": 9,
+                  "endLine": 5,
+                  "endColumn": 38
+                }
+              }
+            ],
+            "type": "Operable",
+            "location": {
+              "path": "tests/conformance/input-contexts/main.rede",
+              "start": 106,
+              "length": 85,
+              "startLine": 4,
+              "startColumn": 14,
+              "endLine": 5,
+              "endColumn": 39
+            }
+          },
+          "location": {
+            "path": "tests/conformance/input-contexts/main.rede",
+            "start": 97,
+            "length": 94,
+            "startLine": 4,
+            "startColumn": 5,
+            "endLine": 5,
+            "endColumn": 39
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/input-contexts/main.rede",
+        "start": 56,
+        "length": 136,
+        "startLine": 3,
+        "startColumn": 1,
+        "endLine": 5,
+        "endColumn": 40
+      }
+    },
+    {
+      "id": "$app:Say Together",
+      "name": "Say Together",
+      "origin": "$app",
+      "description": "Console Message with Console Message",
+      "parameters": [
+        {
+          "name": "a",
+          "type": "rede.console:Console Message",
+          "location": {
+            "path": "tests/conformance/input-contexts/main.rede",
+            "start": 351,
+            "length": 1,
+            "startLine": 9,
+            "startColumn": 16,
+            "endLine": 9,
+            "endColumn": 17
+          },
+          "typeLocation": {
+            "path": "tests/conformance/input-contexts/main.rede",
+            "start": 297,
+            "length": 15,
+            "startLine": 8,
+            "startColumn": 17,
+            "endLine": 8,
+            "endColumn": 32
+          }
+        },
+        {
+          "name": "b",
+          "type": "rede.console:Console Message",
+          "location": {
+            "path": "tests/conformance/input-contexts/main.rede",
+            "start": 354,
+            "length": 1,
+            "startLine": 9,
+            "startColumn": 19,
+            "endLine": 9,
+            "endColumn": 20
+          },
+          "typeLocation": {
+            "path": "tests/conformance/input-contexts/main.rede",
+            "start": 318,
+            "length": 15,
+            "startLine": 8,
+            "startColumn": 38,
+            "endLine": 8,
+            "endColumn": 53
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "input",
+            "name": "a",
+            "type": "rede.console:Console Message",
+            "location": {
+              "path": "tests/conformance/input-contexts/main.rede",
+              "start": 375,
+              "length": 1,
+              "startLine": 10,
+              "startColumn": 18,
+              "endLine": 10,
+              "endColumn": 19
+            }
+          },
+          "location": {
+            "path": "tests/conformance/input-contexts/main.rede",
+            "start": 366,
+            "length": 10,
+            "startLine": 10,
+            "startColumn": 9,
+            "endLine": 10,
+            "endColumn": 19
+          }
+        },
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "input",
+            "name": "b",
+            "type": "rede.console:Console Message",
+            "location": {
+              "path": "tests/conformance/input-contexts/main.rede",
+              "start": 395,
+              "length": 1,
+              "startLine": 11,
+              "startColumn": 18,
+              "endLine": 11,
+              "endColumn": 19
+            }
+          },
+          "location": {
+            "path": "tests/conformance/input-contexts/main.rede",
+            "start": 386,
+            "length": 10,
+            "startLine": 11,
+            "startColumn": 9,
+            "endLine": 11,
+            "endColumn": 19
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/input-contexts/main.rede",
+        "start": 281,
+        "length": 116,
+        "startLine": 8,
+        "startColumn": 1,
+        "endLine": 11,
+        "endColumn": 20
+      }
+    }
+  ],
+  "behaviors": [],
+  "compositions": []
+}

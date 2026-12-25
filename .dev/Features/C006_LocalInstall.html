@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C006: Local install and release index (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>C006 · Local install and release index</h1>
+  <p>Stage: <b>implemented</b>, for local installs. Publishing releases on GitHub is deferred.</p>
+  <p class="small">Packages the tool that <a href="C005_UsingRedec.html">C005 · Using <code>redec</code> and the in-process API</a> describes, for Reder and for people. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>Reder uses <code>redec</code> as an installed tool, in a folder it knows, with any number of versions side by side. This feature puts it there. One script builds the tool, packages it, installs it, checks that it runs, and lists it in a <b>release index</b>: a file that tells an installer which versions exist and where to get them.</p>
+  <p>Until there are releases on GitHub, the index points to packages on the same computer. Reder's installer can be built and tested against it without waiting for them.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <figure class="scroll">
+    <svg viewBox="0 0 900 120" role="img" aria-label="Five steps: build, package, install, check, index">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="box" x="10" y="30" width="150" height="62" rx="8"/><text class="mid title" x="85.0" y="56.5">Build</text><text class="mid dim" x="85.0" y="75.5">native or -NoAot</text>
+      <rect class="box" x="195" y="30" width="150" height="62" rx="8"/><text class="mid title" x="270.0" y="56.5">Package</text><text class="mid dim" x="270.0" y="75.5">.zip or .tar.gz</text>
+      <rect class="eval" x="380" y="30" width="150" height="62" rx="8"/><text class="mid title" x="455.0" y="56.5">Install</text><text class="mid dim" x="455.0" y="75.5">per-version folder</text>
+      <rect class="box" x="565" y="30" width="150" height="62" rx="8"/><text class="mid title" x="640.0" y="56.5">Check</text><text class="mid dim" x="640.0" y="75.5">version --json</text>
+      <rect class="push" x="750" y="30" width="140" height="62" rx="8"/><text class="mid title" x="820.0" y="56.5">Index</text><text class="mid dim" x="820.0" y="75.5">address and hash</text>
+      <path class="line" marker-end="url(#arrow)" d="M160 61H193"/>
+      <path class="line" marker-end="url(#arrow)" d="M345 61H378"/>
+      <path class="line" marker-end="url(#arrow)" d="M530 61H563"/>
+      <path class="line" marker-end="url(#arrow)" d="M715 61H748"/>
+    </svg>
+    <figcaption>What <code>install-local.ps1</code> does. It stops at the first step that fails.</figcaption>
+  </figure>
+<pre><code>./eng/install-local.ps1 -NoAot                  # the current version
+./eng/install-local.ps1 -NoAot -Version 0.1.1   # another version beside it</code></pre>
+  <h3>Where it goes</h3>
+  <div class="scroll"><table>
+    <tr><th>System</th><th>Folder</th></tr>
+    <tr><td>Windows</td><td><code>%LOCALAPPDATA%\Rede\toolchains\redec\&lt;version&gt;\</code></td></tr>
+    <tr><td>Linux and macOS</td><td><code>~/.local/share/rede/toolchains/redec/&lt;version&gt;/</code></td></tr>
+  </table></div>
+  <p>Installing a version replaces only that version. The folder holds just the executable, beside the matching folders for <code>rede-lang</code>.</p>
+  <h3>Two ways to build</h3>
+  <ul>
+    <li><b>Native</b> is the default, and is what releases will use. The program is small and starts quickly, but building it on Windows needs Visual Studio's C++ tools.</li>
+    <li><b><code>-NoAot</code></b> needs no C++ tools. The program is larger and starts more slowly, but behaves the same.</li>
+  </ul>
+  <h3>The index</h3>
+  <p>Each release lists its version, the IR versions it accepts, the bytecode version it writes, and a package for each platform. A package has an address, a format and a SHA-256 hash. An installer can choose a version that suits its <code>rede-lang</code> before downloading anything, and check the download afterwards. The <a href="../../README.md">README</a> gives the exact shape.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p>There are three scripts, so that a release workflow can reuse the parts:</p>
+  <ul>
+    <li><code>publish.ps1</code> builds one platform and packs the executable alone into <code>redec-&lt;version&gt;-&lt;rid&gt;.zip</code>, or <code>.tar.gz</code> outside Windows. The <code>rid</code> is .NET's name for a platform, such as <code>win-x64</code>.</li>
+    <li><code>update-release-index.ps1</code> hashes the packages of one version and adds that version to the index. Entries for other versions are kept, and an entry for the same version is replaced.</li>
+    <li><code>install-local.ps1</code> runs both, and installs and checks the tool between them.</li>
+  </ul>
+  <p>The facts in the index come from the program itself. The installer runs the installed tool's <code>version --json</code> and stops if the version isn't the one it meant to install. The same output supplies the IR and bytecode versions.</p>
+  <p>Packages and the index are written to <code>artifacts/</code>, which git ignores. The scripts work in Windows PowerShell 5.1 and PowerShell 7. On Linux and macOS, <code>-Rid</code> is required.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Building and packaging</td><td><code>eng/publish.ps1</code></td></tr>
+    <tr><td>Installing and checking</td><td><code>eng/install-local.ps1</code></td></tr>
+    <tr><td>The release index</td><td><code>eng/update-release-index.ps1</code></td></tr>
+    <tr><td>The tool's version</td><td><code>&lt;Version&gt;</code> in <code>Directory.Build.props</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <p>There are no automated tests. The scripts were run by hand on 2026-12-23: both kinds of build on Linux, and <code>-NoAot</code> on Windows.</p>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>A native build must run on the system it is for.</b> It can't be built for Windows from Linux, for example.</li>
+    <li><b>The local install doesn't check the hash.</b> It unpacks the file it has just made. Checking a downloaded package is the job of Reder's installer.</li>
+    <li><b>Releases in the index aren't sorted.</b> An installer has to compare versions itself.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b><code>redec</code> has its own index.</b> It is separate from <code>rede-lang</code>'s but has the same shape, so one installer can read both.</li>
+    <li><b>Versions sit side by side.</b> Projects can use different versions, and installing one never breaks another.</li>
+    <li><b>GitHub releases wait until January 2027.</b> They need CI, which is paused until then.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

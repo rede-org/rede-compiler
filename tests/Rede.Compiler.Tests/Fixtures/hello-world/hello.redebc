@@ -1,0 +1,155 @@
+{
+  "format": "redebc",
+  "bytecodeVersion": 0,
+  "irVersion": 1,
+  "languageVersion": "0.1",
+  "capabilities": [
+    {
+      "id": "rede.console",
+      "version": "0.1.0"
+    }
+  ],
+  "types": [
+    {
+      "id": "rede.console:Console Message",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "type": "String",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "$app:Output Hello World",
+      "parameters": [],
+      "qualifications": [
+        {
+          "kind": "whenInitialized"
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": "Hello World!"
+          }
+        },
+        {
+          "op": "as",
+          "context": "rede.console:Console Message"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    },
+    {
+      "id": "rede.console:Write Console Message",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "rede.console:Console Message"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": true,
+      "body": []
+    }
+  ],
+  "debug": {
+    "documents": [
+      {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "origin": "rede.console"
+      },
+      {
+        "path": "tests/conformance/hello-world/main.rede",
+        "origin": "$app"
+      }
+    ],
+    "symbols": [
+      {
+        "id": "rede.console:Console Message",
+        "name": "Console Message",
+        "location": {
+          "document": 0,
+          "start": 172,
+          "length": 69,
+          "startLine": 4,
+          "startColumn": 1,
+          "endLine": 4,
+          "endColumn": 70
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Output Hello World",
+        "name": "Output Hello World",
+        "location": {
+          "document": 1,
+          "start": 94,
+          "length": 105,
+          "startLine": 3,
+          "startColumn": 1,
+          "endLine": 5,
+          "endColumn": 52
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 165,
+            "length": 14,
+            "startLine": 5,
+            "startColumn": 18,
+            "endLine": 5,
+            "endColumn": 32
+          },
+          {
+            "document": 1,
+            "start": 165,
+            "length": 33,
+            "startLine": 5,
+            "startColumn": 18,
+            "endLine": 5,
+            "endColumn": 51
+          },
+          {
+            "document": 1,
+            "start": 156,
+            "length": 42,
+            "startLine": 5,
+            "startColumn": 9,
+            "endLine": 5,
+            "endColumn": 51
+          }
+        ]
+      },
+      {
+        "id": "rede.console:Write Console Message",
+        "name": "Write Console Message",
+        "location": {
+          "document": 0,
+          "start": 339,
+          "length": 87,
+          "startLine": 7,
+          "startColumn": 1,
+          "endLine": 7,
+          "endColumn": 88
+        },
+        "instructions": []
+      }
+    ]
+  }
+}

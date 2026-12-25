@@ -1,0 +1,31 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+[*.{json,props,csproj,slnx,yml}]
+indent_size = 2
+
+[*.cs]
+# Unused private members: dead code doesn't return.
+dotnet_diagnostic.IDE0051.severity = error
+dotnet_diagnostic.IDE0052.severity = error
+# Unused usings.
+dotnet_diagnostic.IDE0005.severity = warning
+# Switch over a closed set of kinds must handle every case.
+dotnet_diagnostic.IDE0010.severity = none
+dotnet_diagnostic.IDE0072.severity = none
+# Culture: the compiler's text output must not depend on the machine's culture.
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1307.severity = error
+dotnet_diagnostic.CA1309.severity = error
+dotnet_diagnostic.CA1310.severity = error
+
+[tests/**.cs]
+# Test method names read as sentences.
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1515.severity = none

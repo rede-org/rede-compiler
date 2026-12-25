@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L005: Operation ordering (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L005 · Operation ordering</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0. Rede source can't state an order yet.</p>
+  <p class="small">Builds on: <a href="L002_Operations.html">L002 · Operations and <code>when initialized</code></a>. Language rule: S-ORD-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>When one evaluation or the start of the application selects several operations, the language leaves their order unspecified, as long as it is the same on every run. The compiler chooses that order, so that a program behaves the same on every runtime.</p>
+  <p>An operation can also state an order itself, by naming another operation that it comes before or after. The compiler checks these relations and carries them into the bytecode. That part is ahead of the language: the IR has a place for it, but Rede.Language doesn't fill it yet.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <h3>The order the compiler chooses</h3>
+  <p>The operations in a module are sorted by the SHA-256 hash of their symbol ids, and a runtime performs them in that order. For this program, <code>Say More</code> comes first:</p>
+<pre><code>Say Hello :: operation when initialized?
+    evaluate "Hello from my own file!" as Console Message.
+
+Say More :: operation when initialized?
+    evaluate "Two messages," as Console Message.</code></pre>
+  <div class="scroll"><table>
+    <tr><th>Operation</th><th>Hash begins with</th><th>Performed</th></tr>
+    <tr><td><code>$app:Say More</code></td><td><code>1be79fce</code></td><td>first</td></tr>
+    <tr><td><code>$app:Say Hello</code></td><td><code>6a1285af</code></td><td>second</td></tr>
+  </table></div>
+  <ul>
+    <li><b>It depends only on the ids.</b> Moving an operation to another place or another file changes nothing.</li>
+    <li><b>Renaming an operation can change the order.</b> That is allowed, because no program may rely on it.</li>
+    <li><b>Two operations keep their relative order</b> when others are added or removed.</li>
+  </ul>
+  <h3>Stated order</h3>
+  <p>An operation can have any number of relations. Each has a direction and the other operation's symbol id. This is how one looks in the IR:</p>
+<pre><code>"ordering": [ { "relation": "before", "operation": "$app:Second" } ]</code></pre>
+  <p>And in the bytecode listing:</p>
+<pre><code>operation $app:Output Hello World
+  when initialized
+  before $app:Second
+  body
+    ...</code></pre>
+  <p>Relations are recorded only on the operation that declares them. <code>$app:Second</code> gains no matching "after".</p>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th></tr>
+    <tr><td>The relation is something other than <code>before</code> or <code>after</code></td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>The other operation isn't declared</td><td class="tight"><code>RC0005</code></td></tr>
+  </table></div>
+  <p>Both are reported if both are wrong.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>Lowering</b> sorts the operations before it writes them. The hash is taken from the id's UTF-8 bytes, and hashes are compared byte by byte. The debug section follows the same order.</p>
+  <p><b>A runtime</b> performs the operations that occur for the same reason in the order the module lists them. It doesn't compute any hashes.</p>
+  <p><b>For stated orders, validation</b> indexes all operations before it checks any relation, so an operation can refer to one declared later. <b>Lowering</b> copies the relations in order. <b>The final check</b> confirms on the bytecode that each direction is valid and each operation exists.</p>
+  <p>How a stated order combines with the chosen one is for the Execution Semantics to define. Until S-ORD-1 covers it, Rede.Net ignores the relations and gives a warning when it loads the program.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Choosing the order</td><td><code>OperationOrder</code> in <code>src/Rede.Compiler.Contracts/Bytecode/OperationOrder.cs</code>, used by <code>Lowerer</code></td></tr>
+    <tr><td>Reading relations</td><td><code>IrOrdering</code> in <code>src/Rede.Compiler/Input/Ir/IrDtos.cs</code></td></tr>
+    <tr><td>Checking them</td><td><code>ValidateOperation</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerOperation</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The bytecode model</td><td><code>BytecodeOrdering</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeModule.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The chosen order</b> (<code>OperationOrderTests</code>): three ids sort as their hashes say, compiled modules are in that order, and reversing the operations in the IR gives identical bytes.</li>
+    <li><b>Stated orders</b> (<code>InputValidationTests</code>), added to hello world's IR by hand: a relation reaches the bytecode, an unknown operation is refused, and an unknown direction is refused.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>An order can't be stated in Rede source.</b> That is planned in Rede.Language. The IR's shape for it is provisional and may change.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>The compiler chooses, not each runtime.</b> One file then runs in the same order on every target, and Reder can show that order.</li>
+    <li><b>A hash, not the alphabet or the source.</b> An order that anyone could steer by choosing names or moving code would soon be relied on. Rede.Language's feature map gives the same reason.</li>
+    <li><b>The order of the list is the order.</b> Runtimes need no rule of their own, and the format needs no new property.</li>
+    <li><b>Stated relations stay visible beside it.</b> They say what the program requires, and the order of the list is only a choice.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

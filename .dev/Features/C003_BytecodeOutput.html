@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C003: Bytecode output and self-checking (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>C003 · Bytecode output and self-checking</h1>
+  <p>Stage: <b>implemented</b>, for bytecode version 0.</p>
+  <p class="small">Last stage of the pipeline, after lowering. The format is specified in <a href="../Reference/Bytecode.md">Bytecode.md</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>This feature turns the compiled program into the bytes of a <code>.redebc</code> file. It makes two promises. The same input always gives exactly the same bytes, on any computer. And the compiler never writes a file it hasn't checked: every module goes through the same validation a runtime can use before running it.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+  <figure class="scroll">
+    <svg viewBox="0 0 900 200" role="img" aria-label="The lowered module is validated. If valid it is encoded as redebc; otherwise RC9001 is reported and nothing is written">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+      <rect class="outside" x="20" y="30" width="190" height="62" rx="8"/><text class="mid title" x="115.0" y="56.5">Lowered module</text><text class="mid dim" x="115.0" y="75.5">in memory</text>
+      <rect class="eval" x="290" y="30" width="190" height="62" rx="8"/><text class="mid title" x="385.0" y="56.5">Check</text><text class="mid dim" x="385.0" y="75.5">BytecodeValidator</text>
+      <rect class="box" x="560" y="30" width="150" height="62" rx="8"/><text class="mid title" x="635.0" y="56.5">Encode</text><text class="mid dim" x="635.0" y="75.5">UTF-8 JSON</text>
+      <rect class="push" x="760" y="30" width="120" height="62" rx="8"/><text class="mid title" x="820.0" y="56.5">.redebc</text><text class="mid dim" x="820.0" y="75.5">bytes</text>
+      <path class="line" marker-end="url(#arrow)" d="M210 61H288"/>
+      <path class="line" marker-end="url(#arrow)" d="M480 61H558"/><text class="mid dim" x="518" y="51">valid</text>
+      <path class="line" marker-end="url(#arrow)" d="M710 61H758"/>
+      <path class="line" marker-end="url(#arrow)" d="M385 92V138"/>
+      <text class="dim" x="395" y="120">invalid</text>
+      <rect class="as" x="290" y="140" width="190" height="44" rx="8"/><text class="mid mono" x="385.0" y="167.0">RC9001, nothing written</text>
+    </svg>
+    <figcaption>Every module takes this path. There is no way to skip the check.</figcaption>
+  </figure>
+  <h3>The file</h3>
+  <p>Version 0 of the format is readable JSON, so that every step of the toolchain can be inspected with a text editor. It opens with a header that identifies the file and its versions:</p>
+<pre><code>{
+  "format": "redebc",
+  "bytecodeVersion": 0,
+  "irVersion": 1,
+  "languageVersion": "0.1",</code></pre>
+  <p>Capabilities, types, operations and an optional debug section follow. <code>redec dump</code> prints a shorter listing that is easier to read. A compact binary encoding is meant to replace the JSON later, holding the same information.</p>
+  <h3>Identical bytes</h3>
+  <p>Compiling the same program twice gives files that match byte for byte. The layout of the IR makes no difference either: indentation, line endings and the order of the operations in the input don't affect the output. This makes it possible to tell whether a program really changed by comparing files, and to test the compiler against saved results.</p>
+  <p>A small change stays small. Changing hello world's greeting changes only the operation that contains it.</p>
+  <h3>When the check fails</h3>
+  <p>The input has already been validated by now, so invalid bytecode means a fault in the compiler. It is reported as <code>RC9001</code> with the details, and nothing is written.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>The check</b> (<code>BytecodeValidator</code>) covers the whole module. Ids are unique and references resolve. Types and their defaults are sound. Each body is followed instruction by instruction, tracking only the types on the stack. Debug entries match the code they describe. Every problem is listed, not only the first.</p>
+  <p><b>The encoding</b> is fixed in every detail that could vary: UTF-8 without a byte-order mark, two-space indentation, <code>\n</code> line endings on every system, a newline at the end, types in IR order, and operations in the order that <a href="L005_OperationOrdering.html" title="Operation ordering">L005</a> describes.</p>
+  <p><b>The build guards the promise.</b> Clocks, random numbers, new GUIDs and the system's own line ending are banned from shipping code. Using one is a build error that says why.</p>
+  <p><b>Reading</b> is part of the same library, for runtimes and for <code>redec dump</code>. The reader checks the header first and refuses a file that isn't bytecode or is a version it doesn't know. It doesn't check the contents, so a runtime should run the validator as well.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Checking, then encoding</td><td><code>Compile</code> in <code>src/Rede.Compiler/Compilation/RedeCompiler.cs</code></td></tr>
+    <tr><td>The module model</td><td><code>src/Rede.Compiler.Contracts/Bytecode/BytecodeModule.cs</code></td></tr>
+    <tr><td>Writing and reading</td><td><code>src/Rede.Compiler.Contracts/Bytecode/BytecodeSerializer.cs</code></td></tr>
+    <tr><td>The check</td><td><code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+    <tr><td>The readable listing</td><td><code>src/Rede.Compiler/Bytecode/BytecodeListing.cs</code></td></tr>
+    <tr><td>Banned APIs</td><td><code>BannedSymbols.txt</code>, applied by <code>Directory.Build.props</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>Saved results</b> (<code>HelloWorldTests</code>): hello world's bytecode and listing must match files in the repository byte for byte. After an intended change, setting <code>REDE_UPDATE_GOLDEN=1</code> rewrites them for review.</li>
+    <li><b>Identical bytes</b> (<code>HelloWorldTests</code>): compiling twice, and compiling the same IR with different formatting. <code>OperationOrderTests</code> does the same with the operations reversed.</li>
+    <li><b>Encoding</b> (<code>BytecodeFormatTests</code>): line endings, no byte-order mark, readable accented text, and reading a file and writing it back unchanged.</li>
+    <li><b>The check and the reader</b> (<code>BytecodeFormatTests</code>): eleven kinds of damaged module and eight files that aren't supported bytecode. Reading also refuses <code>null</code> where a value is needed, and instructions it doesn't know.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>The format is provisional.</b> Version 0 may change before it settles.</li>
+    <li><b>One module per program.</b> Compiling parts separately and linking them is on the map's deferred list.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>Readable first, compact later.</b> The model is the contract, and JSON is only its first encoding.</li>
+    <li><b>The format is its own library.</b> <code>Rede.Compiler.Contracts</code> depends on nothing else, so a .NET runtime can use the model, reader and validator without the compiler.</li>
+    <li><b>The version changes only for breaking changes.</b> Readers ignore properties they don't know, so optional ones can be added freely.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
