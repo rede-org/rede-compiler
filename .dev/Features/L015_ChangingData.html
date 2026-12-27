@@ -16,7 +16,7 @@
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>An operation can change the data of a context it was given, with <code>is</code>. A change is one instruction, <code>change</code>, which names the places to set. Everyone who has the context sees the change.</p>
+  <p>An operation can change the data of a context it has, with <code>is</code>. A change is one instruction, <code>change</code>, which names the places to set. Everyone who has the context sees the change.</p>
 </section>
 
 <section id="behaviour">
@@ -39,12 +39,12 @@ Flatten :: flattens a Segment : operation &lt;segment&gt;?
 0008  change segment(finish)(x)</code></pre>
   <p>The body of <code>Move</code> works out both sums and then has a single <code>change position(x), position(y)</code>.</p>
   <h3>Places</h3>
-  <p>A place is the name of one of the operation's contexts and the names of the data that lead to what is set, from the outside in. <code>score is 5</code> sets the primary value, so its place is <code>score(itself)</code>.</p>
+  <p>A place is a name that the operation has, for something it was given or has named (<a href="L016_NamedValues.html">L016</a>), and the names of the data that lead to what is set, from the outside in. <code>score is 5</code> sets the primary value, so its place is <code>score(itself)</code>.</p>
   <p>The place is inside the context itself. Reading <code>segment(finish)</code> gives a copy, and setting the <code>x</code> of a copy would change nothing. That is why a change doesn't take what it changes from the stack.</p>
   <h3>What is refused</h3>
   <div class="scroll"><table>
     <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
-    <tr><td>The target isn't the data of a context that the operation was given</td><td class="tight"><code>RC0007</code></td><td>Only the data of a context that the operation was given can be changed.</td></tr>
+    <tr><td>The target has no name, or is a context itself</td><td class="tight"><code>RC0007</code></td><td>Only the data of a context that the operation has, or a number, text or record that it has named, can be changed.</td></tr>
     <tr><td>The value's type isn't the target's</td><td class="tight"><code>RC0007</code></td><td>Data of type $app:Point can't be changed to a value of type Num.</td></tr>
     <tr><td>A change changes nothing</td><td class="tight"><code>RC0007</code></td><td>A change must have something to change.</td></tr>
   </table></div>

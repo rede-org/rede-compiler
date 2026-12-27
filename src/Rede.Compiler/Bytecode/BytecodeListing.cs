@@ -93,6 +93,9 @@ public static class BytecodeListing
     {
         PushInstruction push => $"push {FormatValue(push.Value)}",
         InputInstruction input => $"input {input.Name}",
+        NamedInstruction named => $"named {named.Name}",
+        NewInstruction instance => $"new {instance.Type}{(instance.Data.Count == 0 ? "" : $" [{string.Join(", ", instance.Data)}]")}",
+        NameInstruction name => $"name {name.Name}",
         ReadInstruction read => $"read {read.Name}",
         OperatorInstruction operation => $"{operation.Operator} {operation.Type}",
         NegativeInstruction negative => $"negative {negative.Type}",

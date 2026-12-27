@@ -100,6 +100,7 @@ internal sealed record IrOrdering
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", IgnoreUnrecognizedTypeDiscriminators = true)]
 [JsonDerivedType(typeof(IrEvaluateStatement), "evaluate")]
+[JsonDerivedType(typeof(IrNameStatement), "name")]
 [JsonDerivedType(typeof(IrChangeStatement), "change")]
 internal record IrStatement
 {
@@ -109,6 +110,16 @@ internal record IrStatement
 internal sealed record IrEvaluateStatement : IrStatement
 {
     public required IrExpression Target { get; init; }
+}
+
+/// <summary>
+/// Names a value from the next statement to the end of the operation. An operation gives each name once, and none is also a
+/// parameter. The name of a context is that context, and anything else is copied.
+/// </summary>
+internal sealed record IrNameStatement : IrStatement
+{
+    public required string Name { get; init; }
+    public required IrExpression Value { get; init; }
 }
 
 /// <summary>Gives data new values. Every value is worked out first, in order, and then the targets are set in order.</summary>
@@ -130,6 +141,8 @@ internal sealed record IrDataChange
 [JsonDerivedType(typeof(IrLiteral), "literal")]
 [JsonDerivedType(typeof(IrInput), "input")]
 [JsonDerivedType(typeof(IrRead), "read")]
+[JsonDerivedType(typeof(IrNamed), "named")]
+[JsonDerivedType(typeof(IrNew), "new")]
 [JsonDerivedType(typeof(IrOperator), "operator")]
 [JsonDerivedType(typeof(IrNegative), "negative")]
 [JsonDerivedType(typeof(IrConvert), "convert")]
@@ -162,6 +175,24 @@ internal sealed record IrRead : IrExpression
 {
     public required IrExpression Value { get; init; }
     public required string Name { get; init; }
+}
+
+/// <summary>A value that the operation named in an earlier <see cref="IrNameStatement"/>.</summary>
+internal sealed record IrNamed : IrExpression
+{
+    public required string Name { get; init; }
+}
+
+/// <summary>A new instance of a context or record, which is its type. Data that isn't given has its default.</summary>
+internal sealed record IrNew : IrExpression
+{
+    public required IReadOnlyList<IrGivenData> Data { get; init; }
+}
+
+internal sealed record IrGivenData
+{
+    public required string Name { get; init; }
+    public required IrExpression Value { get; init; }
 }
 
 /// <summary>

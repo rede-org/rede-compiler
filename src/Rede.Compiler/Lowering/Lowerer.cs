@@ -143,6 +143,11 @@ internal sealed class Lowerer
                 Emit(new EvaluateInstruction(), statement.Location, body, locations);
                 break;
 
+            case IrNameStatement name:
+                LowerExpression(name.Value, body, locations);
+                Emit(new NameInstruction { Name = name.Name }, statement.Location, body, locations);
+                break;
+
             case IrChangeStatement change:
                 foreach (var item in change.Changes)
                 {
@@ -168,6 +173,19 @@ internal sealed class Lowerer
 
             case IrInput input:
                 Emit(new InputInstruction { Name = input.Name }, input.Location, body, locations);
+                break;
+
+            case IrNamed named:
+                Emit(new NamedInstruction { Name = named.Name }, named.Location, body, locations);
+                break;
+
+            case IrNew instance:
+                foreach (var data in instance.Data)
+                {
+                    LowerExpression(data.Value, body, locations);
+                }
+
+                Emit(new NewInstruction { Type = instance.Type, Data = [.. instance.Data.Select(data => data.Name)] }, instance.Location, body, locations);
                 break;
 
             case IrRead read:

@@ -1,0 +1,1056 @@
+{
+  "format": "redebc",
+  "bytecodeVersion": 0,
+  "irVersion": 1,
+  "languageVersion": "0.2",
+  "capabilities": [
+    {
+      "id": "rede.console",
+      "version": "0.1.0"
+    }
+  ],
+  "types": [
+    {
+      "id": "rede.console:Console Message",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "type": "String",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Order",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "price",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "name": "quantity",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "1"
+          }
+        },
+        {
+          "name": "total",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Log Message",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "type": "String",
+            "value": ""
+          }
+        },
+        {
+          "name": "level",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Marker",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "place",
+          "type": "$app:Point",
+          "isPrimary": false
+        }
+      ]
+    },
+    {
+      "id": "$app:Point",
+      "kind": "record",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "name": "y",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "$app:Count",
+      "parameters": [],
+      "qualifications": [
+        {
+          "kind": "whenInitialized"
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "op": "name",
+          "name": "count"
+        },
+        {
+          "op": "named",
+          "name": "count"
+        },
+        {
+          "op": "name",
+          "name": "copy"
+        },
+        {
+          "op": "named",
+          "name": "count"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "1"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "add",
+          "type": "Num"
+        },
+        {
+          "op": "change",
+          "places": [
+            {
+              "name": "count",
+              "path": []
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": "Hello"
+          }
+        },
+        {
+          "op": "name",
+          "name": "greeting"
+        },
+        {
+          "op": "named",
+          "name": "greeting"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": ", "
+          }
+        },
+        {
+          "op": "named",
+          "name": "count"
+        },
+        {
+          "op": "convert",
+          "type": "String"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": " and "
+          }
+        },
+        {
+          "op": "named",
+          "name": "copy"
+        },
+        {
+          "op": "convert",
+          "type": "String"
+        },
+        {
+          "op": "text",
+          "count": 5
+        },
+        {
+          "op": "as",
+          "context": "rede.console:Console Message"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    },
+    {
+      "id": "$app:Total Order",
+      "parameters": [
+        {
+          "name": "order",
+          "type": "$app:Order"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "order"
+        },
+        {
+          "op": "read",
+          "name": "price"
+        },
+        {
+          "op": "input",
+          "name": "order"
+        },
+        {
+          "op": "read",
+          "name": "quantity"
+        },
+        {
+          "op": "operator",
+          "operator": "multiply",
+          "type": "Num"
+        },
+        {
+          "op": "change",
+          "places": [
+            {
+              "name": "order",
+              "path": [
+                "total"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rede.console:Write Console Message",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "rede.console:Console Message"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": true,
+      "body": []
+    },
+    {
+      "id": "$app:Make Instances",
+      "parameters": [],
+      "qualifications": [
+        {
+          "kind": "whenInitialized"
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "new",
+          "type": "$app:Order",
+          "data": []
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": "Ready"
+          }
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "2"
+          }
+        },
+        {
+          "op": "new",
+          "type": "$app:Log Message",
+          "data": [
+            "itself",
+            "level"
+          ]
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "1"
+          }
+        },
+        {
+          "op": "new",
+          "type": "$app:Point",
+          "data": [
+            "x"
+          ]
+        },
+        {
+          "op": "new",
+          "type": "$app:Marker",
+          "data": [
+            "place"
+          ]
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    },
+    {
+      "id": "$app:Start",
+      "parameters": [],
+      "qualifications": [
+        {
+          "kind": "whenInitialized"
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "5"
+          }
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "3"
+          }
+        },
+        {
+          "op": "new",
+          "type": "$app:Order",
+          "data": [
+            "price",
+            "quantity"
+          ]
+        },
+        {
+          "op": "name",
+          "name": "order"
+        },
+        {
+          "op": "named",
+          "name": "order"
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": "The total is "
+          }
+        },
+        {
+          "op": "named",
+          "name": "order"
+        },
+        {
+          "op": "read",
+          "name": "total"
+        },
+        {
+          "op": "convert",
+          "type": "String"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": "."
+          }
+        },
+        {
+          "op": "text",
+          "count": 3
+        },
+        {
+          "op": "as",
+          "context": "rede.console:Console Message"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    }
+  ],
+  "debug": {
+    "documents": [
+      {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "origin": "rede.console"
+      },
+      {
+        "path": "tests/conformance/named-values/main.rede",
+        "origin": "$app"
+      }
+    ],
+    "symbols": [
+      {
+        "id": "rede.console:Console Message",
+        "name": "Console Message",
+        "location": {
+          "document": 0,
+          "start": 172,
+          "length": 69,
+          "startLine": 4,
+          "startColumn": 1,
+          "endLine": 4,
+          "endColumn": 70
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Order",
+        "name": "Order",
+        "location": {
+          "document": 1,
+          "start": 0,
+          "length": 59,
+          "startLine": 1,
+          "startColumn": 1,
+          "endLine": 1,
+          "endColumn": 60
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Log Message",
+        "name": "Log Message",
+        "location": {
+          "document": 1,
+          "start": 60,
+          "length": 61,
+          "startLine": 2,
+          "startColumn": 1,
+          "endLine": 2,
+          "endColumn": 62
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Marker",
+        "name": "Marker",
+        "location": {
+          "document": 1,
+          "start": 155,
+          "length": 34,
+          "startLine": 4,
+          "startColumn": 1,
+          "endLine": 4,
+          "endColumn": 35
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Point",
+        "name": "Point",
+        "location": {
+          "document": 1,
+          "start": 122,
+          "length": 32,
+          "startLine": 3,
+          "startColumn": 1,
+          "endLine": 3,
+          "endColumn": 33
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Count",
+        "name": "Count",
+        "location": {
+          "document": 1,
+          "start": 864,
+          "length": 192,
+          "startLine": 21,
+          "startColumn": 1,
+          "endLine": 26,
+          "endColumn": 69
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 914,
+            "length": 3,
+            "startLine": 22,
+            "startColumn": 14,
+            "endLine": 22,
+            "endColumn": 17
+          },
+          {
+            "document": 1,
+            "start": 905,
+            "length": 12,
+            "startLine": 22,
+            "startColumn": 5,
+            "endLine": 22,
+            "endColumn": 17
+          },
+          {
+            "document": 1,
+            "start": 931,
+            "length": 5,
+            "startLine": 23,
+            "startColumn": 13,
+            "endLine": 23,
+            "endColumn": 18
+          },
+          {
+            "document": 1,
+            "start": 923,
+            "length": 13,
+            "startLine": 23,
+            "startColumn": 5,
+            "endLine": 23,
+            "endColumn": 18
+          },
+          {
+            "document": 1,
+            "start": 951,
+            "length": 6,
+            "startLine": 24,
+            "startColumn": 14,
+            "endLine": 24,
+            "endColumn": 20
+          },
+          {
+            "document": 1,
+            "start": 960,
+            "length": 1,
+            "startLine": 24,
+            "startColumn": 23,
+            "endLine": 24,
+            "endColumn": 24
+          },
+          {
+            "document": 1,
+            "start": 951,
+            "length": 10,
+            "startLine": 24,
+            "startColumn": 14,
+            "endLine": 24,
+            "endColumn": 24
+          },
+          {
+            "document": 1,
+            "start": 942,
+            "length": 19,
+            "startLine": 24,
+            "startColumn": 5,
+            "endLine": 24,
+            "endColumn": 24
+          },
+          {
+            "document": 1,
+            "start": 979,
+            "length": 7,
+            "startLine": 25,
+            "startColumn": 17,
+            "endLine": 25,
+            "endColumn": 24
+          },
+          {
+            "document": 1,
+            "start": 967,
+            "length": 19,
+            "startLine": 25,
+            "startColumn": 5,
+            "endLine": 25,
+            "endColumn": 24
+          },
+          {
+            "document": 1,
+            "start": 1004,
+            "length": 8,
+            "startLine": 26,
+            "startColumn": 17,
+            "endLine": 26,
+            "endColumn": 25
+          },
+          {
+            "document": 1,
+            "start": 1012,
+            "length": 5,
+            "startLine": 26,
+            "startColumn": 25,
+            "endLine": 26,
+            "endColumn": 30
+          },
+          {
+            "document": 1,
+            "start": 1017,
+            "length": 5,
+            "startLine": 26,
+            "startColumn": 30,
+            "endLine": 26,
+            "endColumn": 35
+          },
+          {
+            "document": 1,
+            "start": 1017,
+            "length": 5,
+            "startLine": 26,
+            "startColumn": 30,
+            "endLine": 26,
+            "endColumn": 35
+          },
+          {
+            "document": 1,
+            "start": 1022,
+            "length": 8,
+            "startLine": 26,
+            "startColumn": 35,
+            "endLine": 26,
+            "endColumn": 43
+          },
+          {
+            "document": 1,
+            "start": 1030,
+            "length": 4,
+            "startLine": 26,
+            "startColumn": 43,
+            "endLine": 26,
+            "endColumn": 47
+          },
+          {
+            "document": 1,
+            "start": 1030,
+            "length": 4,
+            "startLine": 26,
+            "startColumn": 43,
+            "endLine": 26,
+            "endColumn": 47
+          },
+          {
+            "document": 1,
+            "start": 1001,
+            "length": 35,
+            "startLine": 26,
+            "startColumn": 14,
+            "endLine": 26,
+            "endColumn": 49
+          },
+          {
+            "document": 1,
+            "start": 1001,
+            "length": 54,
+            "startLine": 26,
+            "startColumn": 14,
+            "endLine": 26,
+            "endColumn": 68
+          },
+          {
+            "document": 1,
+            "start": 992,
+            "length": 63,
+            "startLine": 26,
+            "startColumn": 5,
+            "endLine": 26,
+            "endColumn": 68
+          }
+        ]
+      },
+      {
+        "id": "$app:Total Order",
+        "name": "Total Order",
+        "location": {
+          "document": 1,
+          "start": 191,
+          "length": 119,
+          "startLine": 6,
+          "startColumn": 1,
+          "endLine": 7,
+          "endColumn": 52
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 279,
+            "length": 5,
+            "startLine": 7,
+            "startColumn": 21,
+            "endLine": 7,
+            "endColumn": 26
+          },
+          {
+            "document": 1,
+            "start": 279,
+            "length": 12,
+            "startLine": 7,
+            "startColumn": 21,
+            "endLine": 7,
+            "endColumn": 33
+          },
+          {
+            "document": 1,
+            "start": 294,
+            "length": 5,
+            "startLine": 7,
+            "startColumn": 36,
+            "endLine": 7,
+            "endColumn": 41
+          },
+          {
+            "document": 1,
+            "start": 294,
+            "length": 15,
+            "startLine": 7,
+            "startColumn": 36,
+            "endLine": 7,
+            "endColumn": 51
+          },
+          {
+            "document": 1,
+            "start": 279,
+            "length": 30,
+            "startLine": 7,
+            "startColumn": 21,
+            "endLine": 7,
+            "endColumn": 51
+          },
+          {
+            "document": 1,
+            "start": 263,
+            "length": 46,
+            "startLine": 7,
+            "startColumn": 5,
+            "endLine": 7,
+            "endColumn": 51
+          }
+        ]
+      },
+      {
+        "id": "rede.console:Write Console Message",
+        "name": "Write Console Message",
+        "location": {
+          "document": 0,
+          "start": 339,
+          "length": 87,
+          "startLine": 7,
+          "startColumn": 1,
+          "endLine": 7,
+          "endColumn": 88
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Make Instances",
+        "name": "Make Instances",
+        "location": {
+          "document": 1,
+          "start": 624,
+          "length": 154,
+          "startLine": 15,
+          "startColumn": 1,
+          "endLine": 18,
+          "endColumn": 43
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 683,
+            "length": 5,
+            "startLine": 16,
+            "startColumn": 14,
+            "endLine": 16,
+            "endColumn": 19
+          },
+          {
+            "document": 1,
+            "start": 674,
+            "length": 14,
+            "startLine": 16,
+            "startColumn": 5,
+            "endLine": 16,
+            "endColumn": 19
+          },
+          {
+            "document": 1,
+            "start": 716,
+            "length": 7,
+            "startLine": 17,
+            "startColumn": 27,
+            "endLine": 17,
+            "endColumn": 34
+          },
+          {
+            "document": 1,
+            "start": 731,
+            "length": 1,
+            "startLine": 17,
+            "startColumn": 42,
+            "endLine": 17,
+            "endColumn": 43
+          },
+          {
+            "document": 1,
+            "start": 703,
+            "length": 31,
+            "startLine": 17,
+            "startColumn": 14,
+            "endLine": 17,
+            "endColumn": 45
+          },
+          {
+            "document": 1,
+            "start": 694,
+            "length": 40,
+            "startLine": 17,
+            "startColumn": 5,
+            "endLine": 17,
+            "endColumn": 45
+          },
+          {
+            "document": 1,
+            "start": 772,
+            "length": 1,
+            "startLine": 18,
+            "startColumn": 37,
+            "endLine": 18,
+            "endColumn": 38
+          },
+          {
+            "document": 1,
+            "start": 763,
+            "length": 12,
+            "startLine": 18,
+            "startColumn": 28,
+            "endLine": 18,
+            "endColumn": 40
+          },
+          {
+            "document": 1,
+            "start": 749,
+            "length": 28,
+            "startLine": 18,
+            "startColumn": 14,
+            "endLine": 18,
+            "endColumn": 42
+          },
+          {
+            "document": 1,
+            "start": 740,
+            "length": 37,
+            "startLine": 18,
+            "startColumn": 5,
+            "endLine": 18,
+            "endColumn": 42
+          }
+        ]
+      },
+      {
+        "id": "$app:Start",
+        "name": "Start",
+        "location": {
+          "document": 1,
+          "start": 386,
+          "length": 154,
+          "startLine": 10,
+          "startColumn": 1,
+          "endLine": 12,
+          "endColumn": 65
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 458,
+            "length": 1,
+            "startLine": 11,
+            "startColumn": 36,
+            "endLine": 11,
+            "endColumn": 37
+          },
+          {
+            "document": 1,
+            "start": 471,
+            "length": 1,
+            "startLine": 11,
+            "startColumn": 49,
+            "endLine": 11,
+            "endColumn": 50
+          },
+          {
+            "document": 1,
+            "start": 445,
+            "length": 29,
+            "startLine": 11,
+            "startColumn": 23,
+            "endLine": 11,
+            "endColumn": 52
+          },
+          {
+            "document": 1,
+            "start": 436,
+            "length": 38,
+            "startLine": 11,
+            "startColumn": 14,
+            "endLine": 11,
+            "endColumn": 52
+          },
+          {
+            "document": 1,
+            "start": 436,
+            "length": 5,
+            "startLine": 11,
+            "startColumn": 14,
+            "endLine": 11,
+            "endColumn": 19
+          },
+          {
+            "document": 1,
+            "start": 427,
+            "length": 47,
+            "startLine": 11,
+            "startColumn": 5,
+            "endLine": 11,
+            "endColumn": 52
+          },
+          {
+            "document": 1,
+            "start": 489,
+            "length": 16,
+            "startLine": 12,
+            "startColumn": 14,
+            "endLine": 12,
+            "endColumn": 30
+          },
+          {
+            "document": 1,
+            "start": 505,
+            "length": 5,
+            "startLine": 12,
+            "startColumn": 30,
+            "endLine": 12,
+            "endColumn": 35
+          },
+          {
+            "document": 1,
+            "start": 505,
+            "length": 12,
+            "startLine": 12,
+            "startColumn": 30,
+            "endLine": 12,
+            "endColumn": 42
+          },
+          {
+            "document": 1,
+            "start": 505,
+            "length": 12,
+            "startLine": 12,
+            "startColumn": 30,
+            "endLine": 12,
+            "endColumn": 42
+          },
+          {
+            "document": 1,
+            "start": 517,
+            "length": 3,
+            "startLine": 12,
+            "startColumn": 42,
+            "endLine": 12,
+            "endColumn": 45
+          },
+          {
+            "document": 1,
+            "start": 489,
+            "length": 31,
+            "startLine": 12,
+            "startColumn": 14,
+            "endLine": 12,
+            "endColumn": 45
+          },
+          {
+            "document": 1,
+            "start": 489,
+            "length": 50,
+            "startLine": 12,
+            "startColumn": 14,
+            "endLine": 12,
+            "endColumn": 64
+          },
+          {
+            "document": 1,
+            "start": 480,
+            "length": 59,
+            "startLine": 12,
+            "startColumn": 5,
+            "endLine": 12,
+            "endColumn": 64
+          }
+        ]
+      }
+    ]
+  }
+}

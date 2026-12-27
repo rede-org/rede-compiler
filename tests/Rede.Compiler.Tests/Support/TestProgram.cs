@@ -112,6 +112,14 @@ internal static class TestProgram
         ["changes"] = new JsonArray([.. changes.Select(change => new JsonObject { ["target"] = change.Target, ["value"] = change.Value })]),
     };
 
+    public static JsonObject Name(string name, JsonNode value) => new() { ["kind"] = "name", ["name"] = name, ["value"] = value };
+
+    /// <summary>A use of a name that <see cref="Name"/> gave.</summary>
+    public static JsonObject Named(string name, string type) => Expression("named", type, ("name", name));
+
+    public static JsonObject New(string type, params (string Name, JsonNode Value)[] data) =>
+        Expression("new", type, ("data", new JsonArray([.. data.Select(given => new JsonObject { ["name"] = given.Name, ["value"] = given.Value })])));
+
     public static JsonObject Expression(string kind, string type, params (string Name, JsonNode? Value)[] properties)
     {
         var expression = new JsonObject { ["kind"] = kind, ["type"] = type };

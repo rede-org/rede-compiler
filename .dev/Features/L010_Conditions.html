@@ -61,7 +61,7 @@
   <h2>How it works</h2>
   <p><b>In the IR,</b> a condition is one of the operation's qualifications, with a value on each side. A context that stands for its primary value is already a <code>read</code> (<a href="L014_ReadingData.html">L014</a>).</p>
   <p><b>Lowering</b> writes the left value and then the right as one list of instructions, in the same way as a body. The comparison isn't an instruction, because its result can't be used for anything else.</p>
-  <p><b>The final check</b> follows the instructions as it does a body's. They must leave exactly two values that can be compared, and must not evaluate or change anything.</p>
+  <p><b>The final check</b> follows the instructions as it does a body's. They must leave exactly two values that can be compared, and must not evaluate, change or name anything.</p>
   <p><b>Debug information</b> has the place of each condition and of its instructions (<a href="C004_DebugInformation.html">C004</a>), so that a tool can show why an operation didn't occur.</p>
   <p><b>A runtime</b> has to follow these rules:</p>
   <ul>

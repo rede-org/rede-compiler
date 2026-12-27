@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L016: New instances and named values (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L016 · New instances and named values</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0. Needs language 0.2 in Rede source.</p>
+  <p class="small">Builds on: <a href="L014_ReadingData.html">L014 · Reading data</a> and <a href="L015_ChangingData.html">L015 · Changing data</a>. Language rules: S-NEW-1 and S-DATA-3 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>An operation can make a context or record with some of its data given, and give a value a name to use later. Three instructions do this: <code>new</code> makes an instance, <code>name</code> gives a name, and <code>named</code> uses it.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+<pre><code>Order :: Num, Num, Num : context price, quantity[1], total.
+
+Start :: operation when initialized?
+    evaluate order is Order [price[5], quantity[3]],
+    evaluate "The total is \(order(total))." as Console Message.</code></pre>
+  <p>The first statement of <code>Start</code> becomes:</p>
+<pre><code>0000  push Num 5
+0001  push Num 3
+0002  new $app:Order [price, quantity]
+0003  name order
+0004  named order
+0005  evaluate</code></pre>
+  <p>The name is for the very instance that was evaluated. What the evaluation changed can therefore be read from <code>order</code> afterwards.</p>
+  <h3>New instances</h3>
+  <p>Data that isn't given has its default. A type's name alone gives nothing, so <code>evaluate Order</code> is <code>new $app:Order</code> and <code>evaluate</code>. <code>Num</code> and <code>String</code> alone are already the literals <code>0</code> and empty text in the IR.</p>
+  <h3>Names</h3>
+  <p>A name lasts until the operation has finished, and each time an operation occurs it has names of its own. An operation gives a name once, and never one that a parameter has.</p>
+  <p>A named number, text or record can be replaced: <code>count is itself + 1</code> is a <code>change</code> (<a href="L015_ChangingData.html">L015</a>) of the place <code>count</code>, without data after it. The name of a context never moves to another context. Only its data can change.</p>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
+    <tr><td>A name is used before it is given</td><td class="tight"><code>RC0005</code></td><td>'$app:Test' uses 'count' before naming it.</td></tr>
+    <tr><td>A name is given twice, or belongs to a parameter</td><td class="tight"><code>RC0007</code></td><td>'$app:Test' already has something named 'count'.</td></tr>
+    <tr><td>A new instance of something else</td><td class="tight"><code>RC0005</code></td><td>A new instance needs a context or record, but 'Num' is neither.</td></tr>
+    <tr><td>Data that the type doesn't have is given</td><td class="tight"><code>RC0005</code></td><td>'$app:Score' has no data named 'x'.</td></tr>
+    <tr><td>The same data is given twice</td><td class="tight"><code>RC0007</code></td><td>'itself' of a new '$app:Score' is given more than once.</td></tr>
+    <tr><td>A given value doesn't suit</td><td class="tight"><code>RC0007</code></td><td>'reason' of a new '$app:Score' needs a value of type String, but this is Num.</td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> <code>evaluate name is value</code> is already two statements, and naming and changing are different kinds, so the compiler never has to tell what <code>is</code> means.</p>
+  <p><b>Validation</b> goes through the statements in order and remembers the type of each name. If a named value is wrong, only that is reported, and not every use of the name.</p>
+  <p><b>Lowering</b> writes the given values in the order of the source, and then one <code>new</code> that lists their names in the same order.</p>
+  <p><b>A runtime</b> works out the given values first, and then makes the instance. A named context is that same instance, and anything else that is named or given is copied.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Checking them</td><td><code>ValidateName</code>, <code>ValidateNamed</code> and <code>ValidateNew</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerStatement</code> and <code>LowerExpression</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The instructions</td><td><code>NameInstruction</code>, <code>NamedInstruction</code> and <code>NewInstruction</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeInstruction.cs</code></td></tr>
+    <tr><td>The final check</td><td><code>Simulate</code> and <code>TypeOfPlace</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>NamedValuesTests</code>): Rede.Language's <code>named-values</code> conformance case matches saved bytecode and a saved listing. Naming, reading, changing and evaluating the same context work together.</li>
+    <li><b>Refusals</b> (<code>NamedValuesTests</code>): each problem in the table above, moving a name to another context, and using another operation's name.</li>
+    <li><b>The final check</b> (<code>NamedValuesTests</code>): each of these in bytecode, and missing values.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Contexts evaluated together can't have one name.</b> The language has no such value.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>Names are kept, not numbered,</b> for the same reasons as inputs (<a href="L003_Evaluate.html">L003</a>). A translator can use them as its variables.</li>
+    <li><b><code>new</code> is one instruction with every given value,</b> instead of an empty instance that is then changed. An instance is never seen half made.</li>
+    <li><b><code>as</code> stays an instruction of its own.</b> Programs from before keep their bytecode, and it shows what the source says.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
