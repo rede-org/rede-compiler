@@ -67,6 +67,7 @@ The discriminator is `op`.
 |---|---|---|---|
 | `push` | `value: { type, value }` | … → …, value | Pushes a constant of a built-in type. |
 | `input` | `name`: one of the operation's own `parameters` | … → …, instance | The parameter's name used as a value (S-INPUT-1): pushes the context instance the operation was given for that parameter. It is that same instance each time, never a copy. |
+| `read` | `name`: a field | …, instance → …, value | `value(name)` (S-DATA-1): the data of that name in a context or record, as it is at that moment. `itself` is the primary value. A record that is read is a copy (S-DATA-3), so a later change to the original doesn't change it. |
 | `as` | `context: <symbol id>` of a context or record | …, value → …, instance | `value as Type` (S-AS-1): a new instance whose primary value is the value and whose other data are at their defaults. |
 | `evaluate` | — | …, instance → … | `evaluate` (S-EVAL-1): performs every operation that requires exactly that context, and waits until all have finished. |
 | `evaluateTogether` | `count`: 2 or more | …, instance 1, …, instance *count* → … | `evaluate <a, b>` (S-EVAL-2): performs every operation that requires exactly these contexts, the same types and as many of each, and waits until all have finished. Instances of one type go to that type's parameters in the order they were pushed. |
@@ -97,7 +98,7 @@ A valid module satisfies the following (`BytecodeValidator` checks all of it). R
 - Parameter types are contexts. Ordering references name operations.
 - External operations have no body and come from a capability listed in `capabilities`.
 - Every `input` names a parameter of its own operation, and pushes a value of that parameter's type.
-- Every body is stack-correct: `as` names a context or record and receives a value matching its primary value type, `evaluate` receives a context instance, `evaluateTogether` receives `count` of them and `count` is at least 2, and nothing is left over.
+- Every body is stack-correct: each instruction receives what its row above says, and nothing is left over. The types suit: `read` names a field of the instance it receives, `as` receives a value of the primary value's type, and only contexts are evaluated, at least 2 for `evaluateTogether`.
 - Debug entries name declared symbols, map as many instructions as the body has, and refer to existing documents.
 
 ## Example: hello world

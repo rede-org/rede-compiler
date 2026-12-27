@@ -78,6 +78,7 @@ public static class BytecodeListing
     {
         PushInstruction push => $"push {FormatValue(push.Value)}",
         InputInstruction input => $"input {input.Name}",
+        ReadInstruction read => $"read {read.Name}",
         AsInstruction asInstruction => $"as {asInstruction.Context}",
         EvaluateInstruction => "evaluate",
         EvaluateTogetherInstruction together => string.Create(CultureInfo.InvariantCulture, $"evaluate {together.Count} together"),

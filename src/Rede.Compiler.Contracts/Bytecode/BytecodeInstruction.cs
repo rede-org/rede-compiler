@@ -9,6 +9,7 @@ namespace Rede.Compiler.Contracts.Bytecode;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "op")]
 [JsonDerivedType(typeof(PushInstruction), "push")]
 [JsonDerivedType(typeof(InputInstruction), "input")]
+[JsonDerivedType(typeof(ReadInstruction), "read")]
 [JsonDerivedType(typeof(AsInstruction), "as")]
 [JsonDerivedType(typeof(EvaluateInstruction), "evaluate")]
 [JsonDerivedType(typeof(EvaluateTogetherInstruction), "evaluateTogether")]
@@ -27,6 +28,16 @@ public sealed record PushInstruction : BytecodeInstruction
 public sealed record InputInstruction : BytecodeInstruction
 {
     /// <summary>The name of one of the operation's own parameters.</summary>
+    public required string Name { get; init; }
+}
+
+/// <summary>
+/// <c>value(name)</c> (S-DATA-1): pops a context or record instance and pushes one of its data, as it is at that moment.
+/// A record that is read is a copy (S-DATA-3). Stack: …, instance → …, value.
+/// </summary>
+public sealed record ReadInstruction : BytecodeInstruction
+{
+    /// <summary>The field's name; <c>itself</c> for the primary value.</summary>
     public required string Name { get; init; }
 }
 
