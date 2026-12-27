@@ -45,10 +45,18 @@ A runtime must keep every digit, so it needs a number type without a limit.
 `{ id, parameters, qualifications, ordering, isExternal, body }`:
 
 - `parameters`: `{ name, type }`, where `type` is a context's symbol id, in declaration order.
-- `qualifications`: all of them must hold for the operation to occur. `{ "kind": "whenInitialized" }` (S-INIT-1) holds only at startup. `{ "kind": "condition", … }` compares two values; see [Conditions](#conditions).
+- `qualifications`: all of them must hold for the operation to occur. `{ "kind": "whenInitialized" }` (S-INIT-1) holds only at startup; see [Starting with contexts](#starting-with-contexts). `{ "kind": "condition", … }` compares two values; see [Conditions](#conditions).
 - `ordering`: `{ relation: "before" | "after", operation: <symbol id> }`.
 - `isExternal`: a capability's binding supplies the body (S-CAP-1). External operations have an empty `body`.
 - `body`: instructions, run in order on an operand stack that is empty at the start and the end.
+
+### Starting with contexts
+
+A runtime can start an application with contexts, at most one of each type (S-INIT-2). Any context in `types` can be given, including a capability's. How they are given is up to the runtime.
+
+- Before anything occurs, the runtime checks that each given context is in `types` and that its values suit its fields. If not, the application must not start, and the error says why. Fields without a value have their defaults.
+- An operation with `whenInitialized` occurs once if a context was given for each of its `parameters` and its conditions hold, even if more contexts were given. No two of its parameters have the same type.
+- Operations that require the same context get the same instance. Giving a context doesn't evaluate it.
 
 ### Conditions
 
@@ -149,6 +157,7 @@ A valid module satisfies the following (`BytecodeValidator` checks all of it). R
 - External operations have no body and come from a capability listed in `capabilities`.
 - Every `input` names a parameter of its own operation, and pushes a value of that parameter's type.
 - Every condition's `values` are stack-correct in the same way as a body, leave two values that its `comparison` can compare, and evaluate, change and name nothing.
+- An operation with `whenInitialized` has no two parameters of one type.
 - Every body is stack-correct: each instruction receives what its row above says, and nothing is left over. The types suit: `read` names a field of the instance it receives, `as` receives a value of the primary value's type, `operator` and `negative` receive the types they state, `convert` receives a `Num`, `text` receives at least 1 `String`, `new` gives each field at most once and receives values of the fields' types, a name is given once and before it is used, `change` has at least 1 place, each exists and receives a value of its type, and only contexts are evaluated, at least 2 for `evaluateTogether`.
 - Debug entries name declared symbols, map as many instructions as the body and each condition have, and refer to existing documents.
 

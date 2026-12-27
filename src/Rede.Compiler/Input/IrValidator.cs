@@ -193,10 +193,17 @@ internal sealed class IrValidator
             }
         }
 
-        if (operation.Parameters.Count > 0 && operation.Qualifications.FirstOrDefault(qualification => qualification is IrWhenInitialized) is { } initialized)
+        if (operation.Qualifications.Any(qualification => qualification is IrWhenInitialized))
         {
-            // S-INIT-1: nothing can supply contexts at startup yet.
-            Report(DiagnosticCodes.UnsupportedConstruct, $"'{operation.Id}' has parameters, so it can't occur 'when initialized'; an application can't be started with contexts yet.", initialized.Location ?? operation.Location, operation.Id);
+            // S-INIT-2: an application starts with at most one context of each type.
+            var parameterTypes = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var parameter in operation.Parameters)
+            {
+                if (!parameterTypes.Add(parameter.Type))
+                {
+                    Report(DiagnosticCodes.InvalidProgram, $"'{operation.Id}' can't occur 'when initialized', because it requires more than one '{parameter.Type}' and an application starts with at most one context of each type.", parameter.TypeLocation ?? parameter.Location ?? operation.Location, operation.Id);
+                }
+            }
         }
 
         foreach (var ordering in operation.Ordering)

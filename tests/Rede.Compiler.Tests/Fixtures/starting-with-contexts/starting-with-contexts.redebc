@@ -1,0 +1,473 @@
+{
+  "format": "redebc",
+  "bytecodeVersion": 0,
+  "irVersion": 1,
+  "languageVersion": "0.2",
+  "capabilities": [
+    {
+      "id": "rede.console",
+      "version": "0.1.0"
+    }
+  ],
+  "types": [
+    {
+      "id": "rede.console:Console Message",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "type": "String",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Production",
+      "kind": "context",
+      "fields": []
+    },
+    {
+      "id": "$app:Settings",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "greeting",
+          "type": "String",
+          "isPrimary": false,
+          "default": {
+            "type": "String",
+            "value": "Hello"
+          }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "$app:Warn",
+      "parameters": [
+        {
+          "name": "production",
+          "type": "$app:Production"
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "whenInitialized"
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": "This is production."
+          }
+        },
+        {
+          "op": "as",
+          "context": "rede.console:Console Message"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    },
+    {
+      "id": "rede.console:Write Console Message",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "rede.console:Console Message"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": true,
+      "body": []
+    },
+    {
+      "id": "$app:Greet In Production",
+      "parameters": [
+        {
+          "name": "settings",
+          "type": "$app:Settings"
+        },
+        {
+          "name": "production",
+          "type": "$app:Production"
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "whenInitialized"
+        },
+        {
+          "kind": "condition",
+          "negated": true,
+          "comparison": "equal",
+          "values": [
+            {
+              "op": "input",
+              "name": "settings"
+            },
+            {
+              "op": "read",
+              "name": "greeting"
+            },
+            {
+              "op": "push",
+              "value": {
+                "type": "String",
+                "value": ""
+              }
+            }
+          ]
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "settings"
+        },
+        {
+          "op": "read",
+          "name": "greeting"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": ", production!"
+          }
+        },
+        {
+          "op": "text",
+          "count": 2
+        },
+        {
+          "op": "as",
+          "context": "rede.console:Console Message"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    },
+    {
+      "id": "$app:Greet",
+      "parameters": [
+        {
+          "name": "settings",
+          "type": "$app:Settings"
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "whenInitialized"
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "settings"
+        },
+        {
+          "op": "read",
+          "name": "greeting"
+        },
+        {
+          "op": "as",
+          "context": "rede.console:Console Message"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    }
+  ],
+  "debug": {
+    "documents": [
+      {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "origin": "rede.console"
+      },
+      {
+        "path": "tests/conformance/starting-with-contexts/main.rede",
+        "origin": "$app"
+      }
+    ],
+    "symbols": [
+      {
+        "id": "rede.console:Console Message",
+        "name": "Console Message",
+        "location": {
+          "document": 0,
+          "start": 172,
+          "length": 69,
+          "startLine": 4,
+          "startColumn": 1,
+          "endLine": 4,
+          "endColumn": 70
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Production",
+        "name": "Production",
+        "location": {
+          "document": 1,
+          "start": 0,
+          "length": 22,
+          "startLine": 1,
+          "startColumn": 1,
+          "endLine": 1,
+          "endColumn": 23
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Settings",
+        "name": "Settings",
+        "location": {
+          "document": 1,
+          "start": 23,
+          "length": 63,
+          "startLine": 2,
+          "startColumn": 1,
+          "endLine": 2,
+          "endColumn": 64
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Warn",
+        "name": "Warn",
+        "location": {
+          "document": 1,
+          "start": 218,
+          "length": 135,
+          "startLine": 7,
+          "startColumn": 1,
+          "endLine": 8,
+          "endColumn": 55
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 312,
+            "length": 21,
+            "startLine": 8,
+            "startColumn": 14,
+            "endLine": 8,
+            "endColumn": 35
+          },
+          {
+            "document": 1,
+            "start": 312,
+            "length": 40,
+            "startLine": 8,
+            "startColumn": 14,
+            "endLine": 8,
+            "endColumn": 54
+          },
+          {
+            "document": 1,
+            "start": 303,
+            "length": 49,
+            "startLine": 8,
+            "startColumn": 5,
+            "endLine": 8,
+            "endColumn": 54
+          }
+        ]
+      },
+      {
+        "id": "rede.console:Write Console Message",
+        "name": "Write Console Message",
+        "location": {
+          "document": 0,
+          "start": 339,
+          "length": 87,
+          "startLine": 7,
+          "startColumn": 1,
+          "endLine": 7,
+          "endColumn": 88
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Greet In Production",
+        "name": "Greet In Production",
+        "location": {
+          "document": 1,
+          "start": 411,
+          "length": 211,
+          "startLine": 11,
+          "startColumn": 1,
+          "endLine": 13,
+          "endColumn": 70
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 569,
+            "length": 8,
+            "startLine": 13,
+            "startColumn": 17,
+            "endLine": 13,
+            "endColumn": 25
+          },
+          {
+            "document": 1,
+            "start": 569,
+            "length": 18,
+            "startLine": 13,
+            "startColumn": 17,
+            "endLine": 13,
+            "endColumn": 35
+          },
+          {
+            "document": 1,
+            "start": 587,
+            "length": 15,
+            "startLine": 13,
+            "startColumn": 35,
+            "endLine": 13,
+            "endColumn": 50
+          },
+          {
+            "document": 1,
+            "start": 566,
+            "length": 36,
+            "startLine": 13,
+            "startColumn": 14,
+            "endLine": 13,
+            "endColumn": 50
+          },
+          {
+            "document": 1,
+            "start": 566,
+            "length": 55,
+            "startLine": 13,
+            "startColumn": 14,
+            "endLine": 13,
+            "endColumn": 69
+          },
+          {
+            "document": 1,
+            "start": 557,
+            "length": 64,
+            "startLine": 13,
+            "startColumn": 5,
+            "endLine": 13,
+            "endColumn": 69
+          }
+        ],
+        "conditions": [
+          {
+            "location": {
+              "document": 1,
+              "start": 519,
+              "length": 32,
+              "startLine": 12,
+              "startColumn": 23,
+              "endLine": 12,
+              "endColumn": 55
+            },
+            "instructions": [
+              {
+                "document": 1,
+                "start": 528,
+                "length": 8,
+                "startLine": 12,
+                "startColumn": 32,
+                "endLine": 12,
+                "endColumn": 40
+              },
+              {
+                "document": 1,
+                "start": 528,
+                "length": 18,
+                "startLine": 12,
+                "startColumn": 32,
+                "endLine": 12,
+                "endColumn": 50
+              },
+              {
+                "document": 1,
+                "start": 549,
+                "length": 2,
+                "startLine": 12,
+                "startColumn": 53,
+                "endLine": 12,
+                "endColumn": 55
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "$app:Greet",
+        "name": "Greet",
+        "location": {
+          "document": 1,
+          "start": 88,
+          "length": 128,
+          "startLine": 4,
+          "startColumn": 1,
+          "endLine": 5,
+          "endColumn": 52
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 178,
+            "length": 8,
+            "startLine": 5,
+            "startColumn": 14,
+            "endLine": 5,
+            "endColumn": 22
+          },
+          {
+            "document": 1,
+            "start": 178,
+            "length": 18,
+            "startLine": 5,
+            "startColumn": 14,
+            "endLine": 5,
+            "endColumn": 32
+          },
+          {
+            "document": 1,
+            "start": 178,
+            "length": 37,
+            "startLine": 5,
+            "startColumn": 14,
+            "endLine": 5,
+            "endColumn": 51
+          },
+          {
+            "document": 1,
+            "start": 169,
+            "length": 46,
+            "startLine": 5,
+            "startColumn": 5,
+            "endLine": 5,
+            "endColumn": 51
+          }
+        ]
+      }
+    ]
+  }
+}
