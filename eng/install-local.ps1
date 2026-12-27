@@ -1,17 +1,17 @@
 <#
 .SYNOPSIS
-    Builds redec and installs it locally exactly as Reder would install a released version, for testing.
+    Builds redec and installs it locally the way a released version would be installed, for testing.
 
 .DESCRIPTION
     1. Publishes and packages redec (eng/publish.ps1) into artifacts/packages.
-    2. Installs it side by side with other versions in the toolchain directory Reder uses:
+    2. Installs it side by side with other versions in the Rede toolchain directory:
          Windows: %LOCALAPPDATA%\Rede\toolchains\redec\<version>\
          Others:  ~/.local/share/rede/toolchains/redec/<version>/
        Only a previous install of the same version is replaced.
     3. Runs the installed binary's `version --json` and checks it reports the expected version.
     4. Writes a local release index, artifacts/local-index/release-index.json, whose download URLs are file:
-       URLs to the local packages (with SHA-256 hashes), so Reder's install logic can be tested against it
-       without a GitHub release. Repeated runs for new versions are merged into the same index.
+       URLs to the local packages (with SHA-256 hashes), so any installer that reads the index can be
+       tested against it without a GitHub release. Repeated runs for new versions are merged into the same index.
 
     Works in Windows PowerShell 5.1 and PowerShell 7. Mirrors Rede.Language's eng/install-local.ps1.
 

@@ -16,7 +16,7 @@
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>There are two ways to run the compiler. <code>redec</code> is a command-line tool, for people and for programs such as Reder that run it as a separate process. <code>RedeCompiler</code> is a .NET class that does the same work inside another program. Both take IR and return bytecode and diagnostics, and both give the same bytes.</p>
+  <p>There are two ways to run the compiler. <code>redec</code> is a command-line tool, for people and for programs that run it as a separate process. <code>RedeCompiler</code> is a .NET class that does the same work inside another program. Both take IR and return bytecode and diagnostics, and both give the same bytes.</p>
 </section>
 
 <section id="behaviour">
@@ -91,7 +91,7 @@ foreach (var d in result.Diagnostics) Show(d);</code></pre>
   </ul>
   <h3>Decisions</h3>
   <ul>
-    <li><b>Reder runs the installed tool.</b> It doesn't reference the library, so the two can be released separately and several versions can sit side by side.</li>
+    <li><b>Hosts can use either way.</b> A host that runs the installed tool, as Reder does, is released separately from the compiler and can keep several versions side by side. A .NET host that references the library needs no separate process, but is tied to the version it was built with.</li>
     <li><b>Output and diagnostics never share a stream.</b> A host can pipe bytecode straight on without filtering it.</li>
   </ul>
 </section>

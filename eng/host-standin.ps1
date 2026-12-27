@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-    Plays Reder's part from source to bytecode: analyzes a project over `rede-lang server --stdio`, keeps the IR in
+    Plays a host's part from source to bytecode: analyzes a project over `rede-lang server --stdio`, keeps the IR in
     memory, compiles it by piping it to `redec compile -`, and prints the bytecode listing.
 
 .DESCRIPTION
     Steps, each reported as it happens:
-      1. Read the project (rede.project.json) and its capability packages' sources, as Reder reads its own project.
+      1. Read the project (rede.project.json) and its capability packages' sources, as a host such as Reder would.
       2. Start rede-lang's server; send initialize (protocol handshake).
       3. Send rede/analyze with every document inline; show the diagnostics.
       4. Shut the server down (shutdown, exit).
@@ -15,8 +15,8 @@
     Works in Windows PowerShell 5.1 and PowerShell 7.
 
 .EXAMPLE
-    ./eng/reder-standin.ps1 -Project C:\path\to\my-project
-    ./eng/reder-standin.ps1 -Project . -ShowIr -KeepIr
+    ./eng/host-standin.ps1 -Project C:\path\to\my-project
+    ./eng/host-standin.ps1 -Project . -ShowIr -KeepIr
 #>
 [CmdletBinding()]
 param(
@@ -167,7 +167,7 @@ $in = $server.StandardInput.BaseStream
 $out = $server.StandardOutput.BaseStream
 $analysis = $null
 try {
-    Send $in (@{ jsonrpc = '2.0'; id = 1; method = 'initialize'; params = @{ protocolVersions = @(1); clientName = 'reder-standin' } } | ConvertTo-Json -Depth 5 -Compress)
+    Send $in (@{ jsonrpc = '2.0'; id = 1; method = 'initialize'; params = @{ protocolVersions = @(1); clientName = 'host-standin' } } | ConvertTo-Json -Depth 5 -Compress)
     $init = Receive $out
     if (-not $init.PSObject.Properties['result']) { throw "initialize failed: $($init.error.message)" }
     Write-Detail "initialize: protocol $($init.result.protocolVersion), rede-lang $($init.result.tool.toolVersion), IR version $($init.result.tool.irVersion)"
@@ -203,7 +203,7 @@ finally {
     if ($log -and $VerbosePreference -ne 'SilentlyContinue') { Write-Verbose "Server log:`n$log" }
 }
 
-# The IR as Reder would hold it in memory.
+# The IR as a host would hold it in memory.
 $irJson = $analysis.ir | ConvertTo-Json -Depth 100 -Compress
 if ($ShowIr) { Write-Host ''; $analysis.ir | ConvertTo-Json -Depth 100 }
 

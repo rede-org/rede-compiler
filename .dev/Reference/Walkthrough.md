@@ -1,6 +1,6 @@
 # Walkthrough: your own `.rede` file to a run, by hand
 
-You take Reder's place: you write a Rede program, analyze it with `rede-lang`, compile the IR with `redec`, inspect what each step produced, and run the result with `rede-net`. Steps 1 to 8 use the command-line tools one at a time. Step 9 does what Reder does (the language server, with the IR passed in memory) using a script, and checks that both routes give identical bytecode.
+You take the place of a host, the program that runs the tools for its user (Reder is one example): you write a Rede program, analyze it with `rede-lang`, compile the IR with `redec`, inspect what each step produced, and run the result with `rede-net`. Steps 1 to 8 use the command-line tools one at a time. Step 9 does it the way a host can (the language server, with the IR passed in memory) using a script, and checks that both routes give identical bytecode.
 
 Commands are Windows PowerShell (5.1 or 7). They assume your repositories are in `$HOME\Repos`; adjust the first block if not.
 
@@ -16,7 +16,7 @@ $RedeNet  = "$env:LOCALAPPDATA\Rede\runtimes\rede.net\0.1.0\rede-net.exe"
 $Console  = "$env:LOCALAPPDATA\Rede\bindings\rede.net.console\0.1.0"
 ```
 
-1. **rede-lang**, installed the way Reder installs it:
+1. **rede-lang**, installed in the Rede toolchain folder:
    ```powershell
    & $RedeLang version --json        # expect toolVersion 0.1.0, irVersion 1
    ```
@@ -215,12 +215,12 @@ Hello from my own file!
 
 Add `--trace` to see each operation occur and what caused it. Leave out `$Console`, and the run stops with an error that names the operation without a binding.
 
-## 9. As Reder: language server and IR in memory
+## 9. As a host: language server and IR in memory
 
-Reder doesn't use files between the tools. It runs `rede-lang server --stdio` (JSON-RPC), sends the sources inline, keeps the returned IR in memory, and passes it to the compiler. `eng/reder-standin.ps1` does the same and reports each step:
+A host doesn't need files between the tools. It can run `rede-lang server --stdio` (JSON-RPC), send the sources inline, keep the returned IR in memory, and pass it to the compiler, as Reder does. `eng/host-standin.ps1` does the same and reports each step:
 
 ```powershell
-& "$Repos\Rede.Compiler\eng\reder-standin.ps1" -Project $Sandbox
+& "$Repos\Rede.Compiler\eng\host-standin.ps1" -Project $Sandbox
 ```
 Expect these steps: 1. read the project, 2. start the server (`initialize`), 3. `rede/analyze` (diagnostics, `IR complete: True`), 4. shutdown, 5. build (IR piped to `redec compile -` on stdin, written to `out\program.redebc`), and 6. the dump. With `-ShowIr` it prints the IR it received; with `-KeepIr` it saves it next to the bytecode.
 
@@ -228,7 +228,7 @@ Expect these steps: 1. read the project, 2. start the server (`initialize`), 3. 
 ```powershell
 & $RedeLang analyze --emit-ir out\cli.ir.json | Out-Null
 & $Redec compile out\cli.ir.json -o out\cli.redebc
-& "$Repos\Rede.Compiler\eng\reder-standin.ps1" -Project $Sandbox | Out-Null
+& "$Repos\Rede.Compiler\eng\host-standin.ps1" -Project $Sandbox | Out-Null
 (Get-FileHash out\cli.redebc).Hash -eq (Get-FileHash out\program.redebc).Hash      # True
 ```
 

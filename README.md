@@ -14,7 +14,7 @@ What it does today, feature by feature, is in the [feature map](.dev/Features/Fe
 ```
 
 - **Rede.Language** answers *what the program means*. It parses, resolves names, checks types and rules, computes defaults, and emits the analyzed IR plus diagnostics. Capability declarations tell it what a program can use, without their implementations.
-- **Reder** (the Semantic Development Environment) orchestrates. It runs `rede-lang`, keeps the IR in memory, passes it to the installed `redec`, and runs the result on a target runtime with that runtime's bindings.
+- **A host** orchestrates. It is any program that runs the toolchain, such as an editor or a build tool. It gets the IR from `rede-lang`, passes it to the compiler, and runs the result on a target runtime with that runtime's bindings. Reder, the Semantic Development Environment, is one example: it keeps the IR in memory and runs the installed `redec`.
 - **Rede.Compiler** answers *how the program executes*. It validates the IR, lowers it, and writes `.redebc`. It never parses Rede source and never repeats semantic analysis.
 - **A target runtime** (one per target, e.g. Rede.Net for C#) loads bytecode, implements the [Execution Semantics](https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md) exactly, and hosts **capability bindings**: per-target implementations of capabilities' external operations. Everything package-specific is a binding; the compiler has no plugins.
 
@@ -22,7 +22,7 @@ The projects share **only documented formats**: the IR (Rede.Language's) and `.r
 
 ## Input: the analyzed IR
 
-- **How it arrives:** as JSON. A host such as Reder pipes the IR it holds from `rede/analyze` to `redec compile -` on stdin. A .NET host can also compile in process (`RedeCompiler.Compile`). From the command line, `rede-lang analyze … --emit-ir out.ir.json` writes it to a file.
+- **How it arrives:** as JSON. A host can pipe the IR it holds from `rede/analyze` to `redec compile -` on stdin. A .NET host can also compile in process (`RedeCompiler.Compile`). From the command line, `rede-lang analyze … --emit-ir out.ir.json` writes it to a file.
 - **Versions:** the compiler checks `irVersion` (currently `1`) before reading anything else and refuses versions it doesn't know.
 - **Only complete programs:** IR with `isComplete: false` comes from a program with errors. It exists for editors and is always refused.
 - **Identity:** declarations are referenced by symbol id, `"<origin>:<name>"`, where the origin is `$app` for the application or a capability id (`rede.console:Console Message`). Bytecode, bindings and debug information use the same ids.
@@ -35,7 +35,7 @@ The projects share **only documented formats**: the IR (Rede.Language's) and `.r
 - **High-level and target-independent:** types, operations, qualifications and ordering stay visible. Operation bodies are a few stack instructions (`push`, `input`, `as`, `evaluate`, `evaluateTogether`), and each runtime implements selection and evaluation.
 - **Version 0 is readable JSON**, so every step can be inspected. The model is the contract: a compact binary encoding of the same model follows once the format settles.
 - **Deterministic:** the same IR and options always give the same bytes. The compiler also fixes the order of operations that occur for the same reason, so every runtime performs them alike.
-- **A debug section** (like .NET's `.pdb`) maps every declaration and instruction to its symbol id and source location, so failures in a runtime or generated code point at Rede source and can be shown in Reder.
+- **A debug section** (like .NET's `.pdb`) maps every declaration and instruction to its symbol id and source location, so failures in a runtime or generated code point at Rede source and can be shown there by any editor or tool.
 
 **Direction.** Targets will consume bytecode in two ways from the same model. **Interpreting** is a small runtime per target, with bindings injected, that runs `.redebc` directly: simplest, and the first path (Rede.Net). **Transpiling** translates the bytecode into target-language source (C#, Python, …): readable output in the target's own types, which matters most for cross-stack programs. Keeping the bytecode high-level is what keeps both possible.
 
@@ -77,7 +77,7 @@ foreach (var d in result.Diagnostics) Show(d);       // code, severity, message,
 
 ### Installing locally
 
-Reder uses `redec` as an installed tool, one folder per version, and never as a project reference. To install it the way Reder will:
+`redec` can be installed as a tool, one folder per version, where any host can find it. To install it from this repository:
 
 ```powershell
 ./eng/install-local.ps1 -NoAot                  # -NoAot: no C++ toolchain needed; omit for Native AOT
@@ -89,13 +89,13 @@ The script:
 1. publishes `redec` and packages the executable alone as `artifacts/packages/redec-<version>-<rid>.zip` (`.tar.gz` for other platforms), using `eng/publish.ps1`;
 2. installs it to `%LOCALAPPDATA%\Rede\toolchains\redec\<version>\` (other OSes: `~/.local/share/rede/toolchains/redec/<version>/`), replacing only an earlier install of the same version;
 3. checks that the installed binary's `version --json` reports that version;
-4. adds the version to `artifacts/local-index/release-index.json`, whose `file:` URLs let Reder's installer be tested without a GitHub release.
+4. adds the version to `artifacts/local-index/release-index.json`, whose `file:` URLs let any installer that reads the index be tested without a GitHub release.
 
 On Linux and macOS, run it with PowerShell 7 and pass `-Rid` (such as `linux-x64`). Native AOT needs the [AOT prerequisites](https://aka.ms/nativeaot-prerequisites): on Windows, Visual Studio's *Desktop development with C++* workload.
 
 ## Contracts for hosts
 
-Reder and other hosts rely on the following. Changes are **additive**: new properties may appear, so ignore ones you don't know. Existing names, types and meanings stay.
+A host is any program that runs `redec`, such as an editor, a build tool or Reder. Hosts can rely on the following. Changes are **additive**: new properties may appear, so ignore ones you don't know. Existing names, types and meanings stay.
 
 ### `redec version --json`
 
@@ -169,7 +169,7 @@ src/Rede.Compiler/
   Bytecode/                    The readable listing (redec dump)
   Diagnostics/                 Structured diagnostics with codes and source locations
 src/Rede.Compiler.Cli/         redec, the standalone tool
-eng/                           Packaging, local install, release index, and a stand-in for Reder
+eng/                           Packaging, local install, release index, and a stand-in for a host
 tests/Rede.Compiler.Tests/     Golden, determinism, rejection, format and CLI tests; fixtures in Fixtures/
 .dev/Features/                 The feature map, and a page for each language and compiler feature
 .dev/Issues/                   What is known to be wrong
@@ -187,7 +187,7 @@ Dependencies only point down the list: the CLI references the compiler, the comp
 
 ## Open
 
-- **Separately compiled units**, linked by symbol id at load time. Reder re-analyzes the whole program (it's cheap), compares declarations, and recompiles a declaration only if it or anything it transitively depends on (`dependsOn`) changed.
+- **Separately compiled units**, linked by symbol id at load time. A host could then re-analyze the whole program (it's cheap), compare declarations, and recompile a declaration only if it or anything it transitively depends on (`dependsOn`) changed.
 - **Stable symbol identity** that survives renames (open in Rede.Language).
 - **Operations' semantics** (further conditions, stated ordering) as Rede.Language settles them. These shape the instructions and qualifications the bytecode needs.
 
