@@ -54,7 +54,7 @@ A runtime must keep every digit, so it needs a number type without a limit.
 
 `{ "kind": "condition", negated, comparison, values }` (S-WHEN-1):
 
-- `values`: instructions that start with an empty stack and leave two values on it, first the left one and then the right. They never contain `evaluate` or `evaluateTogether`.
+- `values`: instructions that start with an empty stack and leave two values on it, first the left one and then the right. They never contain `evaluate`, `evaluateTogether` or `change`.
 - `comparison`: how the left value must compare with the right: `equal`, `less`, `greater`, `lessOrEqual` or `greaterOrEqual`. Both are a `Num`, or for `equal` possibly a `String`. Readers must refuse a comparison they don't know.
 - `negated`: `true` if the comparison must not hold.
 
@@ -98,6 +98,7 @@ The discriminator is `op`.
 | `convert` | `type`: always `String` | …, number → …, text | `value to String` (S-TO-1): a `Num` as text, in the form that [Numbers](#numbers) describes, whatever the computer's language or region. |
 | `text` | `count`: 1 or more | …, part 1, …, part *count* → …, text | Text with values (S-TEXT-1): joins `count` texts in the order they were pushed, with nothing between them. |
 | `as` | `context: <symbol id>` of a context or record | …, value → …, instance | `value as Type` (S-AS-1): a new instance whose primary value is the value and whose other data are at their defaults. |
+| `change` | `places`: 1 or more `{ name, path }` | …, value 1, …, value *n* → … | `target is value` (S-DATA-2): takes a value for each place, and then sets the places from the first to the last. See [Places](#places). |
 | `evaluate` | — | …, instance → … | `evaluate` (S-EVAL-1): performs every operation that requires exactly that context, and waits until all have finished. |
 | `evaluateTogether` | `count`: 2 or more | …, instance 1, …, instance *count* → … | `evaluate <a, b>` (S-EVAL-2): performs every operation that requires exactly these contexts, the same types and as many of each, and waits until all have finished. Instances of one type go to that type's parameters in the order they were pushed. |
 
@@ -109,6 +110,19 @@ For example, `evaluate a` in an operation with the parameter `a` is:
 ```
 
 A runtime keeps the instances an operation was given until that operation has finished. A body can push each of them any number of times, or never. In `evaluate <a, a>`, the one instance is pushed twice and counts as two contexts.
+
+#### Places
+
+A place is data that `change` sets. `name` is one of the operation's own `parameters`, and `path` has the names of the fields that lead to the data, from the outside in, with `itself` for a primary value. `segment(start)(x) is 5` is:
+
+```json
+{ "op": "push", "value": { "type": "Num", "value": "5" } },
+{ "op": "change", "places": [{ "name": "segment", "path": ["start", "x"] }] }
+```
+
+The place is inside the context itself, never in a copy, so everyone who has the context sees the change. The values were pushed in the order of the places, so the last is on top. A record that is set is copied (S-DATA-3): afterwards, changing it in one place never changes it in another. A change doesn't make any operation occur.
+
+#### Arithmetic
 
 Results of `add`, `subtract`, `multiply` and `negative` are exact. `divide` is exact if the quotient's digits end, and otherwise rounded to the nearest number with 34 significant digits. `remainder` is `a - b * q`, where `q` is the exact quotient rounded down to a whole number, so `-7 % 2` is `1`. Dividing by zero in a body stops the program (S-ERR-1), with an error that names the operation and, when known, the place in the source.
 
@@ -129,8 +143,8 @@ A valid module satisfies the following (`BytecodeValidator` checks all of it). R
 - Parameter types are contexts. Ordering references name operations.
 - External operations have no body and come from a capability listed in `capabilities`.
 - Every `input` names a parameter of its own operation, and pushes a value of that parameter's type.
-- Every condition's `values` are stack-correct in the same way as a body, leave two values that its `comparison` can compare, and evaluate nothing.
-- Every body is stack-correct: each instruction receives what its row above says, and nothing is left over. The types suit: `read` names a field of the instance it receives, `as` receives a value of the primary value's type, `operator` and `negative` receive the types they state, `convert` receives a `Num`, `text` receives at least 1 `String`, and only contexts are evaluated, at least 2 for `evaluateTogether`.
+- Every condition's `values` are stack-correct in the same way as a body, leave two values that its `comparison` can compare, and evaluate and change nothing.
+- Every body is stack-correct: each instruction receives what its row above says, and nothing is left over. The types suit: `read` names a field of the instance it receives, `as` receives a value of the primary value's type, `operator` and `negative` receive the types they state, `convert` receives a `Num`, `text` receives at least 1 `String`, `change` has at least 1 place, each exists and receives a value of its type, and only contexts are evaluated, at least 2 for `evaluateTogether`.
 - Debug entries name declared symbols, map as many instructions as the body and each condition have, and refer to existing documents.
 
 ## Example: hello world

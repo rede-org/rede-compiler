@@ -1,0 +1,1011 @@
+{
+  "format": "redebc",
+  "bytecodeVersion": 0,
+  "irVersion": 1,
+  "languageVersion": "0.2",
+  "capabilities": [
+    {
+      "id": "rede.console",
+      "version": "0.1.0"
+    }
+  ],
+  "types": [
+    {
+      "id": "rede.console:Console Message",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "type": "String",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Order",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "price",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "name": "quantity",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "name": "total",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Position",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "name": "y",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Offset",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "name": "y",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Segment",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "start",
+          "type": "$app:Point",
+          "isPrimary": false
+        },
+        {
+          "name": "finish",
+          "type": "$app:Point",
+          "isPrimary": false
+        }
+      ]
+    },
+    {
+      "id": "$app:Score",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Point",
+      "kind": "record",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "name": "y",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "$app:Move",
+      "parameters": [
+        {
+          "name": "position",
+          "type": "$app:Position"
+        },
+        {
+          "name": "offset",
+          "type": "$app:Offset"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "position"
+        },
+        {
+          "op": "read",
+          "name": "x"
+        },
+        {
+          "op": "input",
+          "name": "offset"
+        },
+        {
+          "op": "read",
+          "name": "x"
+        },
+        {
+          "op": "operator",
+          "operator": "add",
+          "type": "Num"
+        },
+        {
+          "op": "input",
+          "name": "position"
+        },
+        {
+          "op": "read",
+          "name": "y"
+        },
+        {
+          "op": "input",
+          "name": "offset"
+        },
+        {
+          "op": "read",
+          "name": "y"
+        },
+        {
+          "op": "operator",
+          "operator": "add",
+          "type": "Num"
+        },
+        {
+          "op": "change",
+          "places": [
+            {
+              "name": "position",
+              "path": [
+                "x"
+              ]
+            },
+            {
+              "name": "position",
+              "path": [
+                "y"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "$app:Total Order",
+      "parameters": [
+        {
+          "name": "order",
+          "type": "$app:Order"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "order"
+        },
+        {
+          "op": "read",
+          "name": "quantity"
+        },
+        {
+          "op": "input",
+          "name": "order"
+        },
+        {
+          "op": "read",
+          "name": "price"
+        },
+        {
+          "op": "operator",
+          "operator": "multiply",
+          "type": "Num"
+        },
+        {
+          "op": "change",
+          "places": [
+            {
+              "name": "order",
+              "path": [
+                "total"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "input",
+          "name": "order"
+        },
+        {
+          "op": "read",
+          "name": "total"
+        },
+        {
+          "op": "convert",
+          "type": "String"
+        },
+        {
+          "op": "as",
+          "context": "rede.console:Console Message"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    },
+    {
+      "id": "rede.console:Write Console Message",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "rede.console:Console Message"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": true,
+      "body": []
+    },
+    {
+      "id": "$app:Add Point",
+      "parameters": [
+        {
+          "name": "score",
+          "type": "$app:Score"
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "condition",
+          "negated": false,
+          "comparison": "less",
+          "values": [
+            {
+              "op": "input",
+              "name": "score"
+            },
+            {
+              "op": "read",
+              "name": "itself"
+            },
+            {
+              "op": "push",
+              "value": {
+                "type": "Num",
+                "value": "10"
+              }
+            }
+          ]
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "score"
+        },
+        {
+          "op": "read",
+          "name": "itself"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "1"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "add",
+          "type": "Num"
+        },
+        {
+          "op": "change",
+          "places": [
+            {
+              "name": "score",
+              "path": [
+                "itself"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "$app:Flatten",
+      "parameters": [
+        {
+          "name": "segment",
+          "type": "$app:Segment"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "segment"
+        },
+        {
+          "op": "read",
+          "name": "start"
+        },
+        {
+          "op": "change",
+          "places": [
+            {
+              "name": "segment",
+              "path": [
+                "finish"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "input",
+          "name": "segment"
+        },
+        {
+          "op": "read",
+          "name": "finish"
+        },
+        {
+          "op": "read",
+          "name": "x"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "1"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "add",
+          "type": "Num"
+        },
+        {
+          "op": "change",
+          "places": [
+            {
+              "name": "segment",
+              "path": [
+                "finish",
+                "x"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "debug": {
+    "documents": [
+      {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "origin": "rede.console"
+      },
+      {
+        "path": "tests/conformance/changing-data/main.rede",
+        "origin": "$app"
+      }
+    ],
+    "symbols": [
+      {
+        "id": "rede.console:Console Message",
+        "name": "Console Message",
+        "location": {
+          "document": 0,
+          "start": 172,
+          "length": 69,
+          "startLine": 4,
+          "startColumn": 1,
+          "endLine": 4,
+          "endColumn": 70
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Order",
+        "name": "Order",
+        "location": {
+          "document": 1,
+          "start": 0,
+          "length": 56,
+          "startLine": 1,
+          "startColumn": 1,
+          "endLine": 1,
+          "endColumn": 57
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Position",
+        "name": "Position",
+        "location": {
+          "document": 1,
+          "start": 57,
+          "length": 36,
+          "startLine": 2,
+          "startColumn": 1,
+          "endLine": 2,
+          "endColumn": 37
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Offset",
+        "name": "Offset",
+        "location": {
+          "document": 1,
+          "start": 94,
+          "length": 34,
+          "startLine": 3,
+          "startColumn": 1,
+          "endLine": 3,
+          "endColumn": 35
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Segment",
+        "name": "Segment",
+        "location": {
+          "document": 1,
+          "start": 162,
+          "length": 67,
+          "startLine": 5,
+          "startColumn": 1,
+          "endLine": 5,
+          "endColumn": 68
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Score",
+        "name": "Score",
+        "location": {
+          "document": 1,
+          "start": 230,
+          "length": 35,
+          "startLine": 6,
+          "startColumn": 1,
+          "endLine": 6,
+          "endColumn": 36
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Point",
+        "name": "Point",
+        "location": {
+          "document": 1,
+          "start": 129,
+          "length": 32,
+          "startLine": 4,
+          "startColumn": 1,
+          "endLine": 4,
+          "endColumn": 33
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Move",
+        "name": "Move",
+        "location": {
+          "document": 1,
+          "start": 481,
+          "length": 143,
+          "startLine": 13,
+          "startColumn": 1,
+          "endLine": 14,
+          "endColumn": 74
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 574,
+            "length": 8,
+            "startLine": 14,
+            "startColumn": 24,
+            "endLine": 14,
+            "endColumn": 32
+          },
+          {
+            "document": 1,
+            "start": 574,
+            "length": 11,
+            "startLine": 14,
+            "startColumn": 24,
+            "endLine": 14,
+            "endColumn": 35
+          },
+          {
+            "document": 1,
+            "start": 588,
+            "length": 6,
+            "startLine": 14,
+            "startColumn": 38,
+            "endLine": 14,
+            "endColumn": 44
+          },
+          {
+            "document": 1,
+            "start": 588,
+            "length": 9,
+            "startLine": 14,
+            "startColumn": 38,
+            "endLine": 14,
+            "endColumn": 47
+          },
+          {
+            "document": 1,
+            "start": 574,
+            "length": 23,
+            "startLine": 14,
+            "startColumn": 24,
+            "endLine": 14,
+            "endColumn": 47
+          },
+          {
+            "document": 1,
+            "start": 599,
+            "length": 8,
+            "startLine": 14,
+            "startColumn": 49,
+            "endLine": 14,
+            "endColumn": 57
+          },
+          {
+            "document": 1,
+            "start": 599,
+            "length": 11,
+            "startLine": 14,
+            "startColumn": 49,
+            "endLine": 14,
+            "endColumn": 60
+          },
+          {
+            "document": 1,
+            "start": 613,
+            "length": 6,
+            "startLine": 14,
+            "startColumn": 63,
+            "endLine": 14,
+            "endColumn": 69
+          },
+          {
+            "document": 1,
+            "start": 613,
+            "length": 9,
+            "startLine": 14,
+            "startColumn": 63,
+            "endLine": 14,
+            "endColumn": 72
+          },
+          {
+            "document": 1,
+            "start": 599,
+            "length": 23,
+            "startLine": 14,
+            "startColumn": 49,
+            "endLine": 14,
+            "endColumn": 72
+          },
+          {
+            "document": 1,
+            "start": 555,
+            "length": 68,
+            "startLine": 14,
+            "startColumn": 5,
+            "endLine": 14,
+            "endColumn": 73
+          }
+        ]
+      },
+      {
+        "id": "$app:Total Order",
+        "name": "Total Order",
+        "location": {
+          "document": 1,
+          "start": 267,
+          "length": 165,
+          "startLine": 8,
+          "startColumn": 1,
+          "endLine": 10,
+          "endColumn": 46
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 355,
+            "length": 5,
+            "startLine": 9,
+            "startColumn": 21,
+            "endLine": 9,
+            "endColumn": 26
+          },
+          {
+            "document": 1,
+            "start": 355,
+            "length": 15,
+            "startLine": 9,
+            "startColumn": 21,
+            "endLine": 9,
+            "endColumn": 36
+          },
+          {
+            "document": 1,
+            "start": 373,
+            "length": 5,
+            "startLine": 9,
+            "startColumn": 39,
+            "endLine": 9,
+            "endColumn": 44
+          },
+          {
+            "document": 1,
+            "start": 373,
+            "length": 12,
+            "startLine": 9,
+            "startColumn": 39,
+            "endLine": 9,
+            "endColumn": 51
+          },
+          {
+            "document": 1,
+            "start": 355,
+            "length": 30,
+            "startLine": 9,
+            "startColumn": 21,
+            "endLine": 9,
+            "endColumn": 51
+          },
+          {
+            "document": 1,
+            "start": 339,
+            "length": 46,
+            "startLine": 9,
+            "startColumn": 5,
+            "endLine": 9,
+            "endColumn": 51
+          },
+          {
+            "document": 1,
+            "start": 400,
+            "length": 5,
+            "startLine": 10,
+            "startColumn": 14,
+            "endLine": 10,
+            "endColumn": 19
+          },
+          {
+            "document": 1,
+            "start": 400,
+            "length": 12,
+            "startLine": 10,
+            "startColumn": 14,
+            "endLine": 10,
+            "endColumn": 26
+          },
+          {
+            "document": 1,
+            "start": 400,
+            "length": 31,
+            "startLine": 10,
+            "startColumn": 14,
+            "endLine": 10,
+            "endColumn": 45
+          },
+          {
+            "document": 1,
+            "start": 400,
+            "length": 31,
+            "startLine": 10,
+            "startColumn": 14,
+            "endLine": 10,
+            "endColumn": 45
+          },
+          {
+            "document": 1,
+            "start": 391,
+            "length": 40,
+            "startLine": 10,
+            "startColumn": 5,
+            "endLine": 10,
+            "endColumn": 45
+          }
+        ]
+      },
+      {
+        "id": "rede.console:Write Console Message",
+        "name": "Write Console Message",
+        "location": {
+          "document": 0,
+          "start": 339,
+          "length": 87,
+          "startLine": 7,
+          "startColumn": 1,
+          "endLine": 7,
+          "endColumn": 88
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Add Point",
+        "name": "Add Point",
+        "location": {
+          "document": 1,
+          "start": 707,
+          "length": 90,
+          "startLine": 17,
+          "startColumn": 1,
+          "endLine": 18,
+          "endColumn": 25
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 777,
+            "length": 5,
+            "startLine": 18,
+            "startColumn": 5,
+            "endLine": 18,
+            "endColumn": 10
+          },
+          {
+            "document": 1,
+            "start": 786,
+            "length": 6,
+            "startLine": 18,
+            "startColumn": 14,
+            "endLine": 18,
+            "endColumn": 20
+          },
+          {
+            "document": 1,
+            "start": 795,
+            "length": 1,
+            "startLine": 18,
+            "startColumn": 23,
+            "endLine": 18,
+            "endColumn": 24
+          },
+          {
+            "document": 1,
+            "start": 786,
+            "length": 10,
+            "startLine": 18,
+            "startColumn": 14,
+            "endLine": 18,
+            "endColumn": 24
+          },
+          {
+            "document": 1,
+            "start": 777,
+            "length": 19,
+            "startLine": 18,
+            "startColumn": 5,
+            "endLine": 18,
+            "endColumn": 24
+          }
+        ],
+        "conditions": [
+          {
+            "location": {
+              "document": 1,
+              "start": 756,
+              "length": 15,
+              "startLine": 17,
+              "startColumn": 50,
+              "endLine": 17,
+              "endColumn": 65
+            },
+            "instructions": [
+              {
+                "document": 1,
+                "start": 761,
+                "length": 5,
+                "startLine": 17,
+                "startColumn": 55,
+                "endLine": 17,
+                "endColumn": 60
+              },
+              {
+                "document": 1,
+                "start": 761,
+                "length": 5,
+                "startLine": 17,
+                "startColumn": 55,
+                "endLine": 17,
+                "endColumn": 60
+              },
+              {
+                "document": 1,
+                "start": 769,
+                "length": 2,
+                "startLine": 17,
+                "startColumn": 63,
+                "endLine": 17,
+                "endColumn": 65
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "$app:Flatten",
+        "name": "Flatten",
+        "location": {
+          "document": 1,
+          "start": 863,
+          "length": 129,
+          "startLine": 21,
+          "startColumn": 1,
+          "endLine": 23,
+          "endColumn": 38
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 939,
+            "length": 7,
+            "startLine": 22,
+            "startColumn": 24,
+            "endLine": 22,
+            "endColumn": 31
+          },
+          {
+            "document": 1,
+            "start": 939,
+            "length": 14,
+            "startLine": 22,
+            "startColumn": 24,
+            "endLine": 22,
+            "endColumn": 38
+          },
+          {
+            "document": 1,
+            "start": 920,
+            "length": 33,
+            "startLine": 22,
+            "startColumn": 5,
+            "endLine": 22,
+            "endColumn": 38
+          },
+          {
+            "document": 1,
+            "start": 959,
+            "length": 7,
+            "startLine": 23,
+            "startColumn": 5,
+            "endLine": 23,
+            "endColumn": 12
+          },
+          {
+            "document": 1,
+            "start": 959,
+            "length": 15,
+            "startLine": 23,
+            "startColumn": 5,
+            "endLine": 23,
+            "endColumn": 20
+          },
+          {
+            "document": 1,
+            "start": 981,
+            "length": 6,
+            "startLine": 23,
+            "startColumn": 27,
+            "endLine": 23,
+            "endColumn": 33
+          },
+          {
+            "document": 1,
+            "start": 990,
+            "length": 1,
+            "startLine": 23,
+            "startColumn": 36,
+            "endLine": 23,
+            "endColumn": 37
+          },
+          {
+            "document": 1,
+            "start": 981,
+            "length": 10,
+            "startLine": 23,
+            "startColumn": 27,
+            "endLine": 23,
+            "endColumn": 37
+          },
+          {
+            "document": 1,
+            "start": 959,
+            "length": 32,
+            "startLine": 23,
+            "startColumn": 5,
+            "endLine": 23,
+            "endColumn": 37
+          }
+        ]
+      }
+    ]
+  }
+}

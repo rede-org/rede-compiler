@@ -99,10 +99,14 @@ public static class BytecodeListing
         ConvertInstruction convert => $"convert to {convert.Type}",
         TextInstruction text => string.Create(CultureInfo.InvariantCulture, $"text of {text.Count}"),
         AsInstruction asInstruction => $"as {asInstruction.Context}",
+        ChangeInstruction change => $"change {string.Join(", ", change.Places.Select(FormatPlace))}",
         EvaluateInstruction => "evaluate",
         EvaluateTogetherInstruction together => string.Create(CultureInfo.InvariantCulture, $"evaluate {together.Count} together"),
         _ => "unknown",
     };
+
+    /// <summary>A place as source writes it, such as <c>segment(start)(x)</c>.</summary>
+    private static string FormatPlace(BytecodePlace place) => place.Name + string.Concat(place.Path.Select(name => $"({name})"));
 
     private static string FormatValue(BytecodeValue value) => $"{value.Type} {FormatConstant(value)}";
 

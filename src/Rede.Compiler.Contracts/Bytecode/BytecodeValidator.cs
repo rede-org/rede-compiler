@@ -224,9 +224,9 @@ public static class BytecodeValidator
             return;
         }
 
-        if (condition.Values.Any(instruction => instruction is EvaluateInstruction or EvaluateTogetherInstruction))
+        if (condition.Values.Any(instruction => instruction is EvaluateInstruction or EvaluateTogetherInstruction or ChangeInstruction))
         {
-            problems.Add($"{where}: only a body can evaluate.");
+            problems.Add($"{where}: only a body can evaluate or change anything.");
             return;
         }
 
@@ -419,6 +419,35 @@ public static class BytecodeValidator
                     stack.Push(created.Id);
                     break;
 
+                case ChangeInstruction change:
+                    if (change.Places.Count == 0)
+                    {
+                        problems.Add($"{at}: 'change' needs at least one place.");
+                        return null;
+                    }
+
+                    foreach (var place in change.Places.Reverse())
+                    {
+                        if (TypeOfPlace(place, operation, types) is not { } placeType)
+                        {
+                            problems.Add($"{at}: 'change' names a place in '{place.Name}' that doesn't exist.");
+                            return null;
+                        }
+
+                        if (!stack.TryPop(out var newType))
+                        {
+                            problems.Add($"{at}: 'change' needs {change.Places.Count.ToString(CultureInfo.InvariantCulture)} value(s) on the stack.");
+                            return null;
+                        }
+
+                        if (newType != placeType)
+                        {
+                            problems.Add($"{at}: 'change' received {newType} for data of type {placeType}.");
+                        }
+                    }
+
+                    break;
+
                 case EvaluateInstruction:
                     if (!stack.TryPop(out var evaluatedType))
                     {
@@ -512,6 +541,23 @@ public static class BytecodeValidator
 
     private static bool IsContext(string type, Dictionary<string, BytecodeDataType> types) =>
         types.TryGetValue(type, out var dataType) && dataType.Kind == BytecodeDataTypeKind.Context;
+
+    /// <summary>The type of the data at a place, or null if there is no such place.</summary>
+    private static string? TypeOfPlace(BytecodePlace place, BytecodeOperation operation, Dictionary<string, BytecodeDataType> types)
+    {
+        if (place.Path.Count == 0)
+        {
+            return null;
+        }
+
+        var type = operation.Parameters.FirstOrDefault(parameter => parameter.Name == place.Name)?.Type;
+        foreach (var name in place.Path)
+        {
+            type = type is null ? null : types.GetValueOrDefault(type)?.Fields.FirstOrDefault(field => field.Name == name)?.Type;
+        }
+
+        return type;
+    }
 
     /// <summary>Whether a type is the built-in one given, or a context or record whose primary value has that type.</summary>
     private static bool IsOrHolds(string type, string builtIn, Dictionary<string, BytecodeDataType> types) =>

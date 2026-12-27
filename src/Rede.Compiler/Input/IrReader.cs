@@ -125,7 +125,15 @@ internal static class IrReader
             || operation.Qualifications.Any(qualification => qualification is null
                 || (qualification is IrCondition condition && (HasNullItem(condition.Left) || HasNullItem(condition.Right))))
             || operation.Ordering.Contains(null!)
-            || operation.Body.Any(statement => statement is null || (statement is IrEvaluateStatement evaluate && HasNullItem(evaluate.Target))));
+            || operation.Body.Any(HasNullItem));
+
+    private static bool HasNullItem(IrStatement? statement) => statement switch
+    {
+        null => true,
+        IrEvaluateStatement evaluate => HasNullItem(evaluate.Target),
+        IrChangeStatement change => change.Changes.Any(item => item is null || HasNullItem(item.Target) || HasNullItem(item.Value)),
+        _ => false,
+    };
 
     private static bool HasNullItem(IrExpression expression) => expression switch
     {

@@ -45,10 +45,10 @@ Say Together :: Console Message with Console Message :
 
   <h3>What can be written</h3>
   <ul>
-    <li><b>Statements.</b> A body is a list of <code>evaluate</code> statements, compiled in the order they are written. Each finishes, along with everything it caused, before the next one starts. Several contexts can also be evaluated together (<a href="L007_SeveralContexts.html">L007</a>).</li>
+    <li><b>Statements.</b> A body is a list of statements, compiled in the order they are written. This page describes <code>evaluate</code>. Each finishes, along with everything it caused, before the next one starts. Several contexts can also be evaluated together (<a href="L007_SeveralContexts.html">L007</a>).</li>
     <li><b>Literals.</b> <code>String</code> and <code>Num</code> values compile. <a href="L008_NumValues.html">L008</a> describes numbers.</li>
     <li><b><code>as</code>.</b> The context must have a primary value, and the value given must be of that type. It can also name a record (<a href="L008_NumValues.html">L008</a>). The new instance's other fields start at their defaults.</li>
-    <li><b>Input contexts.</b> The name of one of the operation's own parameters is the context it was given: that same instance, never a copy. It can be used any number of times, alone or in a group, and its data can be read (<a href="L014_ReadingData.html">L014</a>). An operation can cause itself this way without end. That compiles, and the runtime's nesting limit stops it.</li>
+    <li><b>Input contexts.</b> The name of one of the operation's own parameters is the context it was given: that same instance, never a copy. It can be used any number of times, alone or in a group, and its data can be read (<a href="L014_ReadingData.html">L014</a>) and changed (<a href="L015_ChangingData.html">L015</a>). An operation can cause itself this way without end. That compiles, and the runtime's nesting limit stops it.</li>
   </ul>
 
   <h3>What is refused</h3>

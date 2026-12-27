@@ -1,0 +1,1521 @@
+{
+  "irVersion": 1,
+  "languageVersion": "0.2",
+  "isComplete": true,
+  "capabilities": [
+    {
+      "id": "rede.console",
+      "version": "0.1.0"
+    }
+  ],
+  "documents": [
+    {
+      "path": "tests/conformance/_capabilities/console/console.rede",
+      "origin": "rede.console"
+    },
+    {
+      "path": "tests/conformance/changing-data/main.rede",
+      "origin": "$app"
+    }
+  ],
+  "contexts": [
+    {
+      "id": "rede.console:Console Message",
+      "name": "Console Message",
+      "origin": "rede.console",
+      "description": "a String of text to show in the console",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "value": "",
+            "type": "String"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 193,
+            "length": 6,
+            "startLine": 4,
+            "startColumn": 22,
+            "endLine": 4,
+            "endColumn": 28
+          },
+          "typeLocation": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 193,
+            "length": 6,
+            "startLine": 4,
+            "startColumn": 22,
+            "endLine": 4,
+            "endColumn": 28
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "start": 172,
+        "length": 69,
+        "startLine": 4,
+        "startColumn": 1,
+        "endLine": 4,
+        "endColumn": 70
+      }
+    },
+    {
+      "id": "$app:Order",
+      "name": "Order",
+      "origin": "$app",
+      "description": "Num, Num, Num",
+      "fields": [
+        {
+          "name": "price",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 33,
+            "length": 5,
+            "startLine": 1,
+            "startColumn": 34,
+            "endLine": 1,
+            "endColumn": 39
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 9,
+            "length": 3,
+            "startLine": 1,
+            "startColumn": 10,
+            "endLine": 1,
+            "endColumn": 13
+          }
+        },
+        {
+          "name": "quantity",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 40,
+            "length": 8,
+            "startLine": 1,
+            "startColumn": 41,
+            "endLine": 1,
+            "endColumn": 49
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 14,
+            "length": 3,
+            "startLine": 1,
+            "startColumn": 15,
+            "endLine": 1,
+            "endColumn": 18
+          }
+        },
+        {
+          "name": "total",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 50,
+            "length": 5,
+            "startLine": 1,
+            "startColumn": 51,
+            "endLine": 1,
+            "endColumn": 56
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 19,
+            "length": 3,
+            "startLine": 1,
+            "startColumn": 20,
+            "endLine": 1,
+            "endColumn": 23
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 0,
+        "length": 56,
+        "startLine": 1,
+        "startColumn": 1,
+        "endLine": 1,
+        "endColumn": 57
+      }
+    },
+    {
+      "id": "$app:Position",
+      "name": "Position",
+      "origin": "$app",
+      "description": "Num, Num",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 88,
+            "length": 1,
+            "startLine": 2,
+            "startColumn": 32,
+            "endLine": 2,
+            "endColumn": 33
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 69,
+            "length": 3,
+            "startLine": 2,
+            "startColumn": 13,
+            "endLine": 2,
+            "endColumn": 16
+          }
+        },
+        {
+          "name": "y",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 91,
+            "length": 1,
+            "startLine": 2,
+            "startColumn": 35,
+            "endLine": 2,
+            "endColumn": 36
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 74,
+            "length": 3,
+            "startLine": 2,
+            "startColumn": 18,
+            "endLine": 2,
+            "endColumn": 21
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 57,
+        "length": 36,
+        "startLine": 2,
+        "startColumn": 1,
+        "endLine": 2,
+        "endColumn": 37
+      }
+    },
+    {
+      "id": "$app:Offset",
+      "name": "Offset",
+      "origin": "$app",
+      "description": "Num, Num",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 123,
+            "length": 1,
+            "startLine": 3,
+            "startColumn": 30,
+            "endLine": 3,
+            "endColumn": 31
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 104,
+            "length": 3,
+            "startLine": 3,
+            "startColumn": 11,
+            "endLine": 3,
+            "endColumn": 14
+          }
+        },
+        {
+          "name": "y",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 126,
+            "length": 1,
+            "startLine": 3,
+            "startColumn": 33,
+            "endLine": 3,
+            "endColumn": 34
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 109,
+            "length": 3,
+            "startLine": 3,
+            "startColumn": 16,
+            "endLine": 3,
+            "endColumn": 19
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 94,
+        "length": 34,
+        "startLine": 3,
+        "startColumn": 1,
+        "endLine": 3,
+        "endColumn": 35
+      }
+    },
+    {
+      "id": "$app:Segment",
+      "name": "Segment",
+      "origin": "$app",
+      "description": "from one Point to another Point",
+      "fields": [
+        {
+          "name": "start",
+          "type": "$app:Point",
+          "isPrimary": false,
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 215,
+            "length": 5,
+            "startLine": 5,
+            "startColumn": 54,
+            "endLine": 5,
+            "endColumn": 59
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 182,
+            "length": 5,
+            "startLine": 5,
+            "startColumn": 21,
+            "endLine": 5,
+            "endColumn": 26
+          }
+        },
+        {
+          "name": "finish",
+          "type": "$app:Point",
+          "isPrimary": false,
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 222,
+            "length": 6,
+            "startLine": 5,
+            "startColumn": 61,
+            "endLine": 5,
+            "endColumn": 67
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 199,
+            "length": 5,
+            "startLine": 5,
+            "startColumn": 38,
+            "endLine": 5,
+            "endColumn": 43
+          }
+        }
+      ],
+      "dependsOn": [
+        "$app:Point"
+      ],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 162,
+        "length": 67,
+        "startLine": 5,
+        "startColumn": 1,
+        "endLine": 5,
+        "endColumn": 68
+      }
+    },
+    {
+      "id": "$app:Score",
+      "name": "Score",
+      "origin": "$app",
+      "description": "a Num of points",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 241,
+            "length": 3,
+            "startLine": 6,
+            "startColumn": 12,
+            "endLine": 6,
+            "endColumn": 15
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 241,
+            "length": 3,
+            "startLine": 6,
+            "startColumn": 12,
+            "endLine": 6,
+            "endColumn": 15
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 230,
+        "length": 35,
+        "startLine": 6,
+        "startColumn": 1,
+        "endLine": 6,
+        "endColumn": 36
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "$app:Point",
+      "name": "Point",
+      "origin": "$app",
+      "description": "Num, Num",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 156,
+            "length": 1,
+            "startLine": 4,
+            "startColumn": 28,
+            "endLine": 4,
+            "endColumn": 29
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 138,
+            "length": 3,
+            "startLine": 4,
+            "startColumn": 10,
+            "endLine": 4,
+            "endColumn": 13
+          }
+        },
+        {
+          "name": "y",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 159,
+            "length": 1,
+            "startLine": 4,
+            "startColumn": 31,
+            "endLine": 4,
+            "endColumn": 32
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 143,
+            "length": 3,
+            "startLine": 4,
+            "startColumn": 15,
+            "endLine": 4,
+            "endColumn": 18
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 129,
+        "length": 32,
+        "startLine": 4,
+        "startColumn": 1,
+        "endLine": 4,
+        "endColumn": 33
+      }
+    }
+  ],
+  "operations": [
+    {
+      "id": "rede.console:Write Console Message",
+      "name": "Write Console Message",
+      "origin": "rede.console",
+      "description": "writes a Console Message to the console",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "rede.console:Console Message",
+          "location": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 417,
+            "length": 7,
+            "startLine": 7,
+            "startColumn": 79,
+            "endLine": 7,
+            "endColumn": 86
+          },
+          "typeLocation": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 373,
+            "length": 15,
+            "startLine": 7,
+            "startColumn": 35,
+            "endLine": 7,
+            "endColumn": 50
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [],
+      "isExternal": true,
+      "dependsOn": [
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "start": 339,
+        "length": 87,
+        "startLine": 7,
+        "startColumn": 1,
+        "endLine": 7,
+        "endColumn": 88
+      }
+    },
+    {
+      "id": "$app:Total Order",
+      "name": "Total Order",
+      "origin": "$app",
+      "description": "works out the total of an Order",
+      "parameters": [
+        {
+          "name": "order",
+          "type": "$app:Order",
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 327,
+            "length": 5,
+            "startLine": 8,
+            "startColumn": 61,
+            "endLine": 8,
+            "endColumn": 66
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 308,
+            "length": 5,
+            "startLine": 8,
+            "startColumn": 42,
+            "endLine": 8,
+            "endColumn": 47
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "change",
+          "changes": [
+            {
+              "target": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "order",
+                  "type": "$app:Order",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 339,
+                    "length": 5,
+                    "startLine": 9,
+                    "startColumn": 5,
+                    "endLine": 9,
+                    "endColumn": 10
+                  }
+                },
+                "name": "total",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 339,
+                  "length": 12,
+                  "startLine": 9,
+                  "startColumn": 5,
+                  "endLine": 9,
+                  "endColumn": 17
+                }
+              },
+              "value": {
+                "kind": "operator",
+                "operator": "multiply",
+                "left": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "input",
+                    "name": "order",
+                    "type": "$app:Order",
+                    "location": {
+                      "path": "tests/conformance/changing-data/main.rede",
+                      "start": 355,
+                      "length": 5,
+                      "startLine": 9,
+                      "startColumn": 21,
+                      "endLine": 9,
+                      "endColumn": 26
+                    }
+                  },
+                  "name": "quantity",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 355,
+                    "length": 15,
+                    "startLine": 9,
+                    "startColumn": 21,
+                    "endLine": 9,
+                    "endColumn": 36
+                  }
+                },
+                "right": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "input",
+                    "name": "order",
+                    "type": "$app:Order",
+                    "location": {
+                      "path": "tests/conformance/changing-data/main.rede",
+                      "start": 373,
+                      "length": 5,
+                      "startLine": 9,
+                      "startColumn": 39,
+                      "endLine": 9,
+                      "endColumn": 44
+                    }
+                  },
+                  "name": "price",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 373,
+                    "length": 12,
+                    "startLine": 9,
+                    "startColumn": 39,
+                    "endLine": 9,
+                    "endColumn": 51
+                  }
+                },
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 355,
+                  "length": 30,
+                  "startLine": 9,
+                  "startColumn": 21,
+                  "endLine": 9,
+                  "endColumn": 51
+                }
+              }
+            }
+          ],
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 339,
+            "length": 46,
+            "startLine": 9,
+            "startColumn": 5,
+            "endLine": 9,
+            "endColumn": 51
+          }
+        },
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "convert",
+              "value": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "order",
+                  "type": "$app:Order",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 400,
+                    "length": 5,
+                    "startLine": 10,
+                    "startColumn": 14,
+                    "endLine": 10,
+                    "endColumn": 19
+                  }
+                },
+                "name": "total",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 400,
+                  "length": 12,
+                  "startLine": 10,
+                  "startColumn": 14,
+                  "endLine": 10,
+                  "endColumn": 26
+                }
+              },
+              "type": "String",
+              "location": {
+                "path": "tests/conformance/changing-data/main.rede",
+                "start": 400,
+                "length": 31,
+                "startLine": 10,
+                "startColumn": 14,
+                "endLine": 10,
+                "endColumn": 45
+              }
+            },
+            "context": "rede.console:Console Message",
+            "type": "rede.console:Console Message",
+            "location": {
+              "path": "tests/conformance/changing-data/main.rede",
+              "start": 400,
+              "length": 31,
+              "startLine": 10,
+              "startColumn": 14,
+              "endLine": 10,
+              "endColumn": 45
+            }
+          },
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 391,
+            "length": 40,
+            "startLine": 10,
+            "startColumn": 5,
+            "endLine": 10,
+            "endColumn": 45
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Order",
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 267,
+        "length": 165,
+        "startLine": 8,
+        "startColumn": 1,
+        "endLine": 10,
+        "endColumn": 46
+      }
+    },
+    {
+      "id": "$app:Move",
+      "name": "Move",
+      "origin": "$app",
+      "description": "moves a Position by an Offset",
+      "parameters": [
+        {
+          "name": "position",
+          "type": "$app:Position",
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 532,
+            "length": 8,
+            "startLine": 13,
+            "startColumn": 52,
+            "endLine": 13,
+            "endColumn": 60
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 497,
+            "length": 8,
+            "startLine": 13,
+            "startColumn": 17,
+            "endLine": 13,
+            "endColumn": 25
+          }
+        },
+        {
+          "name": "offset",
+          "type": "$app:Offset",
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 542,
+            "length": 6,
+            "startLine": 13,
+            "startColumn": 62,
+            "endLine": 13,
+            "endColumn": 68
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 512,
+            "length": 6,
+            "startLine": 13,
+            "startColumn": 32,
+            "endLine": 13,
+            "endColumn": 38
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "change",
+          "changes": [
+            {
+              "target": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "position",
+                  "type": "$app:Position",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 555,
+                    "length": 8,
+                    "startLine": 14,
+                    "startColumn": 5,
+                    "endLine": 14,
+                    "endColumn": 13
+                  }
+                },
+                "name": "x",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 564,
+                  "length": 1,
+                  "startLine": 14,
+                  "startColumn": 14,
+                  "endLine": 14,
+                  "endColumn": 15
+                }
+              },
+              "value": {
+                "kind": "operator",
+                "operator": "add",
+                "left": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "input",
+                    "name": "position",
+                    "type": "$app:Position",
+                    "location": {
+                      "path": "tests/conformance/changing-data/main.rede",
+                      "start": 574,
+                      "length": 8,
+                      "startLine": 14,
+                      "startColumn": 24,
+                      "endLine": 14,
+                      "endColumn": 32
+                    }
+                  },
+                  "name": "x",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 574,
+                    "length": 11,
+                    "startLine": 14,
+                    "startColumn": 24,
+                    "endLine": 14,
+                    "endColumn": 35
+                  }
+                },
+                "right": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "input",
+                    "name": "offset",
+                    "type": "$app:Offset",
+                    "location": {
+                      "path": "tests/conformance/changing-data/main.rede",
+                      "start": 588,
+                      "length": 6,
+                      "startLine": 14,
+                      "startColumn": 38,
+                      "endLine": 14,
+                      "endColumn": 44
+                    }
+                  },
+                  "name": "x",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 588,
+                    "length": 9,
+                    "startLine": 14,
+                    "startColumn": 38,
+                    "endLine": 14,
+                    "endColumn": 47
+                  }
+                },
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 574,
+                  "length": 23,
+                  "startLine": 14,
+                  "startColumn": 24,
+                  "endLine": 14,
+                  "endColumn": 47
+                }
+              }
+            },
+            {
+              "target": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "position",
+                  "type": "$app:Position",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 555,
+                    "length": 8,
+                    "startLine": 14,
+                    "startColumn": 5,
+                    "endLine": 14,
+                    "endColumn": 13
+                  }
+                },
+                "name": "y",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 567,
+                  "length": 1,
+                  "startLine": 14,
+                  "startColumn": 17,
+                  "endLine": 14,
+                  "endColumn": 18
+                }
+              },
+              "value": {
+                "kind": "operator",
+                "operator": "add",
+                "left": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "input",
+                    "name": "position",
+                    "type": "$app:Position",
+                    "location": {
+                      "path": "tests/conformance/changing-data/main.rede",
+                      "start": 599,
+                      "length": 8,
+                      "startLine": 14,
+                      "startColumn": 49,
+                      "endLine": 14,
+                      "endColumn": 57
+                    }
+                  },
+                  "name": "y",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 599,
+                    "length": 11,
+                    "startLine": 14,
+                    "startColumn": 49,
+                    "endLine": 14,
+                    "endColumn": 60
+                  }
+                },
+                "right": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "input",
+                    "name": "offset",
+                    "type": "$app:Offset",
+                    "location": {
+                      "path": "tests/conformance/changing-data/main.rede",
+                      "start": 613,
+                      "length": 6,
+                      "startLine": 14,
+                      "startColumn": 63,
+                      "endLine": 14,
+                      "endColumn": 69
+                    }
+                  },
+                  "name": "y",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 613,
+                    "length": 9,
+                    "startLine": 14,
+                    "startColumn": 63,
+                    "endLine": 14,
+                    "endColumn": 72
+                  }
+                },
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 599,
+                  "length": 23,
+                  "startLine": 14,
+                  "startColumn": 49,
+                  "endLine": 14,
+                  "endColumn": 72
+                }
+              }
+            }
+          ],
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 555,
+            "length": 68,
+            "startLine": 14,
+            "startColumn": 5,
+            "endLine": 14,
+            "endColumn": 73
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Position",
+        "$app:Offset"
+      ],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 481,
+        "length": 143,
+        "startLine": 13,
+        "startColumn": 1,
+        "endLine": 14,
+        "endColumn": 74
+      }
+    },
+    {
+      "id": "$app:Add Point",
+      "name": "Add Point",
+      "origin": "$app",
+      "description": "adds to a Score",
+      "parameters": [
+        {
+          "name": "score",
+          "type": "$app:Score",
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 749,
+            "length": 5,
+            "startLine": 17,
+            "startColumn": 43,
+            "endLine": 17,
+            "endColumn": 48
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 730,
+            "length": 5,
+            "startLine": 17,
+            "startColumn": 24,
+            "endLine": 17,
+            "endColumn": 29
+          }
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "condition",
+          "negated": false,
+          "comparison": "less",
+          "left": {
+            "kind": "read",
+            "value": {
+              "kind": "input",
+              "name": "score",
+              "type": "$app:Score",
+              "location": {
+                "path": "tests/conformance/changing-data/main.rede",
+                "start": 761,
+                "length": 5,
+                "startLine": 17,
+                "startColumn": 55,
+                "endLine": 17,
+                "endColumn": 60
+              }
+            },
+            "name": "itself",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/changing-data/main.rede",
+              "start": 761,
+              "length": 5,
+              "startLine": 17,
+              "startColumn": 55,
+              "endLine": 17,
+              "endColumn": 60
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "10",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/changing-data/main.rede",
+              "start": 769,
+              "length": 2,
+              "startLine": 17,
+              "startColumn": 63,
+              "endLine": 17,
+              "endColumn": 65
+            }
+          },
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 756,
+            "length": 15,
+            "startLine": 17,
+            "startColumn": 50,
+            "endLine": 17,
+            "endColumn": 65
+          }
+        }
+      ],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "change",
+          "changes": [
+            {
+              "target": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "score",
+                  "type": "$app:Score",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 777,
+                    "length": 5,
+                    "startLine": 18,
+                    "startColumn": 5,
+                    "endLine": 18,
+                    "endColumn": 10
+                  }
+                },
+                "name": "itself",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 777,
+                  "length": 5,
+                  "startLine": 18,
+                  "startColumn": 5,
+                  "endLine": 18,
+                  "endColumn": 10
+                }
+              },
+              "value": {
+                "kind": "operator",
+                "operator": "add",
+                "left": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "input",
+                    "name": "score",
+                    "type": "$app:Score",
+                    "location": {
+                      "path": "tests/conformance/changing-data/main.rede",
+                      "start": 777,
+                      "length": 5,
+                      "startLine": 18,
+                      "startColumn": 5,
+                      "endLine": 18,
+                      "endColumn": 10
+                    }
+                  },
+                  "name": "itself",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 786,
+                    "length": 6,
+                    "startLine": 18,
+                    "startColumn": 14,
+                    "endLine": 18,
+                    "endColumn": 20
+                  }
+                },
+                "right": {
+                  "kind": "literal",
+                  "value": "1",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 795,
+                    "length": 1,
+                    "startLine": 18,
+                    "startColumn": 23,
+                    "endLine": 18,
+                    "endColumn": 24
+                  }
+                },
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 786,
+                  "length": 10,
+                  "startLine": 18,
+                  "startColumn": 14,
+                  "endLine": 18,
+                  "endColumn": 24
+                }
+              }
+            }
+          ],
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 777,
+            "length": 19,
+            "startLine": 18,
+            "startColumn": 5,
+            "endLine": 18,
+            "endColumn": 24
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Score"
+      ],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 707,
+        "length": 90,
+        "startLine": 17,
+        "startColumn": 1,
+        "endLine": 18,
+        "endColumn": 25
+      }
+    },
+    {
+      "id": "$app:Flatten",
+      "name": "Flatten",
+      "origin": "$app",
+      "description": "flattens a Segment",
+      "parameters": [
+        {
+          "name": "segment",
+          "type": "$app:Segment",
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 906,
+            "length": 7,
+            "startLine": 21,
+            "startColumn": 44,
+            "endLine": 21,
+            "endColumn": 51
+          },
+          "typeLocation": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 885,
+            "length": 7,
+            "startLine": 21,
+            "startColumn": 23,
+            "endLine": 21,
+            "endColumn": 30
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "change",
+          "changes": [
+            {
+              "target": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "segment",
+                  "type": "$app:Segment",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 920,
+                    "length": 7,
+                    "startLine": 22,
+                    "startColumn": 5,
+                    "endLine": 22,
+                    "endColumn": 12
+                  }
+                },
+                "name": "finish",
+                "type": "$app:Point",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 920,
+                  "length": 15,
+                  "startLine": 22,
+                  "startColumn": 5,
+                  "endLine": 22,
+                  "endColumn": 20
+                }
+              },
+              "value": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "segment",
+                  "type": "$app:Segment",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 939,
+                    "length": 7,
+                    "startLine": 22,
+                    "startColumn": 24,
+                    "endLine": 22,
+                    "endColumn": 31
+                  }
+                },
+                "name": "start",
+                "type": "$app:Point",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 939,
+                  "length": 14,
+                  "startLine": 22,
+                  "startColumn": 24,
+                  "endLine": 22,
+                  "endColumn": 38
+                }
+              }
+            }
+          ],
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 920,
+            "length": 33,
+            "startLine": 22,
+            "startColumn": 5,
+            "endLine": 22,
+            "endColumn": 38
+          }
+        },
+        {
+          "kind": "change",
+          "changes": [
+            {
+              "target": {
+                "kind": "read",
+                "value": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "input",
+                    "name": "segment",
+                    "type": "$app:Segment",
+                    "location": {
+                      "path": "tests/conformance/changing-data/main.rede",
+                      "start": 959,
+                      "length": 7,
+                      "startLine": 23,
+                      "startColumn": 5,
+                      "endLine": 23,
+                      "endColumn": 12
+                    }
+                  },
+                  "name": "finish",
+                  "type": "$app:Point",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 959,
+                    "length": 15,
+                    "startLine": 23,
+                    "startColumn": 5,
+                    "endLine": 23,
+                    "endColumn": 20
+                  }
+                },
+                "name": "x",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 959,
+                  "length": 18,
+                  "startLine": 23,
+                  "startColumn": 5,
+                  "endLine": 23,
+                  "endColumn": 23
+                }
+              },
+              "value": {
+                "kind": "operator",
+                "operator": "add",
+                "left": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "read",
+                    "value": {
+                      "kind": "input",
+                      "name": "segment",
+                      "type": "$app:Segment",
+                      "location": {
+                        "path": "tests/conformance/changing-data/main.rede",
+                        "start": 959,
+                        "length": 7,
+                        "startLine": 23,
+                        "startColumn": 5,
+                        "endLine": 23,
+                        "endColumn": 12
+                      }
+                    },
+                    "name": "finish",
+                    "type": "$app:Point",
+                    "location": {
+                      "path": "tests/conformance/changing-data/main.rede",
+                      "start": 959,
+                      "length": 15,
+                      "startLine": 23,
+                      "startColumn": 5,
+                      "endLine": 23,
+                      "endColumn": 20
+                    }
+                  },
+                  "name": "x",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 981,
+                    "length": 6,
+                    "startLine": 23,
+                    "startColumn": 27,
+                    "endLine": 23,
+                    "endColumn": 33
+                  }
+                },
+                "right": {
+                  "kind": "literal",
+                  "value": "1",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/changing-data/main.rede",
+                    "start": 990,
+                    "length": 1,
+                    "startLine": 23,
+                    "startColumn": 36,
+                    "endLine": 23,
+                    "endColumn": 37
+                  }
+                },
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/changing-data/main.rede",
+                  "start": 981,
+                  "length": 10,
+                  "startLine": 23,
+                  "startColumn": 27,
+                  "endLine": 23,
+                  "endColumn": 37
+                }
+              }
+            }
+          ],
+          "location": {
+            "path": "tests/conformance/changing-data/main.rede",
+            "start": 959,
+            "length": 32,
+            "startLine": 23,
+            "startColumn": 5,
+            "endLine": 23,
+            "endColumn": 37
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Segment"
+      ],
+      "location": {
+        "path": "tests/conformance/changing-data/main.rede",
+        "start": 863,
+        "length": 129,
+        "startLine": 21,
+        "startColumn": 1,
+        "endLine": 23,
+        "endColumn": 38
+      }
+    }
+  ]
+}
