@@ -1,0 +1,737 @@
+{
+  "format": "redebc",
+  "bytecodeVersion": 0,
+  "irVersion": 1,
+  "languageVersion": "0.2",
+  "capabilities": [],
+  "types": [
+    {
+      "id": "$app:Score",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Bonus",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "name": "reason",
+          "type": "String",
+          "isPrimary": false,
+          "default": {
+            "type": "String",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Position",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        },
+        {
+          "name": "y",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "$app:Half",
+      "parameters": [
+        {
+          "name": "bonus",
+          "type": "$app:Bonus"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "bonus"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "2"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "divide",
+          "type": "$app:Bonus"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "1"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "subtract",
+          "type": "$app:Bonus"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "0.5"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "subtract",
+          "type": "$app:Bonus"
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "input",
+          "name": "bonus"
+        },
+        {
+          "op": "input",
+          "name": "bonus"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "2"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "remainder",
+          "type": "$app:Bonus"
+        },
+        {
+          "op": "read",
+          "name": "itself"
+        },
+        {
+          "op": "operator",
+          "operator": "subtract",
+          "type": "$app:Bonus"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "2"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "divide",
+          "type": "$app:Bonus"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    },
+    {
+      "id": "$app:Add Bonus",
+      "parameters": [
+        {
+          "name": "bonus",
+          "type": "$app:Bonus"
+        },
+        {
+          "name": "score",
+          "type": "$app:Score"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "score"
+        },
+        {
+          "op": "input",
+          "name": "bonus"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "2"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "multiply",
+          "type": "$app:Bonus"
+        },
+        {
+          "op": "read",
+          "name": "itself"
+        },
+        {
+          "op": "operator",
+          "operator": "add",
+          "type": "$app:Score"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    },
+    {
+      "id": "$app:Distance",
+      "parameters": [
+        {
+          "name": "position",
+          "type": "$app:Position"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "position"
+        },
+        {
+          "op": "read",
+          "name": "x"
+        },
+        {
+          "op": "input",
+          "name": "position"
+        },
+        {
+          "op": "read",
+          "name": "y"
+        },
+        {
+          "op": "operator",
+          "operator": "add",
+          "type": "Num"
+        },
+        {
+          "op": "as",
+          "context": "$app:Score"
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "input",
+          "name": "position"
+        },
+        {
+          "op": "read",
+          "name": "x"
+        },
+        {
+          "op": "negative",
+          "type": "Num"
+        },
+        {
+          "op": "as",
+          "context": "$app:Score"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "1"
+          }
+        },
+        {
+          "op": "operator",
+          "operator": "add",
+          "type": "$app:Score"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    }
+  ],
+  "debug": {
+    "documents": [
+      {
+        "path": "tests/conformance/arithmetic/main.rede",
+        "origin": "$app"
+      }
+    ],
+    "symbols": [
+      {
+        "id": "$app:Score",
+        "name": "Score",
+        "location": {
+          "document": 0,
+          "start": 0,
+          "length": 35,
+          "startLine": 1,
+          "startColumn": 1,
+          "endLine": 1,
+          "endColumn": 36
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Bonus",
+        "name": "Bonus",
+        "location": {
+          "document": 0,
+          "start": 36,
+          "length": 62,
+          "startLine": 2,
+          "startColumn": 1,
+          "endLine": 2,
+          "endColumn": 63
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Position",
+        "name": "Position",
+        "location": {
+          "document": 0,
+          "start": 99,
+          "length": 36,
+          "startLine": 3,
+          "startColumn": 1,
+          "endLine": 3,
+          "endColumn": 37
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Half",
+        "name": "Half",
+        "location": {
+          "document": 0,
+          "start": 376,
+          "length": 106,
+          "startLine": 10,
+          "startColumn": 1,
+          "endLine": 12,
+          "endColumn": 38
+        },
+        "instructions": [
+          {
+            "document": 0,
+            "start": 424,
+            "length": 5,
+            "startLine": 11,
+            "startColumn": 14,
+            "endLine": 11,
+            "endColumn": 19
+          },
+          {
+            "document": 0,
+            "start": 432,
+            "length": 1,
+            "startLine": 11,
+            "startColumn": 22,
+            "endLine": 11,
+            "endColumn": 23
+          },
+          {
+            "document": 0,
+            "start": 424,
+            "length": 9,
+            "startLine": 11,
+            "startColumn": 14,
+            "endLine": 11,
+            "endColumn": 23
+          },
+          {
+            "document": 0,
+            "start": 436,
+            "length": 1,
+            "startLine": 11,
+            "startColumn": 26,
+            "endLine": 11,
+            "endColumn": 27
+          },
+          {
+            "document": 0,
+            "start": 424,
+            "length": 13,
+            "startLine": 11,
+            "startColumn": 14,
+            "endLine": 11,
+            "endColumn": 27
+          },
+          {
+            "document": 0,
+            "start": 440,
+            "length": 3,
+            "startLine": 11,
+            "startColumn": 30,
+            "endLine": 11,
+            "endColumn": 33
+          },
+          {
+            "document": 0,
+            "start": 424,
+            "length": 19,
+            "startLine": 11,
+            "startColumn": 14,
+            "endLine": 11,
+            "endColumn": 33
+          },
+          {
+            "document": 0,
+            "start": 415,
+            "length": 28,
+            "startLine": 11,
+            "startColumn": 5,
+            "endLine": 11,
+            "endColumn": 33
+          },
+          {
+            "document": 0,
+            "start": 459,
+            "length": 5,
+            "startLine": 12,
+            "startColumn": 15,
+            "endLine": 12,
+            "endColumn": 20
+          },
+          {
+            "document": 0,
+            "start": 467,
+            "length": 5,
+            "startLine": 12,
+            "startColumn": 23,
+            "endLine": 12,
+            "endColumn": 28
+          },
+          {
+            "document": 0,
+            "start": 475,
+            "length": 1,
+            "startLine": 12,
+            "startColumn": 31,
+            "endLine": 12,
+            "endColumn": 32
+          },
+          {
+            "document": 0,
+            "start": 467,
+            "length": 9,
+            "startLine": 12,
+            "startColumn": 23,
+            "endLine": 12,
+            "endColumn": 32
+          },
+          {
+            "document": 0,
+            "start": 467,
+            "length": 9,
+            "startLine": 12,
+            "startColumn": 23,
+            "endLine": 12,
+            "endColumn": 32
+          },
+          {
+            "document": 0,
+            "start": 459,
+            "length": 17,
+            "startLine": 12,
+            "startColumn": 15,
+            "endLine": 12,
+            "endColumn": 32
+          },
+          {
+            "document": 0,
+            "start": 480,
+            "length": 1,
+            "startLine": 12,
+            "startColumn": 36,
+            "endLine": 12,
+            "endColumn": 37
+          },
+          {
+            "document": 0,
+            "start": 458,
+            "length": 23,
+            "startLine": 12,
+            "startColumn": 14,
+            "endLine": 12,
+            "endColumn": 37
+          },
+          {
+            "document": 0,
+            "start": 449,
+            "length": 32,
+            "startLine": 12,
+            "startColumn": 5,
+            "endLine": 12,
+            "endColumn": 37
+          }
+        ]
+      },
+      {
+        "id": "$app:Add Bonus",
+        "name": "Add Bonus",
+        "location": {
+          "document": 0,
+          "start": 211,
+          "length": 96,
+          "startLine": 6,
+          "startColumn": 1,
+          "endLine": 7,
+          "endColumn": 32
+        },
+        "instructions": [
+          {
+            "document": 0,
+            "start": 289,
+            "length": 5,
+            "startLine": 7,
+            "startColumn": 14,
+            "endLine": 7,
+            "endColumn": 19
+          },
+          {
+            "document": 0,
+            "start": 297,
+            "length": 5,
+            "startLine": 7,
+            "startColumn": 22,
+            "endLine": 7,
+            "endColumn": 27
+          },
+          {
+            "document": 0,
+            "start": 305,
+            "length": 1,
+            "startLine": 7,
+            "startColumn": 30,
+            "endLine": 7,
+            "endColumn": 31
+          },
+          {
+            "document": 0,
+            "start": 297,
+            "length": 9,
+            "startLine": 7,
+            "startColumn": 22,
+            "endLine": 7,
+            "endColumn": 31
+          },
+          {
+            "document": 0,
+            "start": 297,
+            "length": 9,
+            "startLine": 7,
+            "startColumn": 22,
+            "endLine": 7,
+            "endColumn": 31
+          },
+          {
+            "document": 0,
+            "start": 289,
+            "length": 17,
+            "startLine": 7,
+            "startColumn": 14,
+            "endLine": 7,
+            "endColumn": 31
+          },
+          {
+            "document": 0,
+            "start": 280,
+            "length": 26,
+            "startLine": 7,
+            "startColumn": 5,
+            "endLine": 7,
+            "endColumn": 31
+          }
+        ]
+      },
+      {
+        "id": "$app:Distance",
+        "name": "Distance",
+        "location": {
+          "document": 0,
+          "start": 533,
+          "length": 143,
+          "startLine": 15,
+          "startColumn": 1,
+          "endLine": 17,
+          "endColumn": 40
+        },
+        "instructions": [
+          {
+            "document": 0,
+            "start": 600,
+            "length": 8,
+            "startLine": 16,
+            "startColumn": 15,
+            "endLine": 16,
+            "endColumn": 23
+          },
+          {
+            "document": 0,
+            "start": 600,
+            "length": 11,
+            "startLine": 16,
+            "startColumn": 15,
+            "endLine": 16,
+            "endColumn": 26
+          },
+          {
+            "document": 0,
+            "start": 614,
+            "length": 8,
+            "startLine": 16,
+            "startColumn": 29,
+            "endLine": 16,
+            "endColumn": 37
+          },
+          {
+            "document": 0,
+            "start": 614,
+            "length": 11,
+            "startLine": 16,
+            "startColumn": 29,
+            "endLine": 16,
+            "endColumn": 40
+          },
+          {
+            "document": 0,
+            "start": 600,
+            "length": 25,
+            "startLine": 16,
+            "startColumn": 15,
+            "endLine": 16,
+            "endColumn": 40
+          },
+          {
+            "document": 0,
+            "start": 599,
+            "length": 36,
+            "startLine": 16,
+            "startColumn": 14,
+            "endLine": 16,
+            "endColumn": 50
+          },
+          {
+            "document": 0,
+            "start": 590,
+            "length": 45,
+            "startLine": 16,
+            "startColumn": 5,
+            "endLine": 16,
+            "endColumn": 50
+          },
+          {
+            "document": 0,
+            "start": 651,
+            "length": 8,
+            "startLine": 17,
+            "startColumn": 15,
+            "endLine": 17,
+            "endColumn": 23
+          },
+          {
+            "document": 0,
+            "start": 651,
+            "length": 11,
+            "startLine": 17,
+            "startColumn": 15,
+            "endLine": 17,
+            "endColumn": 26
+          },
+          {
+            "document": 0,
+            "start": 650,
+            "length": 12,
+            "startLine": 17,
+            "startColumn": 14,
+            "endLine": 17,
+            "endColumn": 26
+          },
+          {
+            "document": 0,
+            "start": 650,
+            "length": 21,
+            "startLine": 17,
+            "startColumn": 14,
+            "endLine": 17,
+            "endColumn": 35
+          },
+          {
+            "document": 0,
+            "start": 674,
+            "length": 1,
+            "startLine": 17,
+            "startColumn": 38,
+            "endLine": 17,
+            "endColumn": 39
+          },
+          {
+            "document": 0,
+            "start": 650,
+            "length": 25,
+            "startLine": 17,
+            "startColumn": 14,
+            "endLine": 17,
+            "endColumn": 39
+          },
+          {
+            "document": 0,
+            "start": 641,
+            "length": 34,
+            "startLine": 17,
+            "startColumn": 5,
+            "endLine": 17,
+            "endColumn": 39
+          }
+        ]
+      }
+    ]
+  }
+}

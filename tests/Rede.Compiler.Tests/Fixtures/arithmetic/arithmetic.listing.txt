@@ -1,0 +1,57 @@
+redebc 0 (IR 1, language 0.2)
+context $app:Score  ; tests/conformance/arithmetic/main.rede(1,1)
+  field itself : Num (primary) = 0
+context $app:Bonus  ; tests/conformance/arithmetic/main.rede(2,1)
+  field itself : Num (primary) = 0
+  field reason : String = ""
+context $app:Position  ; tests/conformance/arithmetic/main.rede(3,1)
+  field x : Num = 0
+  field y : Num = 0
+operation $app:Half  ; tests/conformance/arithmetic/main.rede(10,1)
+  parameter bonus : $app:Bonus
+  body
+    0000  input bonus                           ; tests/conformance/arithmetic/main.rede(11,14)
+    0001  push Num 2                            ; tests/conformance/arithmetic/main.rede(11,22)
+    0002  divide $app:Bonus                     ; tests/conformance/arithmetic/main.rede(11,14)
+    0003  push Num 1                            ; tests/conformance/arithmetic/main.rede(11,26)
+    0004  subtract $app:Bonus                   ; tests/conformance/arithmetic/main.rede(11,14)
+    0005  push Num 0.5                          ; tests/conformance/arithmetic/main.rede(11,30)
+    0006  subtract $app:Bonus                   ; tests/conformance/arithmetic/main.rede(11,14)
+    0007  evaluate                              ; tests/conformance/arithmetic/main.rede(11,5)
+    0008  input bonus                           ; tests/conformance/arithmetic/main.rede(12,15)
+    0009  input bonus                           ; tests/conformance/arithmetic/main.rede(12,23)
+    0010  push Num 2                            ; tests/conformance/arithmetic/main.rede(12,31)
+    0011  remainder $app:Bonus                  ; tests/conformance/arithmetic/main.rede(12,23)
+    0012  read itself                           ; tests/conformance/arithmetic/main.rede(12,23)
+    0013  subtract $app:Bonus                   ; tests/conformance/arithmetic/main.rede(12,15)
+    0014  push Num 2                            ; tests/conformance/arithmetic/main.rede(12,36)
+    0015  divide $app:Bonus                     ; tests/conformance/arithmetic/main.rede(12,14)
+    0016  evaluate                              ; tests/conformance/arithmetic/main.rede(12,5)
+operation $app:Add Bonus  ; tests/conformance/arithmetic/main.rede(6,1)
+  parameter bonus : $app:Bonus
+  parameter score : $app:Score
+  body
+    0000  input score                           ; tests/conformance/arithmetic/main.rede(7,14)
+    0001  input bonus                           ; tests/conformance/arithmetic/main.rede(7,22)
+    0002  push Num 2                            ; tests/conformance/arithmetic/main.rede(7,30)
+    0003  multiply $app:Bonus                   ; tests/conformance/arithmetic/main.rede(7,22)
+    0004  read itself                           ; tests/conformance/arithmetic/main.rede(7,22)
+    0005  add $app:Score                        ; tests/conformance/arithmetic/main.rede(7,14)
+    0006  evaluate                              ; tests/conformance/arithmetic/main.rede(7,5)
+operation $app:Distance  ; tests/conformance/arithmetic/main.rede(15,1)
+  parameter position : $app:Position
+  body
+    0000  input position                        ; tests/conformance/arithmetic/main.rede(16,15)
+    0001  read x                                ; tests/conformance/arithmetic/main.rede(16,15)
+    0002  input position                        ; tests/conformance/arithmetic/main.rede(16,29)
+    0003  read y                                ; tests/conformance/arithmetic/main.rede(16,29)
+    0004  add Num                               ; tests/conformance/arithmetic/main.rede(16,15)
+    0005  as $app:Score                         ; tests/conformance/arithmetic/main.rede(16,14)
+    0006  evaluate                              ; tests/conformance/arithmetic/main.rede(16,5)
+    0007  input position                        ; tests/conformance/arithmetic/main.rede(17,15)
+    0008  read x                                ; tests/conformance/arithmetic/main.rede(17,15)
+    0009  negative Num                          ; tests/conformance/arithmetic/main.rede(17,14)
+    0010  as $app:Score                         ; tests/conformance/arithmetic/main.rede(17,14)
+    0011  push Num 1                            ; tests/conformance/arithmetic/main.rede(17,38)
+    0012  add $app:Score                        ; tests/conformance/arithmetic/main.rede(17,14)
+    0013  evaluate                              ; tests/conformance/arithmetic/main.rede(17,5)

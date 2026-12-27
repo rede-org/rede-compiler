@@ -24,7 +24,7 @@ What Rede.Compiler produces and target runtimes consume. Runtimes (such as Rede.
 | `operations` | Operations, in the order in which a runtime performs those that occur for the same reason. See [Order of operations](#order-of-operations). |
 | `debug` | Optional; see below. |
 
-Readers ignore properties they don't know: additive, optional properties don't change the version. They must refuse a module with an instruction (`op`) or qualification (`kind`) they don't know, so adding one doesn't change the version either.
+Readers ignore properties they don't know: additive, optional properties don't change the version. They must refuse a module with an instruction (`op`), qualification (`kind`) or `operator` they don't know, so adding one doesn't change the version either.
 
 ### Types
 
@@ -68,6 +68,8 @@ The discriminator is `op`.
 | `push` | `value: { type, value }` | … → …, value | Pushes a constant of a built-in type. |
 | `input` | `name`: one of the operation's own `parameters` | … → …, instance | The parameter's name used as a value (S-INPUT-1): pushes the context instance the operation was given for that parameter. It is that same instance each time, never a copy. |
 | `read` | `name`: a field | …, instance → …, value | `value(name)` (S-DATA-1): the data of that name in a context or record, as it is at that moment. `itself` is the primary value. A record that is read is a copy (S-DATA-3), so a later change to the original doesn't change it. |
+| `operator` | `operator`: `add`, `subtract`, `multiply`, `divide` or `remainder`; `type`: the type of the left value | …, left, right → …, result | Arithmetic (S-NUM-2). The right value is a `Num`. The left value, and the result, have the type `type`: a `Num`, or a context or record whose primary value is one. In that case the result is a new instance, with the calculated number as its primary value and copies of the left value's other data (S-NUM-3). Neither value changes. |
+| `negative` | `type`: the type of the value | …, value → …, result | `-a`: the negative of a value, whose type it keeps as `operator` does. |
 | `as` | `context: <symbol id>` of a context or record | …, value → …, instance | `value as Type` (S-AS-1): a new instance whose primary value is the value and whose other data are at their defaults. |
 | `evaluate` | — | …, instance → … | `evaluate` (S-EVAL-1): performs every operation that requires exactly that context, and waits until all have finished. |
 | `evaluateTogether` | `count`: 2 or more | …, instance 1, …, instance *count* → … | `evaluate <a, b>` (S-EVAL-2): performs every operation that requires exactly these contexts, the same types and as many of each, and waits until all have finished. Instances of one type go to that type's parameters in the order they were pushed. |
@@ -80,6 +82,8 @@ For example, `evaluate a` in an operation with the parameter `a` is:
 ```
 
 A runtime keeps the instances an operation was given until that operation has finished. A body can push each of them any number of times, or never. In `evaluate <a, a>`, the one instance is pushed twice and counts as two contexts.
+
+Results of `add`, `subtract`, `multiply` and `negative` are exact. `divide` is exact if the quotient's digits end, and otherwise rounded to the nearest number with 34 significant digits. `remainder` is `a - b * q`, where `q` is the exact quotient rounded down to a whole number, so `-7 % 2` is `1`. Dividing by zero in a body stops the program (S-ERR-1), with an error that names the operation and, when known, the place in the source.
 
 ### Debug section
 
@@ -98,7 +102,7 @@ A valid module satisfies the following (`BytecodeValidator` checks all of it). R
 - Parameter types are contexts. Ordering references name operations.
 - External operations have no body and come from a capability listed in `capabilities`.
 - Every `input` names a parameter of its own operation, and pushes a value of that parameter's type.
-- Every body is stack-correct: each instruction receives what its row above says, and nothing is left over. The types suit: `read` names a field of the instance it receives, `as` receives a value of the primary value's type, and only contexts are evaluated, at least 2 for `evaluateTogether`.
+- Every body is stack-correct: each instruction receives what its row above says, and nothing is left over. The types suit: `read` names a field of the instance it receives, `as` receives a value of the primary value's type, `operator` and `negative` receive the types they state, and only contexts are evaluated, at least 2 for `evaluateTogether`.
 - Debug entries name declared symbols, map as many instructions as the body has, and refer to existing documents.
 
 ## Example: hello world

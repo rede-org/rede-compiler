@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L013: Arithmetic (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L013 · Arithmetic</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0. Needs language 0.2 in Rede source.</p>
+  <p class="small">Builds on: <a href="L008_NumValues.html">L008 · <code>Num</code> values in statements</a> and <a href="L014_ReadingData.html">L014 · Reading data</a>. Language rules: S-NUM-2 and S-NUM-3 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> and <code>%</code> compile to one instruction, <code>operator</code>, and <code>-a</code> to another, <code>negative</code>. They work on numbers, and on a context or record that is itself a number.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+<pre><code>Score :: a Num of points : context.
+Bonus :: a Num, and a String for why : context itself, reason.
+
+Add Bonus :: adds a Bonus to a Score : operation &lt;bonus, score&gt;?
+    evaluate score + bonus * 2.</code></pre>
+  <p>The body of <code>Add Bonus</code> becomes:</p>
+<pre><code>0000  input score
+0001  input bonus
+0002  push Num 2
+0003  multiply $app:Bonus
+0004  read itself
+0005  add $app:Score
+0006  evaluate</code></pre>
+  <h3>Arithmetic on a context</h3>
+  <p>A <code>Score</code> is itself a <code>Num</code>, so it has the operators of a <code>Num</code>. The result has the type of the left side: <code>score + 1</code> is a new <code>Score</code>, with the sum as its primary value and copies of the other data of <code>score</code>. Neither side changes.</p>
+  <p>A context whose primary value is anything else has no arithmetic, and neither does one without a primary value. That includes a context whose primary value is a record that holds a number. A program can't declare operators of its own yet.</p>
+  <h3>The operators</h3>
+  <div class="scroll"><table>
+    <tr><th>In source</th><th>In bytecode</th><th>Result</th></tr>
+    <tr><td><code>a + b</code></td><td><code>add</code></td><td>Exact</td></tr>
+    <tr><td><code>a - b</code></td><td><code>subtract</code></td><td>Exact</td></tr>
+    <tr><td><code>a * b</code></td><td><code>multiply</code></td><td>Exact</td></tr>
+    <tr><td><code>a / b</code></td><td><code>divide</code></td><td>Exact if its digits end, and otherwise rounded to 34 significant digits</td></tr>
+    <tr><td><code>a % b</code></td><td><code>remainder</code></td><td>What is left after dividing a whole number of times, rounded down</td></tr>
+  </table></div>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
+    <tr><td>The left side isn't a number, and isn't itself one</td><td class="tight"><code>RC0007</code></td><td>'add' needs a Num, or a context or record whose primary value is one, on its left side, but this is $app:Message.</td></tr>
+    <tr><td>The right side isn't a plain number</td><td class="tight"><code>RC0007</code></td><td>'multiply' needs a Num on its right side, but this is $app:Score.</td></tr>
+    <tr><td>The value after - isn't a number, and isn't itself one</td><td class="tight"><code>RC0007</code></td><td>Only a Num, or a context or record whose primary value is one, has a negative, but this is $app:Message.</td></tr>
+    <tr><td>The IR states another type than the left side's</td><td class="tight"><code>RC0007</code></td><td>The IR gives this value the type 'Num', but its type is $app:Score.</td></tr>
+    <tr><td>The compiler doesn't know the operator</td><td class="tight"><code>RC0006</code></td><td>The operator 'power' can't be compiled yet.</td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> which operator goes first is already settled by how the nodes are inside each other. A context on the right side is a <code>read</code> of its primary value (<a href="L014_ReadingData.html">L014</a>), so the right side is always a <code>Num</code>.</p>
+  <p><b>Lowering</b> writes the left side, the right side and then the operator. The instruction carries the type of the result, so that a runtime sees at once whether it makes a number or a new instance.</p>
+  <p><b>The compiler never calculates,</b> not even <code>1 + 2</code>. The rules for rounding and for dividing by zero are then in one place, the runtime.</p>
+  <p><b>A runtime</b> stops the program when an operation's logic divides by zero. The debug section gives the place in the source of each operator.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Checking them</td><td><code>ValidateOperator</code>, <code>ValidateNegative</code> and <code>IsOrHolds</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerExpression</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The instructions, and the names of the operators</td><td><code>OperatorInstruction</code>, <code>BytecodeOperators</code> and <code>NegativeInstruction</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeInstruction.cs</code></td></tr>
+    <tr><td>The final check</td><td><code>ValidateBody</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>ArithmeticTests</code>): Rede.Language's <code>arithmetic</code> conformance case matches saved bytecode and a saved listing. Every operator compiles, on numbers, a context and a record.</li>
+    <li><b>Refusals</b> (<code>ArithmeticTests</code>): each problem in the table above, for each kind of context without arithmetic.</li>
+    <li><b>The final check</b> (<code>ArithmeticTests</code>): unknown operators, missing values and types that don't suit.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>What the operators calculate isn't tested here.</b> The compiler runs nothing, so that is for a runtime's tests.</li>
+    <li><b>Dividing by a written <code>0</code> compiles.</b> Rede.Language refuses it, so it can only come from another tool, and the runtime stops at it.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>One instruction for a context, instead of several that take it apart.</b> A translator to another language can then write it as one step, and copying the other data has one meaning.</li>
+    <li><b>The operator is a name in the instruction.</b> A reader has to refuse a name it doesn't know.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
