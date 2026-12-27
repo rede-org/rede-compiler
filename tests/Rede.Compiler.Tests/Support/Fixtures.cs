@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
+using Rede.Compiler.Bytecode;
+using Rede.Compiler.Compilation;
 using Rede.Compiler.Contracts.Bytecode;
 
 namespace Rede.Compiler.Tests.Support;
@@ -22,6 +24,20 @@ internal static class Fixtures
     /// <summary>The IR of a program whose operation evaluates the contexts it was given, one after the other.</summary>
     public static string InputContextsIr() =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "input-contexts", "input-contexts.ir.json"));
+
+    /// <summary>The IR of the Rede.Language conformance case with the given name.</summary>
+    public static string ConformanceIr(string name) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name, $"{name}.ir.json"));
+
+    /// <summary>Compiles a conformance case, and compares its bytecode and listing with the golden files beside its IR.</summary>
+    public static void AssertConformance(string name)
+    {
+        var result = RedeCompiler.Compile(ConformanceIr(name));
+
+        Assert.Empty(result.Diagnostics);
+        AssertGolden($"{name}/{name}.redebc", result.Bytecode.ToArray());
+        AssertGolden($"{name}/{name}.listing.txt", BytecodeListing.Format(result.Module!));
+    }
 
     /// <summary>The hello world IR as a mutable tree, for deriving invalid or unsupported variants.</summary>
     public static JsonObject HelloWorldIrNode() => JsonNode.Parse(HelloWorldIr())!.AsObject();

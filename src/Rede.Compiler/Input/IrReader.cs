@@ -13,6 +13,9 @@ internal sealed partial class IrJsonContext : JsonSerializerContext;
 /// <summary>Reads IR JSON, refusing versions the compiler doesn't know and partial programs.</summary>
 internal static class IrReader
 {
+    /// <summary>As deep as Rede.Language writes. The default of 64 would refuse programs whose values are deep inside each other.</summary>
+    private const int MaxDepth = 1000;
+
     // Matches Rede.Language's RedeJson: camelCase, case-insensitive, comments and trailing commas allowed.
     private static readonly IrJsonContext Context = new(new JsonSerializerOptions
     {
@@ -21,6 +24,7 @@ internal static class IrReader
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
         AllowOutOfOrderMetadataProperties = true,
+        MaxDepth = MaxDepth,
         // An explicit null where the IR needs a value is malformed input, not something for later stages to trip over.
         RespectNullableAnnotations = true,
     });
@@ -29,6 +33,7 @@ internal static class IrReader
     {
         CommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
+        MaxDepth = MaxDepth,
     };
 
     /// <summary>The program, or null with the diagnostics explaining why it can't be compiled.</summary>
@@ -40,6 +45,7 @@ internal static class IrReader
             {
                 CommentHandling = DocumentOptions.CommentHandling,
                 AllowTrailingCommas = DocumentOptions.AllowTrailingCommas,
+                MaxDepth = DocumentOptions.MaxDepth,
             });
             using (var document = JsonDocument.ParseValue(ref reader))
             {

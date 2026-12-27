@@ -31,12 +31,12 @@ public sealed record InputInstruction : BytecodeInstruction
 }
 
 /// <summary>
-/// <c>value as Context</c> (S-AS-1): pops a value and pushes a new instance of <see cref="Context"/> whose primary
-/// value is that value and whose other data are at their defaults. Stack: …, value → …, instance.
+/// <c>value as Type</c> (S-AS-1): pops a value and pushes a new instance of <see cref="Context"/> whose primary value is
+/// that value and whose other data are at their defaults. Stack: …, value → …, instance.
 /// </summary>
 public sealed record AsInstruction : BytecodeInstruction
 {
-    /// <summary>The context type's symbol id.</summary>
+    /// <summary>The symbol id of the context or record. The name is from when it could only be a context.</summary>
     public required string Context { get; init; }
 }
 

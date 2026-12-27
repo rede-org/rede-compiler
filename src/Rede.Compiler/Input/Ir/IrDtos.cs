@@ -123,6 +123,7 @@ internal sealed record IrInput : IrExpression
     public required string Name { get; init; }
 }
 
+/// <summary>A new instance of a context or record, named by <see cref="Context"/>, whose primary value is <see cref="Value"/>.</summary>
 internal sealed record IrAs : IrExpression
 {
     public required IrExpression Value { get; init; }
