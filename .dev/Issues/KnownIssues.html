@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rede.Compiler: Known Issues</title>
+<link rel="stylesheet" href="../Features/features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Rede.Compiler: Known Issues</h1>
+  <p>What is wrong now and needs work.</p>
+  <p class="small">Current as of 2026-12-25. Abilities that are missing are in the <a href="../Features/FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="issues">
+  <h2>Issues</h2>
+  <div class="scroll"><table>
+    <tr><th>Issue</th><th>Severity</th><th>Feature</th></tr>
+    <tr><td><b>Stated orders that contradict each other are accepted.</b><br>Two operations that each come before the other compile without a diagnostic, and so does one that comes before itself. Rede source can't state an order yet, so this affects only other tools.</td><td>Low</td><td><a href="../Features/L005_OperationOrdering.html">L005</a></td></tr>
+    <tr><td><b>Malformed input is described in the JSON library's words.</b><br>The detail after <code>RC0001</code> names .NET types and byte positions. It should say which part of the IR is wrong.</td><td>Low</td><td><a href="../Features/C001_ReadingIr.html">C001</a></td></tr>
+    <tr><td><b>The installer isn't tested everywhere.</b><br>The native build hasn't been tried on Windows, and nothing has been run on macOS.</td><td>Low</td><td><a href="../Features/C006_LocalInstall.html">C006</a></td></tr>
+  </table></div>
+</section>
+
+<section id="conventions">
+  <h2>Conventions</h2>
+  <p>The same as in <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Issues/KnownIssues.html">Rede.Language's known issues</a>.</p>
+  <ul>
+    <li><b>Only what is wrong now.</b> When an issue is fixed, its entry is removed, and the feature's page describes the correct behaviour.</li>
+    <li><b>The project at fault lists the issue,</b> whoever found it.</li>
+    <li><b>Severity:</b> High when a program that passes the check fails later, or a correct one is refused. Medium when the result is wrong or misleading and there is a way around it. Low for everything else.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

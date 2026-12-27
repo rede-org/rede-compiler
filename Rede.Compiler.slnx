@@ -1,3 +1,10 @@
 <Solution>
-  <Project Path="Rede.Compiler.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/Rede.Compiler.Contracts/Rede.Compiler.Contracts.csproj" />
+    <Project Path="src/Rede.Compiler/Rede.Compiler.csproj" />
+    <Project Path="src/Rede.Compiler.Cli/Rede.Compiler.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rede.Compiler.Tests/Rede.Compiler.Tests.csproj" />
+  </Folder>
 </Solution>

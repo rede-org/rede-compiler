@@ -2,6 +2,9 @@
 [Bb]in/
 [Oo]bj/
 
+# Packages and the local release index (eng/)
+artifacts/
+
 # Visual Studio
 .vs/
 *.user

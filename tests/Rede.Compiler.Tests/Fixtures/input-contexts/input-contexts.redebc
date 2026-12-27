@@ -1,0 +1,268 @@
+{
+  "format": "redebc",
+  "bytecodeVersion": 0,
+  "irVersion": 1,
+  "languageVersion": "0.1",
+  "capabilities": [
+    {
+      "id": "rede.console",
+      "version": "0.1.0"
+    }
+  ],
+  "types": [
+    {
+      "id": "rede.console:Console Message",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "type": "String",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "$app:Say Together",
+      "parameters": [
+        {
+          "name": "a",
+          "type": "rede.console:Console Message"
+        },
+        {
+          "name": "b",
+          "type": "rede.console:Console Message"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "input",
+          "name": "a"
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "input",
+          "name": "b"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    },
+    {
+      "id": "$app:Hello",
+      "parameters": [],
+      "qualifications": [
+        {
+          "kind": "whenInitialized"
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": "Hello World, from Rede!"
+          }
+        },
+        {
+          "op": "as",
+          "context": "rede.console:Console Message"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "String",
+            "value": "Success!"
+          }
+        },
+        {
+          "op": "as",
+          "context": "rede.console:Console Message"
+        },
+        {
+          "op": "evaluateTogether",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "rede.console:Write Console Message",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "rede.console:Console Message"
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "isExternal": true,
+      "body": []
+    }
+  ],
+  "debug": {
+    "documents": [
+      {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "origin": "rede.console"
+      },
+      {
+        "path": "tests/conformance/input-contexts/main.rede",
+        "origin": "$app"
+      }
+    ],
+    "symbols": [
+      {
+        "id": "rede.console:Console Message",
+        "name": "Console Message",
+        "location": {
+          "document": 0,
+          "start": 172,
+          "length": 69,
+          "startLine": 4,
+          "startColumn": 1,
+          "endLine": 4,
+          "endColumn": 70
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Say Together",
+        "name": "Say Together",
+        "location": {
+          "document": 1,
+          "start": 281,
+          "length": 116,
+          "startLine": 8,
+          "startColumn": 1,
+          "endLine": 11,
+          "endColumn": 20
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 375,
+            "length": 1,
+            "startLine": 10,
+            "startColumn": 18,
+            "endLine": 10,
+            "endColumn": 19
+          },
+          {
+            "document": 1,
+            "start": 366,
+            "length": 10,
+            "startLine": 10,
+            "startColumn": 9,
+            "endLine": 10,
+            "endColumn": 19
+          },
+          {
+            "document": 1,
+            "start": 395,
+            "length": 1,
+            "startLine": 11,
+            "startColumn": 18,
+            "endLine": 11,
+            "endColumn": 19
+          },
+          {
+            "document": 1,
+            "start": 386,
+            "length": 10,
+            "startLine": 11,
+            "startColumn": 9,
+            "endLine": 11,
+            "endColumn": 19
+          }
+        ]
+      },
+      {
+        "id": "$app:Hello",
+        "name": "Hello",
+        "location": {
+          "document": 1,
+          "start": 56,
+          "length": 136,
+          "startLine": 3,
+          "startColumn": 1,
+          "endLine": 5,
+          "endColumn": 40
+        },
+        "instructions": [
+          {
+            "document": 1,
+            "start": 107,
+            "length": 25,
+            "startLine": 4,
+            "startColumn": 15,
+            "endLine": 4,
+            "endColumn": 40
+          },
+          {
+            "document": 1,
+            "start": 107,
+            "length": 44,
+            "startLine": 4,
+            "startColumn": 15,
+            "endLine": 4,
+            "endColumn": 59
+          },
+          {
+            "document": 1,
+            "start": 161,
+            "length": 10,
+            "startLine": 5,
+            "startColumn": 9,
+            "endLine": 5,
+            "endColumn": 19
+          },
+          {
+            "document": 1,
+            "start": 161,
+            "length": 29,
+            "startLine": 5,
+            "startColumn": 9,
+            "endLine": 5,
+            "endColumn": 38
+          },
+          {
+            "document": 1,
+            "start": 97,
+            "length": 94,
+            "startLine": 4,
+            "startColumn": 5,
+            "endLine": 5,
+            "endColumn": 39
+          }
+        ]
+      },
+      {
+        "id": "rede.console:Write Console Message",
+        "name": "Write Console Message",
+        "location": {
+          "document": 0,
+          "start": 339,
+          "length": 87,
+          "startLine": 7,
+          "startColumn": 1,
+          "endLine": 7,
+          "endColumn": 88
+        },
+        "instructions": []
+      }
+    ]
+  }
+}

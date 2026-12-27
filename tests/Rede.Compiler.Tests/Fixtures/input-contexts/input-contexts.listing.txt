@@ -1,0 +1,22 @@
+redebc 0 (IR 1, language 0.1)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
+  field itself : String (primary) = ""
+operation $app:Say Together  ; tests/conformance/input-contexts/main.rede(8,1)
+  parameter a : rede.console:Console Message
+  parameter b : rede.console:Console Message
+  body
+    0000  input a                               ; tests/conformance/input-contexts/main.rede(10,18)
+    0001  evaluate                              ; tests/conformance/input-contexts/main.rede(10,9)
+    0002  input b                               ; tests/conformance/input-contexts/main.rede(11,18)
+    0003  evaluate                              ; tests/conformance/input-contexts/main.rede(11,9)
+operation $app:Hello  ; tests/conformance/input-contexts/main.rede(3,1)
+  when initialized
+  body
+    0000  push String "Hello World, from Rede!"  ; tests/conformance/input-contexts/main.rede(4,15)
+    0001  as rede.console:Console Message       ; tests/conformance/input-contexts/main.rede(4,15)
+    0002  push String "Success!"                ; tests/conformance/input-contexts/main.rede(5,9)
+    0003  as rede.console:Console Message       ; tests/conformance/input-contexts/main.rede(5,9)
+    0004  evaluate 2 together                   ; tests/conformance/input-contexts/main.rede(4,5)
+operation rede.console:Write Console Message (external)  ; tests/conformance/_capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
