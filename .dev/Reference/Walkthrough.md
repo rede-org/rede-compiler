@@ -27,7 +27,7 @@ $Console  = "$env:LOCALAPPDATA\Rede\bindings\rede.net.console\0.1.0"
 2. **redec**, built from this repository:
    ```powershell
    dotnet build "$Repos\Rede.Compiler\Rede.Compiler.slnx"
-   & $Redec version                  # redec 0.1.0 (<commit>) (bytecode 0, IR 1)
+   & $Redec version                  # redec 0.2.0 (<commit>) (bytecode 0, IR 1)
    ```
 3. **rede-net** and its console binding, for step 8, installed from Rede.Net:
    ```powershell
@@ -101,6 +101,8 @@ Reply :: answers a Note : operation <note>?
 | Several contexts evaluated together | `evaluate <"Hi" as Console Message, "Ada" as Note>` performs an operation that requires both, such as `operation <note, greeting>`. |
 | An operation evaluating a context it was given | `Repeat :: Console Message with Note : operation <text, note>? evaluate text.` evaluates the message it received. |
 | Several statements | separate them with `,` and end with `.` |
+
+These are all in language 0.1. Language 0.2 adds more, which [step 10](#10-language-02) tries.
 
 The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. `redec` refuses anything it doesn't support with `RC0006`.
 
@@ -233,6 +235,56 @@ Expect these steps: 1. read the project, 2. start the server (`initialize`), 3. 
 ```
 
 Misspell `Console Message` again and rerun the script: step 3 shows `RL2008` with its line and column, and step 5 says *Build refused*. A program with errors is never built.
+
+## 10. Language 0.2
+
+Language 0.2 adds data that operations read, change and calculate with. This step needs a `rede-lang` that supports it. If `check` below refuses `"languageVersion": "0.2"`, install a newer one (step 0). The step stops before running, because `rede-net` 0.1.0 doesn't know the new instructions.
+
+```powershell
+(Get-Content -Raw rede.project.json) -replace '"languageVersion": "0.1"', '"languageVersion": "0.2"' |
+    ForEach-Object { [IO.File]::WriteAllText("$Sandbox\rede.project.json", $_) }
+
+[IO.File]::WriteAllText("$Sandbox\main.rede", @'
+Order :: a Num of items, a Num for the price of each and a Num for the total : context
+    quantity, price, total.
+
+Total Order :: works out the total of an Order : operation <order>?
+    order(total) is order(quantity) * order(price).
+
+Start :: operation when initialized?
+    evaluate order is Order [quantity[3], price[5]],
+    evaluate "\(order(quantity)) items cost \(order(total))." as Console Message.
+'@)
+
+& $RedeLang check
+& $RedeLang analyze --emit-ir out\program.ir.json | Out-Null
+& $Redec compile out\program.ir.json
+& $Redec dump out\program.redebc
+```
+
+`Total Order` compiles to this, without the source locations:
+```text
+operation $app:Total Order
+  parameter order : $app:Order
+  body
+    0000  input order
+    0001  read quantity
+    0002  input order
+    0003  read price
+    0004  multiply Num
+    0005  change order(total)
+```
+`Start` names its `Order` and evaluates it. `Total Order` then changes that same instance, so `Start` can read the total from it afterwards. A runtime that supports 0.2 prints `3 items cost 15.`
+
+| Construct | Example |
+|---|---|
+| Reading data | `segment(start)(x)` |
+| Arithmetic | `price * 2 + 0.5`, and `score + 1` for a context that is itself a `Num` |
+| Text with values | `"Total: \(order(total))"` |
+| Conditions | `Count Down :: a Count : operation <count> when count > 0?` |
+| Changing data | `order(total) is 5` |
+| New instances and names | `evaluate order is Order [price[5]]` |
+| Contexts given at startup | `Greet :: operation <settings> when initialized?` |
 
 ## Troubleshooting
 

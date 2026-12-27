@@ -18,7 +18,7 @@
 .EXAMPLE
     ./eng/install-local.ps1 -NoAot                  # no C++ toolchain needed
     ./eng/install-local.ps1                         # Native AOT (needs the AOT prerequisites)
-    ./eng/install-local.ps1 -NoAot -Version 0.1.1   # install another version alongside
+    ./eng/install-local.ps1 -NoAot -Version 0.2.1   # install another version alongside
 #>
 [CmdletBinding()]
 param(
