@@ -1,0 +1,40 @@
+redebc 0 (IR 1, language 0.2)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
+  field itself : String (primary) = ""
+context $app:Score  ; tests/conformance/converting/main.rede(1,1)
+  field itself : Num (primary) = 0
+context $app:Note  ; tests/conformance/converting/main.rede(3,1)
+  field itself : $app:Label (primary) = default instance
+record $app:Label  ; tests/conformance/converting/main.rede(2,1)
+  field itself : String (primary) = ""
+operation $app:Show Score  ; tests/conformance/converting/main.rede(5,1)
+  parameter score : $app:Score
+  body
+    0000  input score                           ; tests/conformance/converting/main.rede(6,14)
+    0001  read itself                           ; tests/conformance/converting/main.rede(6,14)
+    0002  convert to String                     ; tests/conformance/converting/main.rede(6,14)
+    0003  as rede.console:Console Message       ; tests/conformance/converting/main.rede(6,14)
+    0004  evaluate                              ; tests/conformance/converting/main.rede(6,5)
+    0005  input score                           ; tests/conformance/converting/main.rede(7,15)
+    0006  push Num 2                            ; tests/conformance/converting/main.rede(7,23)
+    0007  multiply $app:Score                   ; tests/conformance/converting/main.rede(7,15)
+    0008  read itself                           ; tests/conformance/converting/main.rede(7,15)
+    0009  convert to String                     ; tests/conformance/converting/main.rede(7,14)
+    0010  as rede.console:Console Message       ; tests/conformance/converting/main.rede(7,14)
+    0011  evaluate                              ; tests/conformance/converting/main.rede(7,5)
+    0012  push Num -2.5                         ; tests/conformance/converting/main.rede(8,14)
+    0013  convert to String                     ; tests/conformance/converting/main.rede(8,14)
+    0014  as rede.console:Console Message       ; tests/conformance/converting/main.rede(8,14)
+    0015  evaluate                              ; tests/conformance/converting/main.rede(8,5)
+operation rede.console:Write Console Message (external)  ; tests/conformance/_capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
+operation $app:Take Note  ; tests/conformance/converting/main.rede(11,1)
+  parameter score : $app:Score
+  body
+    0000  input score                           ; tests/conformance/converting/main.rede(12,14)
+    0001  read itself                           ; tests/conformance/converting/main.rede(12,14)
+    0002  convert to String                     ; tests/conformance/converting/main.rede(12,14)
+    0003  as $app:Label                         ; tests/conformance/converting/main.rede(12,14)
+    0004  as $app:Note                          ; tests/conformance/converting/main.rede(12,14)
+    0005  evaluate                              ; tests/conformance/converting/main.rede(12,5)

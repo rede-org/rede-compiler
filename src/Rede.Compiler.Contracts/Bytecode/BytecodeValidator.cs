@@ -296,6 +296,27 @@ public static class BytecodeValidator
                     stack.Push(negative.Type);
                     break;
 
+                case ConvertInstruction convert:
+                    if (convert.Type != BuiltInTypes.String)
+                    {
+                        problems.Add($"{at}: 'convert' can't convert to '{convert.Type}'.");
+                        return;
+                    }
+
+                    if (!stack.TryPop(out var convertedType))
+                    {
+                        problems.Add($"{at}: 'convert' needs a value on the stack.");
+                        return;
+                    }
+
+                    if (convertedType != BuiltInTypes.Num)
+                    {
+                        problems.Add($"{at}: 'convert' received {convertedType}, but only a Num can be converted.");
+                    }
+
+                    stack.Push(convert.Type);
+                    break;
+
                 case AsInstruction asInstruction:
                     if (!types.TryGetValue(asInstruction.Context, out var created))
                     {

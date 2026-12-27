@@ -87,6 +87,8 @@ internal static class TestProgram
 
     public static JsonObject Negative(JsonNode value) => Expression("negative", (string)value["type"]!, ("value", value));
 
+    public static JsonObject Convert(JsonNode value, string type = "String") => Expression("convert", type, ("value", value));
+
     public static JsonObject Evaluate(JsonNode target) => new() { ["kind"] = "evaluate", ["target"] = target };
 
     public static JsonObject Expression(string kind, string type, params (string Name, JsonNode? Value)[] properties)
