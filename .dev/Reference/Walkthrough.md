@@ -102,7 +102,7 @@ Reply :: answers a Note : operation <note>?
 | An operation evaluating a context it was given | `Repeat :: Console Message with Note : operation <text, note>? evaluate text.` evaluates the message it received. |
 | Several statements | separate them with `,` and end with `.` |
 
-The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, `redec` refuses an operation with a condition such as `when count > 0` with `RC0006`.
+The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. For example, `redec` refuses a change to data such as `order(total) is 5` with `RC0006`.
 
 ## 3. Check: diagnostics only
 

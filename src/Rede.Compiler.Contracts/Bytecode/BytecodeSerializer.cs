@@ -72,10 +72,10 @@ public static class BytecodeSerializer
         || module.Types.Any(type => type is null || type.Fields.Contains(null!))
         || module.Operations.Any(operation => operation is null
             || operation.Parameters.Contains(null!)
-            || operation.Qualifications.Contains(null!)
+            || operation.Qualifications.Any(qualification => qualification is null || (qualification is ConditionQualification condition && condition.Values.Contains(null!)))
             || operation.Ordering.Contains(null!)
             || operation.Body.Contains(null!))
-        || (module.Debug is { } debug && (debug.Documents.Contains(null!) || debug.Symbols.Contains(null!)));
+        || (module.Debug is { } debug && (debug.Documents.Contains(null!) || debug.Symbols.Any(symbol => symbol is null || symbol.Conditions?.Contains(null!) == true)));
 
     private static string? ReadHeaderError(JsonElement root)
     {

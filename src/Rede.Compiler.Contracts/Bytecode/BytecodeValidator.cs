@@ -169,6 +169,11 @@ public static class BytecodeValidator
             }
         }
 
+        foreach (var condition in operation.Qualifications.OfType<ConditionQualification>())
+        {
+            ValidateCondition(where, condition, operation, types, problems);
+        }
+
         foreach (var ordering in operation.Ordering)
         {
             if (ordering.Relation is not ("before" or "after"))
@@ -203,20 +208,65 @@ public static class BytecodeValidator
     private static void ValidateBody(
         string where, BytecodeOperation operation, Dictionary<string, BytecodeDataType> types, List<string> problems)
     {
-        var body = operation.Body;
+        if (Simulate(where, operation, operation.Body, types, problems) is { Count: > 0 } stack)
+        {
+            problems.Add($"{where}: the body leaves {stack.Count.ToString(CultureInfo.InvariantCulture)} value(s) on the stack.");
+        }
+    }
 
-        // Simulates the operand stack by type.
+    private static void ValidateCondition(
+        string where, ConditionQualification condition, BytecodeOperation operation, Dictionary<string, BytecodeDataType> types, List<string> problems)
+    {
+        where += ", condition";
+        if (!BytecodeComparisons.IsKnown(condition.Comparison))
+        {
+            problems.Add($"{where}: '{condition.Comparison}' is not a comparison.");
+            return;
+        }
+
+        if (condition.Values.Any(instruction => instruction is EvaluateInstruction or EvaluateTogetherInstruction))
+        {
+            problems.Add($"{where}: only a body can evaluate.");
+            return;
+        }
+
+        if (Simulate(where, operation, condition.Values, types, problems) is not { } stack)
+        {
+            return;
+        }
+
+        if (stack.Count != 2)
+        {
+            problems.Add($"{where}: it leaves {stack.Count.ToString(CultureInfo.InvariantCulture)} value(s) on the stack instead of 2.");
+            return;
+        }
+
+        var right = stack.Pop();
+        var left = stack.Pop();
+        if (!BytecodeComparisons.CanCompare(condition.Comparison, left, right))
+        {
+            problems.Add($"{where}: '{condition.Comparison}' can't compare {left} with {right}.");
+        }
+    }
+
+    /// <summary>
+    /// Follows instructions by the types of the values on the stack, which starts empty. Returns what is left on it, or
+    /// null after a problem that makes the rest meaningless.
+    /// </summary>
+    private static Stack<string>? Simulate(
+        string where, BytecodeOperation operation, IReadOnlyList<BytecodeInstruction> instructions, Dictionary<string, BytecodeDataType> types, List<string> problems)
+    {
         var stack = new Stack<string>();
-        for (var index = 0; index < body.Count; index++)
+        for (var index = 0; index < instructions.Count; index++)
         {
             var at = $"{where}, instruction {index.ToString(CultureInfo.InvariantCulture)}";
-            switch (body[index])
+            switch (instructions[index])
             {
                 case PushInstruction push:
                     if (!BuiltInTypes.IsBuiltIn(push.Value.Type))
                     {
                         problems.Add($"{at}: '{push.Value.Type}' is not a built-in type.");
-                        return;
+                        return null;
                     }
 
                     if (ValueProblem(push.Value, push.Value.Type) is { } valueProblem)
@@ -232,7 +282,7 @@ public static class BytecodeValidator
                     if (parameter is null)
                     {
                         problems.Add($"{at}: 'input' names '{input.Name}', which is not a parameter of the operation.");
-                        return;
+                        return null;
                     }
 
                     stack.Push(parameter.Type);
@@ -242,19 +292,19 @@ public static class BytecodeValidator
                     if (!stack.TryPop(out var readType))
                     {
                         problems.Add($"{at}: 'read' needs a context or record instance on the stack.");
-                        return;
+                        return null;
                     }
 
                     if (!types.TryGetValue(readType, out var readFrom))
                     {
                         problems.Add($"{at}: 'read' received {readType}, which has no data.");
-                        return;
+                        return null;
                     }
 
                     if (readFrom.Fields.FirstOrDefault(field => field.Name == read.Name) is not { } readField)
                     {
                         problems.Add($"{at}: 'read' names '{read.Name}', which '{readFrom.Id}' doesn't have.");
-                        return;
+                        return null;
                     }
 
                     stack.Push(readField.Type);
@@ -264,13 +314,13 @@ public static class BytecodeValidator
                     if (BytecodeOperators.OperandType(operatorInstruction.Operator) is not { } operandType)
                     {
                         problems.Add($"{at}: '{operatorInstruction.Operator}' is not an operator.");
-                        return;
+                        return null;
                     }
 
                     if (!stack.TryPop(out var rightType) || !stack.TryPop(out var leftType))
                     {
                         problems.Add($"{at}: '{operatorInstruction.Operator}' needs two values on the stack.");
-                        return;
+                        return null;
                     }
 
                     if (leftType != operatorInstruction.Type || rightType != operandType || !IsOrHolds(leftType, operandType, types))
@@ -285,7 +335,7 @@ public static class BytecodeValidator
                     if (!stack.TryPop(out var negatedType))
                     {
                         problems.Add($"{at}: 'negative' needs a value on the stack.");
-                        return;
+                        return null;
                     }
 
                     if (negatedType != negative.Type || !IsOrHolds(negatedType, BuiltInTypes.Num, types))
@@ -300,13 +350,13 @@ public static class BytecodeValidator
                     if (convert.Type != BuiltInTypes.String)
                     {
                         problems.Add($"{at}: 'convert' can't convert to '{convert.Type}'.");
-                        return;
+                        return null;
                     }
 
                     if (!stack.TryPop(out var convertedType))
                     {
                         problems.Add($"{at}: 'convert' needs a value on the stack.");
-                        return;
+                        return null;
                     }
 
                     if (convertedType != BuiltInTypes.Num)
@@ -321,7 +371,7 @@ public static class BytecodeValidator
                     if (text.Count < 1)
                     {
                         problems.Add($"{at}: 'text' needs a count of at least 1, not {text.Count.ToString(CultureInfo.InvariantCulture)}.");
-                        return;
+                        return null;
                     }
 
                     for (var remaining = text.Count; remaining > 0; remaining--)
@@ -329,7 +379,7 @@ public static class BytecodeValidator
                         if (!stack.TryPop(out var partType))
                         {
                             problems.Add($"{at}: 'text' needs {text.Count.ToString(CultureInfo.InvariantCulture)} values on the stack.");
-                            return;
+                            return null;
                         }
 
                         if (partType != BuiltInTypes.String)
@@ -345,20 +395,20 @@ public static class BytecodeValidator
                     if (!types.TryGetValue(asInstruction.Context, out var created))
                     {
                         problems.Add($"{at}: 'as' names '{asInstruction.Context}', which is not a context or record.");
-                        return;
+                        return null;
                     }
 
                     var primary = created.Fields.FirstOrDefault(field => field.IsPrimary);
                     if (primary is null)
                     {
                         problems.Add($"{at}: '{created.Id}' has no primary value for 'as'.");
-                        return;
+                        return null;
                     }
 
                     if (!stack.TryPop(out var valueType))
                     {
                         problems.Add($"{at}: 'as' needs a value on the stack.");
-                        return;
+                        return null;
                     }
 
                     if (valueType != primary.Type)
@@ -373,7 +423,7 @@ public static class BytecodeValidator
                     if (!stack.TryPop(out var evaluatedType))
                     {
                         problems.Add($"{at}: 'evaluate' needs a context instance on the stack.");
-                        return;
+                        return null;
                     }
 
                     if (!IsContext(evaluatedType, types))
@@ -387,7 +437,7 @@ public static class BytecodeValidator
                     if (together.Count < 2)
                     {
                         problems.Add($"{at}: 'evaluateTogether' needs a count of at least 2, not {together.Count.ToString(CultureInfo.InvariantCulture)}.");
-                        return;
+                        return null;
                     }
 
                     for (var remaining = together.Count; remaining > 0; remaining--)
@@ -395,7 +445,7 @@ public static class BytecodeValidator
                         if (!stack.TryPop(out var togetherType))
                         {
                             problems.Add($"{at}: 'evaluateTogether' needs {together.Count.ToString(CultureInfo.InvariantCulture)} context instances on the stack.");
-                            return;
+                            return null;
                         }
 
                         if (!IsContext(togetherType, types))
@@ -408,19 +458,17 @@ public static class BytecodeValidator
 
                 default:
                     problems.Add($"{at}: unknown instruction.");
-                    return;
+                    return null;
             }
         }
 
-        if (stack.Count > 0)
-        {
-            problems.Add($"{where}: the body leaves {stack.Count.ToString(CultureInfo.InvariantCulture)} value(s) on the stack.");
-        }
+        return stack;
     }
 
     private static void ValidateDebug(BytecodeModule module, BytecodeDebugInfo debug, List<string> problems)
     {
         var bodies = new Dictionary<string, int>(StringComparer.Ordinal);
+        var conditions = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         foreach (var type in module.Types)
         {
             bodies.TryAdd(type.Id, 0);
@@ -429,6 +477,7 @@ public static class BytecodeValidator
         foreach (var operation in module.Operations)
         {
             bodies.TryAdd(operation.Id, operation.Body.Count);
+            conditions.TryAdd(operation.Id, [.. operation.Qualifications.OfType<ConditionQualification>().Select(condition => condition.Values.Count)]);
         }
 
         foreach (var symbol in debug.Symbols)
@@ -444,7 +493,14 @@ public static class BytecodeValidator
                 problems.Add($"Debug information for '{symbol.Id}' maps {symbol.Instructions.Count.ToString(CultureInfo.InvariantCulture)} instruction(s), but it has {instructionCount.ToString(CultureInfo.InvariantCulture)}.");
             }
 
-            foreach (var location in symbol.Instructions.Prepend(symbol.Location))
+            if (symbol.Conditions is { } mapped
+                && !mapped.Select(condition => condition.Instructions.Count).SequenceEqual(conditions.GetValueOrDefault(symbol.Id, [])))
+            {
+                problems.Add($"Debug information for '{symbol.Id}' doesn't map the instructions of its conditions.");
+            }
+
+            var conditionLocations = (symbol.Conditions ?? []).SelectMany(condition => condition.Instructions.Prepend(condition.Location));
+            foreach (var location in symbol.Instructions.Prepend(symbol.Location).Concat(conditionLocations))
             {
                 if (location is not null && (location.Document < 0 || location.Document >= debug.Documents.Count))
                 {

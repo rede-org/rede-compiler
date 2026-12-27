@@ -48,6 +48,17 @@ internal static class TestProgram
         return BytecodeValidator.Validate(module with { Operations = [module.Operations[0] with { Body = body }], Debug = null });
     }
 
+    /// <summary>The program with one condition, and no logic.</summary>
+    public static JsonObject WithCondition(JsonObject condition)
+    {
+        var program = Program();
+        program["operations"]![0]!["qualifications"] = new JsonArray(condition);
+        return program;
+    }
+
+    public static JsonObject Condition(string comparison, JsonNode left, JsonNode right, bool negated = false) =>
+        new() { ["kind"] = "condition", ["negated"] = negated, ["comparison"] = comparison, ["left"] = left, ["right"] = right };
+
     public static JsonObject Program(params JsonNode[] body) => new()
     {
         ["irVersion"] = 1,

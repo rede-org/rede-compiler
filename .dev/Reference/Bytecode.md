@@ -45,10 +45,35 @@ A runtime must keep every digit, so it needs a number type without a limit.
 `{ id, parameters, qualifications, ordering, isExternal, body }`:
 
 - `parameters`: `{ name, type }`, where `type` is a context's symbol id, in declaration order.
-- `qualifications`: `{ "kind": "whenInitialized" }` (S-INIT-1). More kinds come with the language.
+- `qualifications`: all of them must hold for the operation to occur. `{ "kind": "whenInitialized" }` (S-INIT-1) holds only at startup. `{ "kind": "condition", … }` compares two values; see [Conditions](#conditions).
 - `ordering`: `{ relation: "before" | "after", operation: <symbol id> }`.
 - `isExternal`: a capability's binding supplies the body (S-CAP-1). External operations have an empty `body`.
 - `body`: instructions, run in order on an operand stack that is empty at the start and the end.
+
+### Conditions
+
+`{ "kind": "condition", negated, comparison, values }` (S-WHEN-1):
+
+- `values`: instructions that start with an empty stack and leave two values on it, first the left one and then the right. They never contain `evaluate` or `evaluateTogether`.
+- `comparison`: how the left value must compare with the right: `equal`, `less`, `greater`, `lessOrEqual` or `greaterOrEqual`. Both are a `Num`, or for `equal` possibly a `String`. Readers must refuse a comparison they don't know.
+- `negated`: `true` if the comparison must not hold.
+
+For example, `when count > 0` is:
+
+```json
+{
+  "kind": "condition",
+  "negated": false,
+  "comparison": "greater",
+  "values": [
+    { "op": "input", "name": "count" },
+    { "op": "read", "name": "itself" },
+    { "op": "push", "value": { "type": "Num", "value": "0" } }
+  ]
+}
+```
+
+A runtime checks conditions when the operation's turn comes, after every operation before it has finished, and with the data as they are then. Two texts are equal if their stored characters are the same, one by one, without treating different ways to store a letter as equal. If working out a value divides by zero, the operation doesn't occur, even if the condition is negated, and that isn't an error.
 
 ### Order of operations
 
@@ -89,10 +114,10 @@ Results of `add`, `subtract`, `multiply` and `negative` are exact. `divide` is e
 
 ### Debug section
 
-`{ documents: [{ path, origin }], symbols: [{ id, name, location, instructions }] }`
+`{ documents: [{ path, origin }], symbols: [{ id, name, location, instructions, conditions }] }`
 
 - `documents` lists source documents as the IR names them. Locations refer to them by index.
-- `symbols` has one entry per declaration, in module order. `instructions` has the location of each body instruction by index (null where there is none). It is empty for types and external operations.
+- `symbols` has one entry per declaration, in module order. `instructions` has the location of each body instruction by index (null where there is none). It is empty for types and external operations. `conditions` has a `{ location, instructions }` for each of the operation's conditions, in order, where `instructions` has the location of each one in `values`. It is absent if there are none.
 - A location is `{ document, start, length, startLine, startColumn, endLine, endColumn }`: lines and columns are 1-based, and offsets and columns count UTF-16 code units, as in the IR.
 
 ## Validation
@@ -104,8 +129,9 @@ A valid module satisfies the following (`BytecodeValidator` checks all of it). R
 - Parameter types are contexts. Ordering references name operations.
 - External operations have no body and come from a capability listed in `capabilities`.
 - Every `input` names a parameter of its own operation, and pushes a value of that parameter's type.
+- Every condition's `values` are stack-correct in the same way as a body, leave two values that its `comparison` can compare, and evaluate nothing.
 - Every body is stack-correct: each instruction receives what its row above says, and nothing is left over. The types suit: `read` names a field of the instance it receives, `as` receives a value of the primary value's type, `operator` and `negative` receive the types they state, `convert` receives a `Num`, `text` receives at least 1 `String`, and only contexts are evaluated, at least 2 for `evaluateTogether`.
-- Debug entries name declared symbols, map as many instructions as the body has, and refer to existing documents.
+- Debug entries name declared symbols, map as many instructions as the body and each condition have, and refer to existing documents.
 
 ## Example: hello world
 
