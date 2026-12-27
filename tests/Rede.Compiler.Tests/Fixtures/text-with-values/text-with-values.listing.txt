@@ -1,0 +1,66 @@
+redebc 0 (IR 1, language 0.2)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
+  field itself : String (primary) = ""
+context $app:Visitor  ; tests/conformance/text-with-values/main.rede(1,1)
+  field first name : String = ""
+  field visits : Num = 0
+context $app:Score  ; tests/conformance/text-with-values/main.rede(2,1)
+  field itself : Num (primary) = 0
+operation $app:Show Score  ; tests/conformance/text-with-values/main.rede(8,1)
+  parameter score : $app:Score
+  body
+    0000  input score                           ; tests/conformance/text-with-values/main.rede(9,17)
+    0001  read itself                           ; tests/conformance/text-with-values/main.rede(9,17)
+    0002  convert to String                     ; tests/conformance/text-with-values/main.rede(9,17)
+    0003  text of 1                             ; tests/conformance/text-with-values/main.rede(9,14)
+    0004  as rede.console:Console Message       ; tests/conformance/text-with-values/main.rede(9,14)
+    0005  evaluate                              ; tests/conformance/text-with-values/main.rede(9,5)
+    0006  push String "Score: "                 ; tests/conformance/text-with-values/main.rede(10,14)
+    0007  input score                           ; tests/conformance/text-with-values/main.rede(10,27)
+    0008  read itself                           ; tests/conformance/text-with-values/main.rede(10,27)
+    0009  convert to String                     ; tests/conformance/text-with-values/main.rede(10,27)
+    0010  push String " of "                    ; tests/conformance/text-with-values/main.rede(10,32)
+    0011  text of 2                             ; tests/conformance/text-with-values/main.rede(10,24)
+    0012  push Num 100                          ; tests/conformance/text-with-values/main.rede(10,41)
+    0013  convert to String                     ; tests/conformance/text-with-values/main.rede(10,41)
+    0014  join String                           ; tests/conformance/text-with-values/main.rede(10,24)
+    0015  text of 2                             ; tests/conformance/text-with-values/main.rede(10,14)
+    0016  as rede.console:Console Message       ; tests/conformance/text-with-values/main.rede(10,14)
+    0017  evaluate                              ; tests/conformance/text-with-values/main.rede(10,5)
+operation $app:Log Twice  ; tests/conformance/text-with-values/main.rede(13,1)
+  parameter message : rede.console:Console Message
+  parameter score : $app:Score
+  body
+    0000  input message                         ; tests/conformance/text-with-values/main.rede(14,14)
+    0001  push String ", "                      ; tests/conformance/text-with-values/main.rede(14,24)
+    0002  join rede.console:Console Message     ; tests/conformance/text-with-values/main.rede(14,14)
+    0003  input score                           ; tests/conformance/text-with-values/main.rede(14,31)
+    0004  read itself                           ; tests/conformance/text-with-values/main.rede(14,31)
+    0005  convert to String                     ; tests/conformance/text-with-values/main.rede(14,31)
+    0006  join rede.console:Console Message     ; tests/conformance/text-with-values/main.rede(14,14)
+    0007  evaluate                              ; tests/conformance/text-with-values/main.rede(14,5)
+    0008  push String "Log: "                   ; tests/conformance/text-with-values/main.rede(15,15)
+    0009  input message                         ; tests/conformance/text-with-values/main.rede(15,25)
+    0010  read itself                           ; tests/conformance/text-with-values/main.rede(15,25)
+    0011  join String                           ; tests/conformance/text-with-values/main.rede(15,15)
+    0012  as rede.console:Console Message       ; tests/conformance/text-with-values/main.rede(15,14)
+    0013  evaluate                              ; tests/conformance/text-with-values/main.rede(15,5)
+operation rede.console:Write Console Message (external)  ; tests/conformance/_capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
+operation $app:Greet  ; tests/conformance/text-with-values/main.rede(4,1)
+  parameter visitor : $app:Visitor
+  body
+    0000  push String "Hello "                  ; tests/conformance/text-with-values/main.rede(5,14)
+    0001  input visitor                         ; tests/conformance/text-with-values/main.rede(5,23)
+    0002  read first name                       ; tests/conformance/text-with-values/main.rede(5,23)
+    0003  push String ", visit "                ; tests/conformance/text-with-values/main.rede(5,43)
+    0004  input visitor                         ; tests/conformance/text-with-values/main.rede(5,54)
+    0005  read visits                           ; tests/conformance/text-with-values/main.rede(5,54)
+    0006  push Num 1                            ; tests/conformance/text-with-values/main.rede(5,73)
+    0007  add Num                               ; tests/conformance/text-with-values/main.rede(5,54)
+    0008  convert to String                     ; tests/conformance/text-with-values/main.rede(5,54)
+    0009  push String "!"                       ; tests/conformance/text-with-values/main.rede(5,74)
+    0010  text of 5                             ; tests/conformance/text-with-values/main.rede(5,14)
+    0011  as rede.console:Console Message       ; tests/conformance/text-with-values/main.rede(5,14)
+    0012  evaluate                              ; tests/conformance/text-with-values/main.rede(5,5)

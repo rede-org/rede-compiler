@@ -82,6 +82,7 @@ public static class BytecodeListing
         OperatorInstruction operation => $"{operation.Operator} {operation.Type}",
         NegativeInstruction negative => $"negative {negative.Type}",
         ConvertInstruction convert => $"convert to {convert.Type}",
+        TextInstruction text => string.Create(CultureInfo.InvariantCulture, $"text of {text.Count}"),
         AsInstruction asInstruction => $"as {asInstruction.Context}",
         EvaluateInstruction => "evaluate",
         EvaluateTogetherInstruction together => string.Create(CultureInfo.InvariantCulture, $"evaluate {together.Count} together"),

@@ -272,6 +272,9 @@ internal sealed class IrValidator
             case IrConvert convert:
                 return ValidateConvert(convert, operation);
 
+            case IrText text:
+                return ValidateText(text, operation);
+
             case IrAs asExpression:
                 return ValidateAs(asExpression, operation);
 
@@ -386,6 +389,29 @@ internal sealed class IrValidator
         }
 
         return convert.Type;
+    }
+
+    private string? ValidateText(IrText text, IrOperation operation)
+    {
+        if (text.Parts.Count == 0)
+        {
+            Report(DiagnosticCodes.InvalidProgram, "Text made of parts needs at least one.", text.Location, operation.Id);
+            return null;
+        }
+
+        var isValid = true;
+        foreach (var part in text.Parts)
+        {
+            var type = ValidateExpression(part, operation);
+            if (type is not null and not BuiltInTypes.String)
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"Every part of a text must be a String, but this is {type}.", part.Location ?? text.Location, operation.Id);
+            }
+
+            isValid &= type == BuiltInTypes.String;
+        }
+
+        return isValid ? CheckStatedType(text, BuiltInTypes.String, operation) : null;
     }
 
     /// <summary>Whether a type is the built-in one given, or a context or record whose primary value has that type.</summary>

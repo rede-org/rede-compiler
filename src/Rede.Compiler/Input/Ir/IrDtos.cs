@@ -107,6 +107,7 @@ internal sealed record IrEvaluateStatement : IrStatement
 [JsonDerivedType(typeof(IrOperator), "operator")]
 [JsonDerivedType(typeof(IrNegative), "negative")]
 [JsonDerivedType(typeof(IrConvert), "convert")]
+[JsonDerivedType(typeof(IrText), "text")]
 [JsonDerivedType(typeof(IrAs), "as")]
 [JsonDerivedType(typeof(IrOperable), "operable")]
 [JsonDerivedType(typeof(IrErrorExpression), "error")]
@@ -158,6 +159,12 @@ internal sealed record IrNegative : IrExpression
 internal sealed record IrConvert : IrExpression
 {
     public required IrExpression Value { get; init; }
+}
+
+/// <summary>A String made of parts that are worked out in order. Each part is a String itself.</summary>
+internal sealed record IrText : IrExpression
+{
+    public required IReadOnlyList<IrExpression> Parts { get; init; }
 }
 
 /// <summary>A new instance of a context or record, named by <see cref="Context"/>, whose primary value is <see cref="Value"/>.</summary>

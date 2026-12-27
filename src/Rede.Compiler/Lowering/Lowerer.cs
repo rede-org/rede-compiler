@@ -152,6 +152,15 @@ internal sealed class Lowerer
                 Emit(new ConvertInstruction { Type = convert.Type }, convert.Location, body, locations);
                 break;
 
+            case IrText text:
+                foreach (var part in text.Parts)
+                {
+                    LowerExpression(part, body, locations);
+                }
+
+                Emit(new TextInstruction { Count = text.Parts.Count }, text.Location, body, locations);
+                break;
+
             case IrAs asExpression:
                 LowerExpression(asExpression.Value, body, locations);
                 Emit(new AsInstruction { Context = asExpression.Context }, asExpression.Location, body, locations);
