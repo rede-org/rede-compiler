@@ -31,7 +31,7 @@ public sealed record CompilationResult
 
 /// <summary>
 /// The compiler's entry point: analyzed IR (JSON, as Rede.Language emits it) in, <c>.redebc</c> bytecode out.
-/// Hosts such as Reder call it in process with the IR they hold in memory; the CLI calls it with a file or stdin.
+/// .NET hosts can call it in process with IR they hold in memory; the CLI calls it with a file or stdin.
 /// </summary>
 /// <remarks>
 /// Pipeline: read IR (version and completeness checks) → validate input → lower → validate bytecode → encode.

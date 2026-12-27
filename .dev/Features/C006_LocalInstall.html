@@ -11,13 +11,13 @@
 <header>
   <h1>C006 · Local install and release index</h1>
   <p>Stage: <b>implemented</b>, for local installs. Publishing releases on GitHub is deferred.</p>
-  <p class="small">Packages the tool that <a href="C005_UsingRedec.html">C005 · Using <code>redec</code> and the in-process API</a> describes, for Reder and for people. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+  <p class="small">Packages the tool that <a href="C005_UsingRedec.html">C005 · Using <code>redec</code> and the in-process API</a> describes, for people and for programs that run it. Back to the <a href="FeatureMap.html">feature map</a>.</p>
 </header>
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>Reder uses <code>redec</code> as an installed tool, in a folder it knows, with any number of versions side by side. This feature puts it there. One script builds the tool, packages it, installs it, checks that it runs, and lists it in a <b>release index</b>: a file that tells an installer which versions exist and where to get them.</p>
-  <p>Until there are releases on GitHub, the index points to packages on the same computer. Reder's installer can be built and tested against it without waiting for them.</p>
+  <p>A program that runs <code>redec</code> as an installed tool, such as Reder, needs it in a known folder, with any number of versions side by side. This feature puts it there. One script builds the tool, packages it, installs it, checks that it runs, and lists it in a <b>release index</b>: a file that tells an installer which versions exist and where to get them.</p>
+  <p>Until there are releases on GitHub, the index points to packages on the same computer. Any installer that reads the index can be built and tested against it without waiting for them.</p>
 </section>
 
 <section id="behaviour">
@@ -82,7 +82,7 @@
   <h3>Known limits</h3>
   <ul>
     <li><b>A native build must run on the system it is for.</b> It can't be built for Windows from Linux, for example.</li>
-    <li><b>The local install doesn't check the hash.</b> It unpacks the file it has just made. Checking a downloaded package is the job of Reder's installer.</li>
+    <li><b>The local install doesn't check the hash.</b> It unpacks the file it has just made. Checking a downloaded package is the job of the installer that downloads it.</li>
     <li><b>Releases in the index aren't sorted.</b> An installer has to compare versions itself.</li>
   </ul>
   <h3>Decisions</h3>

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Adds a release to the release index (release-index.json) that Reder uses to find and install redec versions.
+    Adds a release to the release index (release-index.json) that installers use to find and install redec versions.
 
 .DESCRIPTION
     Reads the tool's self-description (output of `redec version --json`), hashes every package in

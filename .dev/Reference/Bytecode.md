@@ -123,7 +123,7 @@ The full file is [`tests/Rede.Compiler.Tests/Fixtures/hello-world/hello.redebc`]
 
 ## Open
 
-- **Separately compiled units**, linked by symbol id at load time, so Reder can recompile only what changed (per declaration or per document). Version 0 is one module per program.
+- **Separately compiled units**, linked by symbol id at load time, so a host can recompile only what changed (per declaration or per document). Version 0 is one module per program.
 - **A compact binary encoding** of the same model (interned symbol ids, indexed constants).
 - **Lowering further** for native targets, if needed, without losing the high-level form translators use.
 - **Stated order** (`ordering`): how a runtime applies it, once the language defines it.

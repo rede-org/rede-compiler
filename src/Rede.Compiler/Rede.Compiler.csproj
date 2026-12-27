@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    The compiler: analyzed IR (JSON, from Rede.Language) in, .redebc bytecode out. Hosts (Reder, the CLI) call
-    RedeCompiler.Compile directly. It doesn't reference Rede.Language: it implements the documented IR JSON itself.
+    The compiler: analyzed IR (JSON, from Rede.Language) in, .redebc bytecode out. The CLI and any .NET
+    host call RedeCompiler.Compile directly. It doesn't reference Rede.Language: it implements the documented IR JSON itself.
   -->
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
