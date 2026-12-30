@@ -98,7 +98,7 @@ public sealed record BytecodeValue
     public required string Value { get; init; }
 }
 
-/// <summary>The built-in types of language version 0.1.</summary>
+/// <summary>The language's built-in types.</summary>
 public static class BuiltInTypes
 {
     public const string Num = "Num";
@@ -109,15 +109,23 @@ public static class BuiltInTypes
     public static bool IsBuiltIn(string type) => type is Num or String;
 
     /// <summary>
-    /// True when <paramref name="text"/> is the canonical form of a Num: an optional '-' and decimal digits. A
-    /// Num has no largest or smallest value, so no range is checked.
+    /// True when <paramref name="text"/> is the canonical form of a Num, an exact decimal of any size (S-NUM-1): digits
+    /// with '-' in front if it is negative, and a decimal point only if it isn't a whole number. There are no unneeded
+    /// zeros, so two numbers are equal exactly when their texts are.
     /// </summary>
     public static bool IsCanonicalNum(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         var digits = text is ['-', ..] ? text.AsSpan(1) : text.AsSpan();
-        return !digits.IsEmpty && !digits.ContainsAnyExceptInRange('0', '9');
+        var point = digits.IndexOf('.');
+        var whole = point < 0 ? digits : digits[..point];
+        return AreDigits(whole)
+            && (whole.Length == 1 || whole[0] != '0')
+            && (point < 0 || (AreDigits(digits[(point + 1)..]) && digits[^1] != '0'))
+            && text != "-0";
     }
+
+    private static bool AreDigits(ReadOnlySpan<char> text) => !text.IsEmpty && !text.ContainsAnyExceptInRange('0', '9');
 }
 
 /// <summary>An operation: logic that occurs when the contexts it requires are evaluated and its qualifications hold.</summary>

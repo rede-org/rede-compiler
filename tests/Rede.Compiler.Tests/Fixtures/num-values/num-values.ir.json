@@ -1,0 +1,403 @@
+{
+  "irVersion": 1,
+  "languageVersion": "0.2",
+  "isComplete": true,
+  "capabilities": [],
+  "documents": [
+    {
+      "path": "tests/conformance/num-values/main.rede",
+      "origin": "$app"
+    }
+  ],
+  "contexts": [
+    {
+      "id": "$app:Score",
+      "name": "Score",
+      "origin": "$app",
+      "description": "a Num of points",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 11,
+            "length": 3,
+            "startLine": 1,
+            "startColumn": 12,
+            "endLine": 1,
+            "endColumn": 15
+          },
+          "typeLocation": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 11,
+            "length": 3,
+            "startLine": 1,
+            "startColumn": 12,
+            "endLine": 1,
+            "endColumn": 15
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/num-values/main.rede",
+        "start": 0,
+        "length": 35,
+        "startLine": 1,
+        "startColumn": 1,
+        "endLine": 1,
+        "endColumn": 36
+      }
+    },
+    {
+      "id": "$app:Price",
+      "name": "Price",
+      "origin": "$app",
+      "description": "a Num",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "value": "2.5",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/num-values/main.rede",
+              "start": 91,
+              "length": 6,
+              "startLine": 3,
+              "startColumn": 32,
+              "endLine": 3,
+              "endColumn": 38
+            }
+          },
+          "isDefaultExplicit": true,
+          "location": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 85,
+            "length": 6,
+            "startLine": 3,
+            "startColumn": 26,
+            "endLine": 3,
+            "endColumn": 32
+          },
+          "typeLocation": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 71,
+            "length": 3,
+            "startLine": 3,
+            "startColumn": 12,
+            "endLine": 3,
+            "endColumn": 15
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/num-values/main.rede",
+        "start": 60,
+        "length": 38,
+        "startLine": 3,
+        "startColumn": 1,
+        "endLine": 3,
+        "endColumn": 39
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "$app:Points",
+      "name": "Points",
+      "origin": "$app",
+      "description": "Num",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 46,
+            "length": 3,
+            "startLine": 2,
+            "startColumn": 11,
+            "endLine": 2,
+            "endColumn": 14
+          },
+          "typeLocation": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 46,
+            "length": 3,
+            "startLine": 2,
+            "startColumn": 11,
+            "endLine": 2,
+            "endColumn": 14
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/num-values/main.rede",
+        "start": 36,
+        "length": 23,
+        "startLine": 2,
+        "startColumn": 1,
+        "endLine": 2,
+        "endColumn": 24
+      }
+    }
+  ],
+  "operations": [
+    {
+      "id": "$app:Start",
+      "name": "Start",
+      "origin": "$app",
+      "description": "",
+      "parameters": [],
+      "qualifications": [
+        {
+          "kind": "whenInitialized",
+          "location": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 119,
+            "length": 16,
+            "startLine": 5,
+            "startColumn": 20,
+            "endLine": 5,
+            "endColumn": 36
+          }
+        }
+      ],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "7",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/num-values/main.rede",
+                "start": 150,
+                "length": 1,
+                "startLine": 6,
+                "startColumn": 14,
+                "endLine": 6,
+                "endColumn": 15
+              }
+            },
+            "context": "$app:Score",
+            "type": "$app:Score",
+            "location": {
+              "path": "tests/conformance/num-values/main.rede",
+              "start": 150,
+              "length": 10,
+              "startLine": 6,
+              "startColumn": 14,
+              "endLine": 6,
+              "endColumn": 24
+            }
+          },
+          "location": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 141,
+            "length": 19,
+            "startLine": 6,
+            "startColumn": 5,
+            "endLine": 6,
+            "endColumn": 24
+          }
+        },
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "-1",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/num-values/main.rede",
+                "start": 175,
+                "length": 2,
+                "startLine": 7,
+                "startColumn": 14,
+                "endLine": 7,
+                "endColumn": 16
+              }
+            },
+            "context": "$app:Score",
+            "type": "$app:Score",
+            "location": {
+              "path": "tests/conformance/num-values/main.rede",
+              "start": 175,
+              "length": 11,
+              "startLine": 7,
+              "startColumn": 14,
+              "endLine": 7,
+              "endColumn": 25
+            }
+          },
+          "location": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 166,
+            "length": 20,
+            "startLine": 7,
+            "startColumn": 5,
+            "endLine": 7,
+            "endColumn": 25
+          }
+        },
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "0.1",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/num-values/main.rede",
+                "start": 201,
+                "length": 4,
+                "startLine": 8,
+                "startColumn": 14,
+                "endLine": 8,
+                "endColumn": 18
+              }
+            },
+            "context": "$app:Price",
+            "type": "$app:Price",
+            "location": {
+              "path": "tests/conformance/num-values/main.rede",
+              "start": 201,
+              "length": 13,
+              "startLine": 8,
+              "startColumn": 14,
+              "endLine": 8,
+              "endColumn": 27
+            }
+          },
+          "location": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 192,
+            "length": 22,
+            "startLine": 8,
+            "startColumn": 5,
+            "endLine": 8,
+            "endColumn": 27
+          }
+        },
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "1",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/num-values/main.rede",
+                "start": 229,
+                "length": 3,
+                "startLine": 9,
+                "startColumn": 14,
+                "endLine": 9,
+                "endColumn": 17
+              }
+            },
+            "context": "$app:Price",
+            "type": "$app:Price",
+            "location": {
+              "path": "tests/conformance/num-values/main.rede",
+              "start": 229,
+              "length": 12,
+              "startLine": 9,
+              "startColumn": 14,
+              "endLine": 9,
+              "endColumn": 26
+            }
+          },
+          "location": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 220,
+            "length": 21,
+            "startLine": 9,
+            "startColumn": 5,
+            "endLine": 9,
+            "endColumn": 26
+          }
+        },
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "123456789012345678901234567890.5",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/num-values/main.rede",
+                "start": 256,
+                "length": 32,
+                "startLine": 10,
+                "startColumn": 14,
+                "endLine": 10,
+                "endColumn": 46
+              }
+            },
+            "context": "$app:Score",
+            "type": "$app:Score",
+            "location": {
+              "path": "tests/conformance/num-values/main.rede",
+              "start": 256,
+              "length": 41,
+              "startLine": 10,
+              "startColumn": 14,
+              "endLine": 10,
+              "endColumn": 55
+            }
+          },
+          "location": {
+            "path": "tests/conformance/num-values/main.rede",
+            "start": 247,
+            "length": 50,
+            "startLine": 10,
+            "startColumn": 5,
+            "endLine": 10,
+            "endColumn": 55
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Score",
+        "$app:Price"
+      ],
+      "location": {
+        "path": "tests/conformance/num-values/main.rede",
+        "start": 100,
+        "length": 198,
+        "startLine": 5,
+        "startColumn": 1,
+        "endLine": 10,
+        "endColumn": 56
+      }
+    }
+  ]
+}

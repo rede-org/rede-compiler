@@ -296,26 +296,26 @@ internal sealed class IrValidator
     {
         var symbol = operation.Id;
         var valueType = ValidateExpression(asExpression.Value, operation);
-        if (!_contexts.TryGetValue(asExpression.Context, out var context))
+        if (!_contexts.TryGetValue(asExpression.Context, out var type) && !_records.TryGetValue(asExpression.Context, out type))
         {
-            Report(DiagnosticCodes.UnresolvedReference, $"'as' names '{asExpression.Context}', which is not a context.", asExpression.Location, symbol);
+            Report(DiagnosticCodes.UnresolvedReference, $"'as' names '{asExpression.Context}', which is not a context or record.", asExpression.Location, symbol);
             return null;
         }
 
-        var primary = context.Fields.FirstOrDefault(field => field.IsPrimary);
+        var primary = type.Fields.FirstOrDefault(field => field.IsPrimary);
         if (primary is null)
         {
-            Report(DiagnosticCodes.InvalidProgram, $"Context '{context.Id}' has no primary value, so 'as' can't create it.", asExpression.Location, symbol);
+            Report(DiagnosticCodes.InvalidProgram, $"'{type.Id}' has no primary value, so 'as' can't create it.", asExpression.Location, symbol);
             return null;
         }
 
         if (valueType is not null && valueType != primary.Type)
         {
-            Report(DiagnosticCodes.InvalidProgram, $"'as' gives {valueType}, but the primary value of '{context.Id}' is {primary.Type}.", asExpression.Location, symbol);
+            Report(DiagnosticCodes.InvalidProgram, $"'as' gives {valueType}, but the primary value of '{type.Id}' is {primary.Type}.", asExpression.Location, symbol);
             return null;
         }
 
-        return context.Id;
+        return type.Id;
     }
 
     private bool ValidateLiteral(IrLiteral literal, string expectedType, string symbol)

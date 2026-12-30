@@ -57,6 +57,7 @@
     <li><b>Properties the compiler doesn't know</b> are ignored. Rede.Language can add to the IR without changing its version.</li>
     <li><b>Comments and trailing commas</b> are accepted, and property names can be in any letter case, as in Rede.Language's own reader.</li>
     <li><b>One UTF-8 byte-order mark</b> at the start is skipped, because some Windows tools add one.</li>
+    <li><b>Deep JSON</b> is read, up to 1000 levels, which is as deep as Rede.Language writes. Values can be deep inside each other in source, and the JSON library would otherwise stop at 64 levels. Anything deeper is <code>RC0001</code>.</li>
   </ul>
 </section>
 
@@ -80,7 +81,7 @@
   <h3>How it is tested</h3>
   <ul>
     <li><b>Refusals</b> (<code>InputValidationTests</code>): incomplete IR, IR that doesn't state completeness, unknown versions, a newer version with a different shape, nine kinds of malformed input, and <code>null</code> in each list and in required values.</li>
-    <li><b>Tolerance</b> (<code>InputValidationTests</code>, <code>HelloWorldTests</code> and <code>CliTests</code>): comments, trailing commas, unknown properties and a byte-order mark.</li>
+    <li><b>Tolerance</b> (<code>InputValidationTests</code>, <code>HelloWorldTests</code> and <code>CliTests</code>): comments, trailing commas, unknown properties and a byte-order mark. <code>NumValuesTests</code> compiles values 100 deep, the most that Rede.Language allows, and refuses 1000.</li>
   </ul>
   <p>The input for most tests is hello world's IR, produced by Rede.Language and saved in <code>tests/Rede.Compiler.Tests/Fixtures/hello-world/</code>.</p>
   <h3>Known limits</h3>

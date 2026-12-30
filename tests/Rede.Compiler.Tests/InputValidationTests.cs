@@ -154,7 +154,7 @@ public sealed class InputValidationTests
     [InlineData("abc")]
     [InlineData("")]
     [InlineData("-")]
-    [InlineData("1.5")]
+    [InlineData("1.50")]
     [InlineData("+1")]
     public void Non_canonical_num_defaults_are_refused(string value)
     {

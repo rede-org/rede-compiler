@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L008: Num values in statements (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L008 · <code>Num</code> values in statements</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0. Needs language 0.2 in Rede source.</p>
+  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a> and <a href="L003_Evaluate.html">L003 · Evaluate, literals and <code>as</code></a>. Language rules: S-NUM-1 and S-AS-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>An operation's logic can use numbers, and a number can have decimals. A <code>Num</code> is exact and has no largest or smallest value, so the compiler carries every digit to the bytecode as text.</p>
+  <p>With <code>as</code>, a value can also become a record, which can then be the primary value of a context.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+<pre><code>Score :: a Num of points : context.
+Points :: Num : record.
+Total :: a Points : context.
+
+Start :: operation when initialized?
+    evaluate 2.50 as Score,
+    evaluate 7 as Points as Total.</code></pre>
+  <p>The body of <code>Start</code> becomes:</p>
+<pre><code>0000  push Num 2.5
+0001  as $app:Score
+0002  evaluate
+0003  push Num 7
+0004  as $app:Points
+0005  as $app:Total
+0006  evaluate</code></pre>
+  <h3>How a number is written</h3>
+  <p>A number has one form in the IR and in the bytecode, the shortest that keeps its value. Rede.Language has already worked it out: <code>2.50</code> arrives as <code>2.5</code>. The form is the same for defaults (<a href="L001_ContextsAndRecords.html">L001</a>).</p>
+  <ul>
+    <li>Digits, with <code>-</code> in front if the number is negative.</li>
+    <li>A decimal point only if it isn't a whole number, with at least one digit before it.</li>
+    <li>No unneeded zeros on either side, no <code>+</code>, no exponent, and no <code>-0</code>.</li>
+  </ul>
+  <h3>Records from <code>as</code></h3>
+  <p><code>7 as Points</code> makes a new record whose primary value is <code>7</code> and whose other data are at their defaults, as <code>as</code> does for a context. A record can't be evaluated. A number doesn't stand for a record that holds one either, so <code>7 as Total</code> is refused.</p>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
+    <tr><td>A <code>Num</code> isn't in the form above</td><td class="tight"><code>RC0007</code></td><td>'2.50' is not a Num.</td></tr>
+    <tr><td>A record is evaluated</td><td class="tight"><code>RC0007</code></td><td>Only contexts can be evaluated, but this is $app:Points.</td></tr>
+    <tr><td>The record has no primary value</td><td class="tight"><code>RC0007</code></td><td>'$app:Point' has no primary value, so 'as' can't create it.</td></tr>
+    <tr><td>The value doesn't suit the primary value</td><td class="tight"><code>RC0007</code></td><td>'as' gives Num, but the primary value of '$app:Total' is $app:Points.</td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>The compiler never calculates.</b> It checks that a number is in its shortest form and copies the text, so it needs no number type and no digit can be lost.</p>
+  <p><b>Nothing is new in the bytecode's shape.</b> <code>push</code> carries the number, and <code>as</code> names a record's symbol id in the same property, <code>context</code>.</p>
+  <p><b>A runtime needs an exact decimal type without a limit.</b> A whole number of any size and the position of the decimal point is enough. Many built-in types aren't: .NET's <code>decimal</code> stops at 28 digits, and floating-point numbers can't hold <code>0.1</code> exactly.</p>
+  <p><b>An older runtime refuses such a program</b> if it validates it as <a href="../Reference/Bytecode.md">Bytecode.md</a> says, because it knows neither decimals nor <code>as</code> with a record.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>The form of a number</td><td><code>BuiltInTypes.IsCanonicalNum</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeModule.cs</code></td></tr>
+    <tr><td>Checking numbers and <code>as</code></td><td><code>ValidateLiteral</code> and <code>ValidateAs</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>The final check</td><td><code>ValidateBody</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>NumValuesTests</code>): Rede.Language's <code>num-values</code> conformance case matches saved bytecode and a saved listing, with a number of 31 digits intact. A record made by <code>as</code> compiles inside a context.</li>
+    <li><b>The form of a number</b> (<code>NumValuesTests</code>): what is and isn't the shortest form.</li>
+    <li><b>Refusals</b> (<code>NumValuesTests</code>): each problem in the table above, and numbers in another form as defaults (<code>InputValidationTests</code>).</li>
+    <li><b>The final check</b> (<code>BytecodeFormatTests</code>): <code>as</code> with a record passes, and evaluating the record doesn't.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b><code>Num</code> is the only number type.</b> The language plans others.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>Only the shortest form is accepted.</b> Two numbers are then equal exactly when their texts are, and the same program always gives the same bytes. Before this feature, whole numbers with extra zeros were let through.</li>
+    <li><b><code>as</code> keeps one instruction for contexts and records.</b> It does the same for both, and the named type says which it is. Its property is still called <code>context</code>, as in the IR, so existing bytecode stays as it is.</li>
+    <li><b>The bytecode version stays at 0.</b> Programs that compiled before give the same bytes.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

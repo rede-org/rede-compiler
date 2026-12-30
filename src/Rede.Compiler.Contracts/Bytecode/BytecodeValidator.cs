@@ -239,16 +239,16 @@ public static class BytecodeValidator
                     break;
 
                 case AsInstruction asInstruction:
-                    if (!types.TryGetValue(asInstruction.Context, out var context) || context.Kind != BytecodeDataTypeKind.Context)
+                    if (!types.TryGetValue(asInstruction.Context, out var created))
                     {
-                        problems.Add($"{at}: 'as' names '{asInstruction.Context}', which is not a context.");
+                        problems.Add($"{at}: 'as' names '{asInstruction.Context}', which is not a context or record.");
                         return;
                     }
 
-                    var primary = context.Fields.FirstOrDefault(field => field.IsPrimary);
+                    var primary = created.Fields.FirstOrDefault(field => field.IsPrimary);
                     if (primary is null)
                     {
-                        problems.Add($"{at}: context '{context.Id}' has no primary value for 'as'.");
+                        problems.Add($"{at}: '{created.Id}' has no primary value for 'as'.");
                         return;
                     }
 
@@ -260,10 +260,10 @@ public static class BytecodeValidator
 
                     if (valueType != primary.Type)
                     {
-                        problems.Add($"{at}: 'as' received {valueType}, but '{context.Id}' has a {primary.Type} primary value.");
+                        problems.Add($"{at}: 'as' received {valueType}, but '{created.Id}' has a {primary.Type} primary value.");
                     }
 
-                    stack.Push(context.Id);
+                    stack.Push(created.Id);
                     break;
 
                 case EvaluateInstruction:

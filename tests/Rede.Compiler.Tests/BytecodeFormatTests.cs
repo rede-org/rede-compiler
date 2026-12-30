@@ -208,6 +208,22 @@ public sealed class BytecodeFormatTests
     }
 
     [Fact]
+    public void Validation_accepts_as_with_a_record_but_not_evaluating_it()
+    {
+        var points = new BytecodeDataType
+        {
+            Id = "$app:Points",
+            Kind = BytecodeDataTypeKind.Record,
+            Fields = [new BytecodeField { Name = "itself", Type = "Num", IsPrimary = true, Default = new BytecodeValue { Type = "Num", Value = "0" } }],
+        };
+        var module = WithAppBody([Push("Num", "2.5"), new AsInstruction { Context = points.Id }, new EvaluateInstruction()]);
+
+        var problem = Assert.Single(BytecodeValidator.Validate(module with { Types = [.. module.Types, points] }));
+
+        Assert.Contains("'evaluate' received $app:Points, which is not a context", problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Validation_catches_records_that_contain_themselves()
     {
         var a = new BytecodeDataType { Id = "$app:A", Kind = BytecodeDataTypeKind.Record, Fields = [new BytecodeField { Name = "b", Type = "$app:B" }] };

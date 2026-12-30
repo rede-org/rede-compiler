@@ -68,7 +68,7 @@ record $app:Point
   <div class="scroll"><table>
     <tr><th>Problem</th><th>Code</th></tr>
     <tr><td>A <code>Num</code> or <code>String</code> field has no default</td><td class="tight"><code>RC0007</code></td></tr>
-    <tr><td>A default has the wrong type, or a <code>Num</code> default isn't an optional <code>-</code> and digits</td><td class="tight"><code>RC0007</code></td></tr>
+    <tr><td>A default has the wrong type, or a <code>Num</code> default isn't in its shortest form (<a href="L008_NumValues.html">L008</a>)</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A record field has a default of its own</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A field's type is a context</td><td class="tight"><code>RC0007</code></td></tr>
     <tr><td>A field name is used twice, or a type has two primary values</td><td class="tight"><code>RC0007</code></td></tr>
@@ -107,7 +107,7 @@ record $app:Point
   <p>Two cases are refused but have no test: a record field with a default of its own, and two types with the same id.</p>
   <h3>Known limits</h3>
   <ul>
-    <li><b><code>Num</code> has no range.</b> The language sets no largest or smallest value, so the compiler accepts any number of digits, and values are kept as text.</li>
+    <li><b><code>Num</code> has no range.</b> The language sets no largest or smallest value, so the compiler accepts any number of digits, before and after a decimal point, and values are kept as text.</li>
   </ul>
   <h3>Decisions</h3>
   <ul>

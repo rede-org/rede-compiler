@@ -1,0 +1,341 @@
+{
+  "format": "redebc",
+  "bytecodeVersion": 0,
+  "irVersion": 1,
+  "languageVersion": "0.2",
+  "capabilities": [],
+  "types": [
+    {
+      "id": "$app:Score",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Price",
+      "kind": "context",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "type": "Num",
+            "value": "2.5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "$app:Points",
+      "kind": "record",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "type": "Num",
+            "value": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "$app:Start",
+      "parameters": [],
+      "qualifications": [
+        {
+          "kind": "whenInitialized"
+        }
+      ],
+      "ordering": [],
+      "isExternal": false,
+      "body": [
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "7"
+          }
+        },
+        {
+          "op": "as",
+          "context": "$app:Score"
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "-1"
+          }
+        },
+        {
+          "op": "as",
+          "context": "$app:Score"
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "0.1"
+          }
+        },
+        {
+          "op": "as",
+          "context": "$app:Price"
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "1"
+          }
+        },
+        {
+          "op": "as",
+          "context": "$app:Price"
+        },
+        {
+          "op": "evaluate"
+        },
+        {
+          "op": "push",
+          "value": {
+            "type": "Num",
+            "value": "123456789012345678901234567890.5"
+          }
+        },
+        {
+          "op": "as",
+          "context": "$app:Score"
+        },
+        {
+          "op": "evaluate"
+        }
+      ]
+    }
+  ],
+  "debug": {
+    "documents": [
+      {
+        "path": "tests/conformance/num-values/main.rede",
+        "origin": "$app"
+      }
+    ],
+    "symbols": [
+      {
+        "id": "$app:Score",
+        "name": "Score",
+        "location": {
+          "document": 0,
+          "start": 0,
+          "length": 35,
+          "startLine": 1,
+          "startColumn": 1,
+          "endLine": 1,
+          "endColumn": 36
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Price",
+        "name": "Price",
+        "location": {
+          "document": 0,
+          "start": 60,
+          "length": 38,
+          "startLine": 3,
+          "startColumn": 1,
+          "endLine": 3,
+          "endColumn": 39
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Points",
+        "name": "Points",
+        "location": {
+          "document": 0,
+          "start": 36,
+          "length": 23,
+          "startLine": 2,
+          "startColumn": 1,
+          "endLine": 2,
+          "endColumn": 24
+        },
+        "instructions": []
+      },
+      {
+        "id": "$app:Start",
+        "name": "Start",
+        "location": {
+          "document": 0,
+          "start": 100,
+          "length": 198,
+          "startLine": 5,
+          "startColumn": 1,
+          "endLine": 10,
+          "endColumn": 56
+        },
+        "instructions": [
+          {
+            "document": 0,
+            "start": 150,
+            "length": 1,
+            "startLine": 6,
+            "startColumn": 14,
+            "endLine": 6,
+            "endColumn": 15
+          },
+          {
+            "document": 0,
+            "start": 150,
+            "length": 10,
+            "startLine": 6,
+            "startColumn": 14,
+            "endLine": 6,
+            "endColumn": 24
+          },
+          {
+            "document": 0,
+            "start": 141,
+            "length": 19,
+            "startLine": 6,
+            "startColumn": 5,
+            "endLine": 6,
+            "endColumn": 24
+          },
+          {
+            "document": 0,
+            "start": 175,
+            "length": 2,
+            "startLine": 7,
+            "startColumn": 14,
+            "endLine": 7,
+            "endColumn": 16
+          },
+          {
+            "document": 0,
+            "start": 175,
+            "length": 11,
+            "startLine": 7,
+            "startColumn": 14,
+            "endLine": 7,
+            "endColumn": 25
+          },
+          {
+            "document": 0,
+            "start": 166,
+            "length": 20,
+            "startLine": 7,
+            "startColumn": 5,
+            "endLine": 7,
+            "endColumn": 25
+          },
+          {
+            "document": 0,
+            "start": 201,
+            "length": 4,
+            "startLine": 8,
+            "startColumn": 14,
+            "endLine": 8,
+            "endColumn": 18
+          },
+          {
+            "document": 0,
+            "start": 201,
+            "length": 13,
+            "startLine": 8,
+            "startColumn": 14,
+            "endLine": 8,
+            "endColumn": 27
+          },
+          {
+            "document": 0,
+            "start": 192,
+            "length": 22,
+            "startLine": 8,
+            "startColumn": 5,
+            "endLine": 8,
+            "endColumn": 27
+          },
+          {
+            "document": 0,
+            "start": 229,
+            "length": 3,
+            "startLine": 9,
+            "startColumn": 14,
+            "endLine": 9,
+            "endColumn": 17
+          },
+          {
+            "document": 0,
+            "start": 229,
+            "length": 12,
+            "startLine": 9,
+            "startColumn": 14,
+            "endLine": 9,
+            "endColumn": 26
+          },
+          {
+            "document": 0,
+            "start": 220,
+            "length": 21,
+            "startLine": 9,
+            "startColumn": 5,
+            "endLine": 9,
+            "endColumn": 26
+          },
+          {
+            "document": 0,
+            "start": 256,
+            "length": 32,
+            "startLine": 10,
+            "startColumn": 14,
+            "endLine": 10,
+            "endColumn": 46
+          },
+          {
+            "document": 0,
+            "start": 256,
+            "length": 41,
+            "startLine": 10,
+            "startColumn": 14,
+            "endLine": 10,
+            "endColumn": 55
+          },
+          {
+            "document": 0,
+            "start": 247,
+            "length": 50,
+            "startLine": 10,
+            "startColumn": 5,
+            "endLine": 10,
+            "endColumn": 55
+          }
+        ]
+      }
+    ]
+  }
+}
