@@ -136,6 +136,17 @@ internal sealed class Lowerer
                 Emit(new ReadInstruction { Name = read.Name }, read.Location, body, locations);
                 break;
 
+            case IrOperator operation:
+                LowerExpression(operation.Left, body, locations);
+                LowerExpression(operation.Right, body, locations);
+                Emit(new OperatorInstruction { Operator = operation.Operator, Type = operation.Type }, operation.Location, body, locations);
+                break;
+
+            case IrNegative negative:
+                LowerExpression(negative.Value, body, locations);
+                Emit(new NegativeInstruction { Type = negative.Type }, negative.Location, body, locations);
+                break;
+
             case IrAs asExpression:
                 LowerExpression(asExpression.Value, body, locations);
                 Emit(new AsInstruction { Context = asExpression.Context }, asExpression.Location, body, locations);

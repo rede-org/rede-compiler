@@ -10,6 +10,8 @@ namespace Rede.Compiler.Contracts.Bytecode;
 [JsonDerivedType(typeof(PushInstruction), "push")]
 [JsonDerivedType(typeof(InputInstruction), "input")]
 [JsonDerivedType(typeof(ReadInstruction), "read")]
+[JsonDerivedType(typeof(OperatorInstruction), "operator")]
+[JsonDerivedType(typeof(NegativeInstruction), "negative")]
 [JsonDerivedType(typeof(AsInstruction), "as")]
 [JsonDerivedType(typeof(EvaluateInstruction), "evaluate")]
 [JsonDerivedType(typeof(EvaluateTogetherInstruction), "evaluateTogether")]
@@ -39,6 +41,48 @@ public sealed record ReadInstruction : BytecodeInstruction
 {
     /// <summary>The field's name; <c>itself</c> for the primary value.</summary>
     public required string Name { get; init; }
+}
+
+/// <summary>
+/// <c>a + b</c> and the other operators (S-NUM-2, S-NUM-3): pops the right value and then the left, and pushes the result.
+/// If the left value is a context or record, the operator works on its primary value, and the result is a new instance
+/// with that result as its primary value and copies of the left value's other data. Neither value changes.
+/// Stack: …, left, right → …, result.
+/// </summary>
+public sealed record OperatorInstruction : BytecodeInstruction
+{
+    /// <summary>One of <see cref="BytecodeOperators"/>.</summary>
+    public required string Operator { get; init; }
+
+    /// <summary>The type of the left value, and so of the result.</summary>
+    public required string Type { get; init; }
+}
+
+/// <summary>The operators of <see cref="OperatorInstruction"/>.</summary>
+public static class BytecodeOperators
+{
+    public const string Add = "add";
+    public const string Subtract = "subtract";
+    public const string Multiply = "multiply";
+    public const string Divide = "divide";
+    public const string Remainder = "remainder";
+
+    /// <summary>The built-in type an operator works on, or null if there is no such operator.</summary>
+    public static string? OperandType(string name) => name switch
+    {
+        Add or Subtract or Multiply or Divide or Remainder => BuiltInTypes.Num,
+        _ => null,
+    };
+}
+
+/// <summary>
+/// <c>-a</c> (S-NUM-2): pops a value and pushes its negative. A context or record gives a new instance, as with
+/// <see cref="OperatorInstruction"/>. Stack: …, value → …, result.
+/// </summary>
+public sealed record NegativeInstruction : BytecodeInstruction
+{
+    /// <summary>The type of the value, and so of the result.</summary>
+    public required string Type { get; init; }
 }
 
 /// <summary>

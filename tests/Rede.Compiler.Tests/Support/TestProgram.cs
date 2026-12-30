@@ -81,6 +81,12 @@ internal static class TestProgram
 
     public static JsonObject As(JsonNode value, string type) => Expression("as", type, ("context", type), ("value", value));
 
+    /// <summary>Two values and an operator. The type is that of the left side.</summary>
+    public static JsonObject Operator(string name, JsonNode left, JsonNode right) =>
+        Expression("operator", (string)left["type"]!, ("operator", name), ("left", left), ("right", right));
+
+    public static JsonObject Negative(JsonNode value) => Expression("negative", (string)value["type"]!, ("value", value));
+
     public static JsonObject Evaluate(JsonNode target) => new() { ["kind"] = "evaluate", ["target"] = target };
 
     public static JsonObject Expression(string kind, string type, params (string Name, JsonNode? Value)[] properties)

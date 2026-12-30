@@ -260,6 +260,42 @@ public static class BytecodeValidator
                     stack.Push(readField.Type);
                     break;
 
+                case OperatorInstruction operatorInstruction:
+                    if (BytecodeOperators.OperandType(operatorInstruction.Operator) is not { } operandType)
+                    {
+                        problems.Add($"{at}: '{operatorInstruction.Operator}' is not an operator.");
+                        return;
+                    }
+
+                    if (!stack.TryPop(out var rightType) || !stack.TryPop(out var leftType))
+                    {
+                        problems.Add($"{at}: '{operatorInstruction.Operator}' needs two values on the stack.");
+                        return;
+                    }
+
+                    if (leftType != operatorInstruction.Type || rightType != operandType || !IsOrHolds(leftType, operandType, types))
+                    {
+                        problems.Add($"{at}: '{operatorInstruction.Operator}' for {operatorInstruction.Type} received {leftType} and {rightType}.");
+                    }
+
+                    stack.Push(operatorInstruction.Type);
+                    break;
+
+                case NegativeInstruction negative:
+                    if (!stack.TryPop(out var negatedType))
+                    {
+                        problems.Add($"{at}: 'negative' needs a value on the stack.");
+                        return;
+                    }
+
+                    if (negatedType != negative.Type || !IsOrHolds(negatedType, BuiltInTypes.Num, types))
+                    {
+                        problems.Add($"{at}: 'negative' for {negative.Type} received {negatedType}.");
+                    }
+
+                    stack.Push(negative.Type);
+                    break;
+
                 case AsInstruction asInstruction:
                     if (!types.TryGetValue(asInstruction.Context, out var created))
                     {
@@ -375,6 +411,10 @@ public static class BytecodeValidator
 
     private static bool IsContext(string type, Dictionary<string, BytecodeDataType> types) =>
         types.TryGetValue(type, out var dataType) && dataType.Kind == BytecodeDataTypeKind.Context;
+
+    /// <summary>Whether a type is the built-in one given, or a context or record whose primary value has that type.</summary>
+    private static bool IsOrHolds(string type, string builtIn, Dictionary<string, BytecodeDataType> types) =>
+        type == builtIn || types.GetValueOrDefault(type)?.Fields.FirstOrDefault(field => field.IsPrimary)?.Type == builtIn;
 
     /// <summary>Why a constant doesn't suit a built-in type, or null when it does.</summary>
     private static string? ValueProblem(BytecodeValue value, string expectedType)

@@ -1,0 +1,897 @@
+{
+  "irVersion": 1,
+  "languageVersion": "0.2",
+  "isComplete": true,
+  "capabilities": [],
+  "documents": [
+    {
+      "path": "tests/conformance/arithmetic/main.rede",
+      "origin": "$app"
+    }
+  ],
+  "contexts": [
+    {
+      "id": "$app:Score",
+      "name": "Score",
+      "origin": "$app",
+      "description": "a Num of points",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 11,
+            "length": 3,
+            "startLine": 1,
+            "startColumn": 12,
+            "endLine": 1,
+            "endColumn": 15
+          },
+          "typeLocation": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 11,
+            "length": 3,
+            "startLine": 1,
+            "startColumn": 12,
+            "endLine": 1,
+            "endColumn": 15
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/arithmetic/main.rede",
+        "start": 0,
+        "length": 35,
+        "startLine": 1,
+        "startColumn": 1,
+        "endLine": 1,
+        "endColumn": 36
+      }
+    },
+    {
+      "id": "$app:Bonus",
+      "name": "Bonus",
+      "origin": "$app",
+      "description": "a Num, and a String for why",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 83,
+            "length": 6,
+            "startLine": 2,
+            "startColumn": 48,
+            "endLine": 2,
+            "endColumn": 54
+          },
+          "typeLocation": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 47,
+            "length": 3,
+            "startLine": 2,
+            "startColumn": 12,
+            "endLine": 2,
+            "endColumn": 15
+          }
+        },
+        {
+          "name": "reason",
+          "type": "String",
+          "isPrimary": false,
+          "default": {
+            "value": "",
+            "type": "String"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 91,
+            "length": 6,
+            "startLine": 2,
+            "startColumn": 56,
+            "endLine": 2,
+            "endColumn": 62
+          },
+          "typeLocation": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 58,
+            "length": 6,
+            "startLine": 2,
+            "startColumn": 23,
+            "endLine": 2,
+            "endColumn": 29
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/arithmetic/main.rede",
+        "start": 36,
+        "length": 62,
+        "startLine": 2,
+        "startColumn": 1,
+        "endLine": 2,
+        "endColumn": 63
+      }
+    },
+    {
+      "id": "$app:Position",
+      "name": "Position",
+      "origin": "$app",
+      "description": "Num, Num",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 130,
+            "length": 1,
+            "startLine": 3,
+            "startColumn": 32,
+            "endLine": 3,
+            "endColumn": 33
+          },
+          "typeLocation": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 111,
+            "length": 3,
+            "startLine": 3,
+            "startColumn": 13,
+            "endLine": 3,
+            "endColumn": 16
+          }
+        },
+        {
+          "name": "y",
+          "type": "Num",
+          "isPrimary": false,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 133,
+            "length": 1,
+            "startLine": 3,
+            "startColumn": 35,
+            "endLine": 3,
+            "endColumn": 36
+          },
+          "typeLocation": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 116,
+            "length": 3,
+            "startLine": 3,
+            "startColumn": 18,
+            "endLine": 3,
+            "endColumn": 21
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/arithmetic/main.rede",
+        "start": 99,
+        "length": 36,
+        "startLine": 3,
+        "startColumn": 1,
+        "endLine": 3,
+        "endColumn": 37
+      }
+    }
+  ],
+  "records": [],
+  "operations": [
+    {
+      "id": "$app:Add Bonus",
+      "name": "Add Bonus",
+      "origin": "$app",
+      "description": "adds a Bonus to a Score",
+      "parameters": [
+        {
+          "name": "bonus",
+          "type": "$app:Bonus",
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 261,
+            "length": 5,
+            "startLine": 6,
+            "startColumn": 51,
+            "endLine": 6,
+            "endColumn": 56
+          },
+          "typeLocation": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 231,
+            "length": 5,
+            "startLine": 6,
+            "startColumn": 21,
+            "endLine": 6,
+            "endColumn": 26
+          }
+        },
+        {
+          "name": "score",
+          "type": "$app:Score",
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 268,
+            "length": 5,
+            "startLine": 6,
+            "startColumn": 58,
+            "endLine": 6,
+            "endColumn": 63
+          },
+          "typeLocation": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 242,
+            "length": 5,
+            "startLine": 6,
+            "startColumn": 32,
+            "endLine": 6,
+            "endColumn": 37
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "operator",
+            "operator": "add",
+            "left": {
+              "kind": "input",
+              "name": "score",
+              "type": "$app:Score",
+              "location": {
+                "path": "tests/conformance/arithmetic/main.rede",
+                "start": 289,
+                "length": 5,
+                "startLine": 7,
+                "startColumn": 14,
+                "endLine": 7,
+                "endColumn": 19
+              }
+            },
+            "right": {
+              "kind": "read",
+              "value": {
+                "kind": "operator",
+                "operator": "multiply",
+                "left": {
+                  "kind": "input",
+                  "name": "bonus",
+                  "type": "$app:Bonus",
+                  "location": {
+                    "path": "tests/conformance/arithmetic/main.rede",
+                    "start": 297,
+                    "length": 5,
+                    "startLine": 7,
+                    "startColumn": 22,
+                    "endLine": 7,
+                    "endColumn": 27
+                  }
+                },
+                "right": {
+                  "kind": "literal",
+                  "value": "2",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/arithmetic/main.rede",
+                    "start": 305,
+                    "length": 1,
+                    "startLine": 7,
+                    "startColumn": 30,
+                    "endLine": 7,
+                    "endColumn": 31
+                  }
+                },
+                "type": "$app:Bonus",
+                "location": {
+                  "path": "tests/conformance/arithmetic/main.rede",
+                  "start": 297,
+                  "length": 9,
+                  "startLine": 7,
+                  "startColumn": 22,
+                  "endLine": 7,
+                  "endColumn": 31
+                }
+              },
+              "name": "itself",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/arithmetic/main.rede",
+                "start": 297,
+                "length": 9,
+                "startLine": 7,
+                "startColumn": 22,
+                "endLine": 7,
+                "endColumn": 31
+              }
+            },
+            "type": "$app:Score",
+            "location": {
+              "path": "tests/conformance/arithmetic/main.rede",
+              "start": 289,
+              "length": 17,
+              "startLine": 7,
+              "startColumn": 14,
+              "endLine": 7,
+              "endColumn": 31
+            }
+          },
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 280,
+            "length": 26,
+            "startLine": 7,
+            "startColumn": 5,
+            "endLine": 7,
+            "endColumn": 31
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Bonus",
+        "$app:Score"
+      ],
+      "location": {
+        "path": "tests/conformance/arithmetic/main.rede",
+        "start": 211,
+        "length": 96,
+        "startLine": 6,
+        "startColumn": 1,
+        "endLine": 7,
+        "endColumn": 32
+      }
+    },
+    {
+      "id": "$app:Half",
+      "name": "Half",
+      "origin": "$app",
+      "description": "Bonus",
+      "parameters": [
+        {
+          "name": "bonus",
+          "type": "$app:Bonus",
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 403,
+            "length": 5,
+            "startLine": 10,
+            "startColumn": 28,
+            "endLine": 10,
+            "endColumn": 33
+          },
+          "typeLocation": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 384,
+            "length": 5,
+            "startLine": 10,
+            "startColumn": 9,
+            "endLine": 10,
+            "endColumn": 14
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "operator",
+            "operator": "subtract",
+            "left": {
+              "kind": "operator",
+              "operator": "subtract",
+              "left": {
+                "kind": "operator",
+                "operator": "divide",
+                "left": {
+                  "kind": "input",
+                  "name": "bonus",
+                  "type": "$app:Bonus",
+                  "location": {
+                    "path": "tests/conformance/arithmetic/main.rede",
+                    "start": 424,
+                    "length": 5,
+                    "startLine": 11,
+                    "startColumn": 14,
+                    "endLine": 11,
+                    "endColumn": 19
+                  }
+                },
+                "right": {
+                  "kind": "literal",
+                  "value": "2",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/arithmetic/main.rede",
+                    "start": 432,
+                    "length": 1,
+                    "startLine": 11,
+                    "startColumn": 22,
+                    "endLine": 11,
+                    "endColumn": 23
+                  }
+                },
+                "type": "$app:Bonus",
+                "location": {
+                  "path": "tests/conformance/arithmetic/main.rede",
+                  "start": 424,
+                  "length": 9,
+                  "startLine": 11,
+                  "startColumn": 14,
+                  "endLine": 11,
+                  "endColumn": 23
+                }
+              },
+              "right": {
+                "kind": "literal",
+                "value": "1",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/arithmetic/main.rede",
+                  "start": 436,
+                  "length": 1,
+                  "startLine": 11,
+                  "startColumn": 26,
+                  "endLine": 11,
+                  "endColumn": 27
+                }
+              },
+              "type": "$app:Bonus",
+              "location": {
+                "path": "tests/conformance/arithmetic/main.rede",
+                "start": 424,
+                "length": 13,
+                "startLine": 11,
+                "startColumn": 14,
+                "endLine": 11,
+                "endColumn": 27
+              }
+            },
+            "right": {
+              "kind": "literal",
+              "value": "0.5",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/arithmetic/main.rede",
+                "start": 440,
+                "length": 3,
+                "startLine": 11,
+                "startColumn": 30,
+                "endLine": 11,
+                "endColumn": 33
+              }
+            },
+            "type": "$app:Bonus",
+            "location": {
+              "path": "tests/conformance/arithmetic/main.rede",
+              "start": 424,
+              "length": 19,
+              "startLine": 11,
+              "startColumn": 14,
+              "endLine": 11,
+              "endColumn": 33
+            }
+          },
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 415,
+            "length": 28,
+            "startLine": 11,
+            "startColumn": 5,
+            "endLine": 11,
+            "endColumn": 33
+          }
+        },
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "operator",
+            "operator": "divide",
+            "left": {
+              "kind": "operator",
+              "operator": "subtract",
+              "left": {
+                "kind": "input",
+                "name": "bonus",
+                "type": "$app:Bonus",
+                "location": {
+                  "path": "tests/conformance/arithmetic/main.rede",
+                  "start": 459,
+                  "length": 5,
+                  "startLine": 12,
+                  "startColumn": 15,
+                  "endLine": 12,
+                  "endColumn": 20
+                }
+              },
+              "right": {
+                "kind": "read",
+                "value": {
+                  "kind": "operator",
+                  "operator": "remainder",
+                  "left": {
+                    "kind": "input",
+                    "name": "bonus",
+                    "type": "$app:Bonus",
+                    "location": {
+                      "path": "tests/conformance/arithmetic/main.rede",
+                      "start": 467,
+                      "length": 5,
+                      "startLine": 12,
+                      "startColumn": 23,
+                      "endLine": 12,
+                      "endColumn": 28
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": "2",
+                    "type": "Num",
+                    "location": {
+                      "path": "tests/conformance/arithmetic/main.rede",
+                      "start": 475,
+                      "length": 1,
+                      "startLine": 12,
+                      "startColumn": 31,
+                      "endLine": 12,
+                      "endColumn": 32
+                    }
+                  },
+                  "type": "$app:Bonus",
+                  "location": {
+                    "path": "tests/conformance/arithmetic/main.rede",
+                    "start": 467,
+                    "length": 9,
+                    "startLine": 12,
+                    "startColumn": 23,
+                    "endLine": 12,
+                    "endColumn": 32
+                  }
+                },
+                "name": "itself",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/arithmetic/main.rede",
+                  "start": 467,
+                  "length": 9,
+                  "startLine": 12,
+                  "startColumn": 23,
+                  "endLine": 12,
+                  "endColumn": 32
+                }
+              },
+              "type": "$app:Bonus",
+              "location": {
+                "path": "tests/conformance/arithmetic/main.rede",
+                "start": 459,
+                "length": 17,
+                "startLine": 12,
+                "startColumn": 15,
+                "endLine": 12,
+                "endColumn": 32
+              }
+            },
+            "right": {
+              "kind": "literal",
+              "value": "2",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/arithmetic/main.rede",
+                "start": 480,
+                "length": 1,
+                "startLine": 12,
+                "startColumn": 36,
+                "endLine": 12,
+                "endColumn": 37
+              }
+            },
+            "type": "$app:Bonus",
+            "location": {
+              "path": "tests/conformance/arithmetic/main.rede",
+              "start": 458,
+              "length": 23,
+              "startLine": 12,
+              "startColumn": 14,
+              "endLine": 12,
+              "endColumn": 37
+            }
+          },
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 449,
+            "length": 32,
+            "startLine": 12,
+            "startColumn": 5,
+            "endLine": 12,
+            "endColumn": 37
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Bonus"
+      ],
+      "location": {
+        "path": "tests/conformance/arithmetic/main.rede",
+        "start": 376,
+        "length": 106,
+        "startLine": 10,
+        "startColumn": 1,
+        "endLine": 12,
+        "endColumn": 38
+      }
+    },
+    {
+      "id": "$app:Distance",
+      "name": "Distance",
+      "origin": "$app",
+      "description": "takes a Position",
+      "parameters": [
+        {
+          "name": "position",
+          "type": "$app:Position",
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 575,
+            "length": 8,
+            "startLine": 15,
+            "startColumn": 43,
+            "endLine": 15,
+            "endColumn": 51
+          },
+          "typeLocation": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 553,
+            "length": 8,
+            "startLine": 15,
+            "startColumn": 21,
+            "endLine": 15,
+            "endColumn": 29
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "operator",
+              "operator": "add",
+              "left": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "position",
+                  "type": "$app:Position",
+                  "location": {
+                    "path": "tests/conformance/arithmetic/main.rede",
+                    "start": 600,
+                    "length": 8,
+                    "startLine": 16,
+                    "startColumn": 15,
+                    "endLine": 16,
+                    "endColumn": 23
+                  }
+                },
+                "name": "x",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/arithmetic/main.rede",
+                  "start": 600,
+                  "length": 11,
+                  "startLine": 16,
+                  "startColumn": 15,
+                  "endLine": 16,
+                  "endColumn": 26
+                }
+              },
+              "right": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "position",
+                  "type": "$app:Position",
+                  "location": {
+                    "path": "tests/conformance/arithmetic/main.rede",
+                    "start": 614,
+                    "length": 8,
+                    "startLine": 16,
+                    "startColumn": 29,
+                    "endLine": 16,
+                    "endColumn": 37
+                  }
+                },
+                "name": "y",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/arithmetic/main.rede",
+                  "start": 614,
+                  "length": 11,
+                  "startLine": 16,
+                  "startColumn": 29,
+                  "endLine": 16,
+                  "endColumn": 40
+                }
+              },
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/arithmetic/main.rede",
+                "start": 600,
+                "length": 25,
+                "startLine": 16,
+                "startColumn": 15,
+                "endLine": 16,
+                "endColumn": 40
+              }
+            },
+            "context": "$app:Score",
+            "type": "$app:Score",
+            "location": {
+              "path": "tests/conformance/arithmetic/main.rede",
+              "start": 599,
+              "length": 36,
+              "startLine": 16,
+              "startColumn": 14,
+              "endLine": 16,
+              "endColumn": 50
+            }
+          },
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 590,
+            "length": 45,
+            "startLine": 16,
+            "startColumn": 5,
+            "endLine": 16,
+            "endColumn": 50
+          }
+        },
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "operator",
+            "operator": "add",
+            "left": {
+              "kind": "as",
+              "value": {
+                "kind": "negative",
+                "value": {
+                  "kind": "read",
+                  "value": {
+                    "kind": "input",
+                    "name": "position",
+                    "type": "$app:Position",
+                    "location": {
+                      "path": "tests/conformance/arithmetic/main.rede",
+                      "start": 651,
+                      "length": 8,
+                      "startLine": 17,
+                      "startColumn": 15,
+                      "endLine": 17,
+                      "endColumn": 23
+                    }
+                  },
+                  "name": "x",
+                  "type": "Num",
+                  "location": {
+                    "path": "tests/conformance/arithmetic/main.rede",
+                    "start": 651,
+                    "length": 11,
+                    "startLine": 17,
+                    "startColumn": 15,
+                    "endLine": 17,
+                    "endColumn": 26
+                  }
+                },
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/arithmetic/main.rede",
+                  "start": 650,
+                  "length": 12,
+                  "startLine": 17,
+                  "startColumn": 14,
+                  "endLine": 17,
+                  "endColumn": 26
+                }
+              },
+              "context": "$app:Score",
+              "type": "$app:Score",
+              "location": {
+                "path": "tests/conformance/arithmetic/main.rede",
+                "start": 650,
+                "length": 21,
+                "startLine": 17,
+                "startColumn": 14,
+                "endLine": 17,
+                "endColumn": 35
+              }
+            },
+            "right": {
+              "kind": "literal",
+              "value": "1",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/arithmetic/main.rede",
+                "start": 674,
+                "length": 1,
+                "startLine": 17,
+                "startColumn": 38,
+                "endLine": 17,
+                "endColumn": 39
+              }
+            },
+            "type": "$app:Score",
+            "location": {
+              "path": "tests/conformance/arithmetic/main.rede",
+              "start": 650,
+              "length": 25,
+              "startLine": 17,
+              "startColumn": 14,
+              "endLine": 17,
+              "endColumn": 39
+            }
+          },
+          "location": {
+            "path": "tests/conformance/arithmetic/main.rede",
+            "start": 641,
+            "length": 34,
+            "startLine": 17,
+            "startColumn": 5,
+            "endLine": 17,
+            "endColumn": 39
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Position",
+        "$app:Score"
+      ],
+      "location": {
+        "path": "tests/conformance/arithmetic/main.rede",
+        "start": 533,
+        "length": 143,
+        "startLine": 15,
+        "startColumn": 1,
+        "endLine": 17,
+        "endColumn": 40
+      }
+    }
+  ]
+}

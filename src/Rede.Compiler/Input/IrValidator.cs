@@ -263,6 +263,12 @@ internal sealed class IrValidator
             case IrRead read:
                 return ValidateRead(read, operation);
 
+            case IrOperator operatorExpression:
+                return ValidateOperator(operatorExpression, operation);
+
+            case IrNegative negative:
+                return ValidateNegative(negative, operation);
+
             case IrAs asExpression:
                 return ValidateAs(asExpression, operation);
 
@@ -316,6 +322,56 @@ internal sealed class IrValidator
 
         return CheckStatedType(read, field.Type, operation);
     }
+
+    private string? ValidateOperator(IrOperator expression, IrOperation operation)
+    {
+        var left = ValidateExpression(expression.Left, operation);
+        var right = ValidateExpression(expression.Right, operation);
+        if (BytecodeOperators.OperandType(expression.Operator) is not { } operandType)
+        {
+            Report(DiagnosticCodes.UnsupportedConstruct, $"The operator '{expression.Operator}' can't be compiled yet.", expression.Location, operation.Id);
+            return null;
+        }
+
+        if (left is null || right is null)
+        {
+            return null;
+        }
+
+        if (!IsOrHolds(left, operandType))
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"'{expression.Operator}' needs a {operandType}, or a context or record whose primary value is one, on its left side, but this is {left}.", expression.Left.Location ?? expression.Location, operation.Id);
+            return null;
+        }
+
+        if (right != operandType)
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"'{expression.Operator}' needs a {operandType} on its right side, but this is {right}.", expression.Right.Location ?? expression.Location, operation.Id);
+            return null;
+        }
+
+        return CheckStatedType(expression, left, operation);
+    }
+
+    private string? ValidateNegative(IrNegative negative, IrOperation operation)
+    {
+        if (ValidateExpression(negative.Value, operation) is not { } type)
+        {
+            return null;
+        }
+
+        if (!IsOrHolds(type, BuiltInTypes.Num))
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"Only a Num, or a context or record whose primary value is one, has a negative, but this is {type}.", negative.Location, operation.Id);
+            return null;
+        }
+
+        return CheckStatedType(negative, type, operation);
+    }
+
+    /// <summary>Whether a type is the built-in one given, or a context or record whose primary value has that type.</summary>
+    private bool IsOrHolds(string type, string builtIn) =>
+        type == builtIn || FindType(type)?.Fields.FirstOrDefault(field => field.IsPrimary)?.Type == builtIn;
 
     private string? ValidateAs(IrAs asExpression, IrOperation operation)
     {

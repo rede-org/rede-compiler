@@ -104,6 +104,8 @@ internal sealed record IrEvaluateStatement : IrStatement
 [JsonDerivedType(typeof(IrLiteral), "literal")]
 [JsonDerivedType(typeof(IrInput), "input")]
 [JsonDerivedType(typeof(IrRead), "read")]
+[JsonDerivedType(typeof(IrOperator), "operator")]
+[JsonDerivedType(typeof(IrNegative), "negative")]
 [JsonDerivedType(typeof(IrAs), "as")]
 [JsonDerivedType(typeof(IrOperable), "operable")]
 [JsonDerivedType(typeof(IrErrorExpression), "error")]
@@ -132,6 +134,23 @@ internal sealed record IrRead : IrExpression
 {
     public required IrExpression Value { get; init; }
     public required string Name { get; init; }
+}
+
+/// <summary>
+/// Two values and an operator, <see cref="Left"/> first. The type is that of <see cref="Left"/>. If that is a context or
+/// record, the operator works on its primary value, and the result is a new instance with the other data of <see cref="Left"/>.
+/// </summary>
+internal sealed record IrOperator : IrExpression
+{
+    public required string Operator { get; init; }
+    public required IrExpression Left { get; init; }
+    public required IrExpression Right { get; init; }
+}
+
+/// <summary>The negative of a value, whose type it keeps as <see cref="IrOperator"/> does.</summary>
+internal sealed record IrNegative : IrExpression
+{
+    public required IrExpression Value { get; init; }
 }
 
 /// <summary>A new instance of a context or record, named by <see cref="Context"/>, whose primary value is <see cref="Value"/>.</summary>
