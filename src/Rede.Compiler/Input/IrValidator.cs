@@ -244,15 +244,62 @@ internal sealed class IrValidator
 
     private void ValidateStatement(IrStatement statement, IrOperation operation)
     {
-        if (statement is not IrEvaluateStatement evaluate)
+        switch (statement)
         {
-            Report(DiagnosticCodes.UnsupportedConstruct, "This kind of statement can't be compiled yet.", statement.Location, operation.Id);
-            return;
+            case IrEvaluateStatement evaluate:
+                ValidateEvaluate(evaluate, operation);
+                break;
+
+            case IrChangeStatement change:
+                ValidateChange(change, operation);
+                break;
+
+            default:
+                Report(DiagnosticCodes.UnsupportedConstruct, "This kind of statement can't be compiled yet.", statement.Location, operation.Id);
+                break;
+        }
+    }
+
+    private void ValidateChange(IrChangeStatement change, IrOperation operation)
+    {
+        if (change.Changes.Count == 0)
+        {
+            Report(DiagnosticCodes.InvalidProgram, "A change must have something to change.", change.Location, operation.Id);
         }
 
+        foreach (var item in change.Changes)
+        {
+            var targetType = ValidateExpression(item.Target, operation);
+            var valueType = ValidateExpression(item.Value, operation);
+            if (targetType is not null && PlaceOf(item.Target) is null)
+            {
+                Report(DiagnosticCodes.InvalidProgram, "Only the data of a context that the operation was given can be changed.", item.Target.Location ?? change.Location, operation.Id);
+            }
+            else if (targetType is not null && valueType is not null && valueType != targetType)
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"Data of type {targetType} can't be changed to a value of type {valueType}.", item.Value.Location ?? change.Location, operation.Id);
+            }
+        }
+    }
+
+    /// <summary>The place that an expression reads, as a change names it, or null if it doesn't read one that can be changed.</summary>
+    internal static BytecodePlace? PlaceOf(IrExpression target)
+    {
+        var path = new Stack<string>();
+        while (target is IrRead read)
+        {
+            path.Push(read.Name);
+            target = read.Value;
+        }
+
+        return target is IrInput input && path.Count > 0 ? new BytecodePlace { Name = input.Name, Path = [.. path] } : null;
+    }
+
+    private void ValidateEvaluate(IrEvaluateStatement evaluate, IrOperation operation)
+    {
         if (evaluate.Target is IrOperable { Contexts.Count: < 2 } single)
         {
-            Report(DiagnosticCodes.InvalidProgram, "Evaluating contexts together needs at least two.", single.Location ?? statement.Location, operation.Id);
+            Report(DiagnosticCodes.InvalidProgram, "Evaluating contexts together needs at least two.", single.Location ?? evaluate.Location, operation.Id);
             return;
         }
 
@@ -261,7 +308,7 @@ internal sealed class IrValidator
             if (ValidateExpression(target, operation) is { } type && !_contexts.ContainsKey(type))
             {
                 // S-EVAL-1: only contexts are evaluated.
-                Report(DiagnosticCodes.InvalidProgram, $"Only contexts can be evaluated, but this is {type}.", target.Location ?? statement.Location, operation.Id);
+                Report(DiagnosticCodes.InvalidProgram, $"Only contexts can be evaluated, but this is {type}.", target.Location ?? evaluate.Location, operation.Id);
             }
         }
     }

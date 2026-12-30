@@ -1,0 +1,77 @@
+redebc 0 (IR 1, language 0.2)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
+  field itself : String (primary) = ""
+context $app:Order  ; tests/conformance/changing-data/main.rede(1,1)
+  field price : Num = 0
+  field quantity : Num = 0
+  field total : Num = 0
+context $app:Position  ; tests/conformance/changing-data/main.rede(2,1)
+  field x : Num = 0
+  field y : Num = 0
+context $app:Offset  ; tests/conformance/changing-data/main.rede(3,1)
+  field x : Num = 0
+  field y : Num = 0
+context $app:Segment  ; tests/conformance/changing-data/main.rede(5,1)
+  field start : $app:Point = default instance
+  field finish : $app:Point = default instance
+context $app:Score  ; tests/conformance/changing-data/main.rede(6,1)
+  field itself : Num (primary) = 0
+record $app:Point  ; tests/conformance/changing-data/main.rede(4,1)
+  field x : Num = 0
+  field y : Num = 0
+operation $app:Move  ; tests/conformance/changing-data/main.rede(13,1)
+  parameter position : $app:Position
+  parameter offset : $app:Offset
+  body
+    0000  input position                        ; tests/conformance/changing-data/main.rede(14,24)
+    0001  read x                                ; tests/conformance/changing-data/main.rede(14,24)
+    0002  input offset                          ; tests/conformance/changing-data/main.rede(14,38)
+    0003  read x                                ; tests/conformance/changing-data/main.rede(14,38)
+    0004  add Num                               ; tests/conformance/changing-data/main.rede(14,24)
+    0005  input position                        ; tests/conformance/changing-data/main.rede(14,49)
+    0006  read y                                ; tests/conformance/changing-data/main.rede(14,49)
+    0007  input offset                          ; tests/conformance/changing-data/main.rede(14,63)
+    0008  read y                                ; tests/conformance/changing-data/main.rede(14,63)
+    0009  add Num                               ; tests/conformance/changing-data/main.rede(14,49)
+    0010  change position(x), position(y)       ; tests/conformance/changing-data/main.rede(14,5)
+operation $app:Total Order  ; tests/conformance/changing-data/main.rede(8,1)
+  parameter order : $app:Order
+  body
+    0000  input order                           ; tests/conformance/changing-data/main.rede(9,21)
+    0001  read quantity                         ; tests/conformance/changing-data/main.rede(9,21)
+    0002  input order                           ; tests/conformance/changing-data/main.rede(9,39)
+    0003  read price                            ; tests/conformance/changing-data/main.rede(9,39)
+    0004  multiply Num                          ; tests/conformance/changing-data/main.rede(9,21)
+    0005  change order(total)                   ; tests/conformance/changing-data/main.rede(9,5)
+    0006  input order                           ; tests/conformance/changing-data/main.rede(10,14)
+    0007  read total                            ; tests/conformance/changing-data/main.rede(10,14)
+    0008  convert to String                     ; tests/conformance/changing-data/main.rede(10,14)
+    0009  as rede.console:Console Message       ; tests/conformance/changing-data/main.rede(10,14)
+    0010  evaluate                              ; tests/conformance/changing-data/main.rede(10,5)
+operation rede.console:Write Console Message (external)  ; tests/conformance/_capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
+operation $app:Add Point  ; tests/conformance/changing-data/main.rede(17,1)
+  parameter score : $app:Score
+  when less  ; tests/conformance/changing-data/main.rede(17,50)
+    0000  input score                           ; tests/conformance/changing-data/main.rede(17,55)
+    0001  read itself                           ; tests/conformance/changing-data/main.rede(17,55)
+    0002  push Num 10                           ; tests/conformance/changing-data/main.rede(17,63)
+  body
+    0000  input score                           ; tests/conformance/changing-data/main.rede(18,5)
+    0001  read itself                           ; tests/conformance/changing-data/main.rede(18,14)
+    0002  push Num 1                            ; tests/conformance/changing-data/main.rede(18,23)
+    0003  add Num                               ; tests/conformance/changing-data/main.rede(18,14)
+    0004  change score(itself)                  ; tests/conformance/changing-data/main.rede(18,5)
+operation $app:Flatten  ; tests/conformance/changing-data/main.rede(21,1)
+  parameter segment : $app:Segment
+  body
+    0000  input segment                         ; tests/conformance/changing-data/main.rede(22,24)
+    0001  read start                            ; tests/conformance/changing-data/main.rede(22,24)
+    0002  change segment(finish)                ; tests/conformance/changing-data/main.rede(22,5)
+    0003  input segment                         ; tests/conformance/changing-data/main.rede(23,5)
+    0004  read finish                           ; tests/conformance/changing-data/main.rede(23,5)
+    0005  read x                                ; tests/conformance/changing-data/main.rede(23,27)
+    0006  push Num 1                            ; tests/conformance/changing-data/main.rede(23,36)
+    0007  add Num                               ; tests/conformance/changing-data/main.rede(23,27)
+    0008  change segment(finish)(x)             ; tests/conformance/changing-data/main.rede(23,5)

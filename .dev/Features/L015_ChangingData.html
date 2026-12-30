@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L015: Changing data (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L015 · Changing data</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0. Needs language 0.2 in Rede source.</p>
+  <p class="small">Builds on: <a href="L003_Evaluate.html">L003 · Evaluate, literals and <code>as</code></a> and <a href="L014_ReadingData.html">L014 · Reading data</a>. Language rules: S-DATA-2 and S-DATA-3 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>An operation can change the data of a context it was given, with <code>is</code>. A change is one instruction, <code>change</code>, which names the places to set. Everyone who has the context sees the change.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+<pre><code>Move :: moves a Position by an Offset : operation &lt;position, offset&gt;?
+    position(x, y) is {position(x) + offset(x), position(y) + offset(y)}.
+
+Flatten :: flattens a Segment : operation &lt;segment&gt;?
+    segment(finish) is segment(start),
+    segment(finish)(x) is itself + 1.</code></pre>
+  <p>The body of <code>Flatten</code> becomes:</p>
+<pre><code>0000  input segment
+0001  read start
+0002  change segment(finish)
+0003  input segment
+0004  read finish
+0005  read x
+0006  push Num 1
+0007  add Num
+0008  change segment(finish)(x)</code></pre>
+  <p>The body of <code>Move</code> works out both sums and then has a single <code>change position(x), position(y)</code>.</p>
+  <h3>Places</h3>
+  <p>A place is the name of one of the operation's contexts and the names of the data that lead to what is set, from the outside in. <code>score is 5</code> sets the primary value, so its place is <code>score(itself)</code>.</p>
+  <p>The place is inside the context itself. Reading <code>segment(finish)</code> gives a copy, and setting the <code>x</code> of a copy would change nothing. That is why a change doesn't take what it changes from the stack.</p>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
+    <tr><td>The target isn't the data of a context that the operation was given</td><td class="tight"><code>RC0007</code></td><td>Only the data of a context that the operation was given can be changed.</td></tr>
+    <tr><td>The value's type isn't the target's</td><td class="tight"><code>RC0007</code></td><td>Data of type $app:Point can't be changed to a value of type Num.</td></tr>
+    <tr><td>A change changes nothing</td><td class="tight"><code>RC0007</code></td><td>A change must have something to change.</td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> a <code>change</code> lists pairs of a target and a value. A target is the expression that reads the place. <code>itself</code> in a value is already that same read once more.</p>
+  <p><b>Lowering</b> writes every value in order, and then one <code>change</code> with every place in the same order. Two data can therefore be swapped in one statement: <code>segment(start, finish) is {segment(finish), segment(start)}</code>.</p>
+  <p><b>A runtime</b> takes the values from the stack and sets the places from the first to the last. A record is copied, both when it is read and when it is set, so changing one never changes another. Setting data doesn't make any operation occur.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Checking them</td><td><code>ValidateChange</code> and <code>PlaceOf</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerStatement</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The instruction</td><td><code>ChangeInstruction</code> and <code>BytecodePlace</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeInstruction.cs</code></td></tr>
+    <tr><td>The final check</td><td><code>Simulate</code> and <code>TypeOfPlace</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>ChangingDataTests</code>): Rede.Language's <code>changing-data</code> conformance case matches saved bytecode and a saved listing. Swapping two records works out both before either is set.</li>
+    <li><b>Refusals</b> (<code>ChangingDataTests</code>): each problem in the table above, and <code>null</code> in place of a change.</li>
+    <li><b>The final check</b> (<code>ChangingDataTests</code>): places that don't exist, missing values and values of the wrong type.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Order can now change a result.</b> If two operations change the same context, what each one sees depends on which goes first. The compiler's order is fixed (<a href="L005_OperationOrdering.html">L005</a>), but renaming an operation can change it, and Rede source can't state one yet.</li>
+    <li><b>A binding can't change a context.</b> The language doesn't allow it yet.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>A place is named, not taken from the stack.</b> The bytecode then says exactly what changes, and the copies that reading gives can't be confused with the original.</li>
+    <li><b>Changes made together are one instruction.</b> The bytecode shows that they are, and the final check can compare every value with its place.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

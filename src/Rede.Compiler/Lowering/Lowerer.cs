@@ -1,4 +1,5 @@
 using Rede.Compiler.Contracts.Bytecode;
+using Rede.Compiler.Input;
 using Rede.Compiler.Input.Ir;
 
 namespace Rede.Compiler.Lowering;
@@ -109,22 +110,7 @@ internal sealed class Lowerer
         var locations = new List<BytecodeLocation?>();
         foreach (var statement in operation.Body)
         {
-            // IrValidator accepts only 'evaluate' statements.
-            var evaluate = (IrEvaluateStatement)statement;
-            if (evaluate.Target is IrOperable operable)
-            {
-                foreach (var context in operable.Contexts)
-                {
-                    LowerExpression(context, body, locations);
-                }
-
-                Emit(new EvaluateTogetherInstruction { Count = operable.Contexts.Count }, statement.Location, body, locations);
-            }
-            else
-            {
-                LowerExpression(evaluate.Target, body, locations);
-                Emit(new EvaluateInstruction(), statement.Location, body, locations);
-            }
+            LowerStatement(statement, body, locations);
         }
 
         var lowered = new BytecodeOperation
@@ -137,6 +123,39 @@ internal sealed class Lowerer
             Body = body,
         };
         return (lowered, locations, conditions);
+    }
+
+    private void LowerStatement(IrStatement statement, List<BytecodeInstruction> body, List<BytecodeLocation?> locations)
+    {
+        switch (statement)
+        {
+            case IrEvaluateStatement { Target: IrOperable operable }:
+                foreach (var context in operable.Contexts)
+                {
+                    LowerExpression(context, body, locations);
+                }
+
+                Emit(new EvaluateTogetherInstruction { Count = operable.Contexts.Count }, statement.Location, body, locations);
+                break;
+
+            case IrEvaluateStatement evaluate:
+                LowerExpression(evaluate.Target, body, locations);
+                Emit(new EvaluateInstruction(), statement.Location, body, locations);
+                break;
+
+            case IrChangeStatement change:
+                foreach (var item in change.Changes)
+                {
+                    LowerExpression(item.Value, body, locations);
+                }
+
+                // IrValidator accepts only targets that are places.
+                Emit(new ChangeInstruction { Places = [.. change.Changes.Select(item => IrValidator.PlaceOf(item.Target)!)] }, statement.Location, body, locations);
+                break;
+
+            default:
+                throw new InvalidOperationException($"IrValidator should have rejected statement kind {statement.GetType().Name}.");
+        }
     }
 
     private void LowerExpression(IrExpression expression, List<BytecodeInstruction> body, List<BytecodeLocation?> locations)

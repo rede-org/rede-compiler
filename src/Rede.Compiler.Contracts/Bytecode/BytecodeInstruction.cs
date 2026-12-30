@@ -15,6 +15,7 @@ namespace Rede.Compiler.Contracts.Bytecode;
 [JsonDerivedType(typeof(ConvertInstruction), "convert")]
 [JsonDerivedType(typeof(TextInstruction), "text")]
 [JsonDerivedType(typeof(AsInstruction), "as")]
+[JsonDerivedType(typeof(ChangeInstruction), "change")]
 [JsonDerivedType(typeof(EvaluateInstruction), "evaluate")]
 [JsonDerivedType(typeof(EvaluateTogetherInstruction), "evaluateTogether")]
 public abstract record BytecodeInstruction;
@@ -119,6 +120,32 @@ public sealed record AsInstruction : BytecodeInstruction
 {
     /// <summary>The symbol id of the context or record. The name is from when it could only be a context.</summary>
     public required string Context { get; init; }
+}
+
+/// <summary>
+/// <c>target is value</c> (S-DATA-2): pops as many values as there are places, and then sets the places to them, from the
+/// first to the last. The values were pushed in the same order, so the last is on top. A record is copied (S-DATA-3).
+/// Stack: …, value 1, …, value n → ….
+/// </summary>
+public sealed record ChangeInstruction : BytecodeInstruction
+{
+    /// <summary>What is set: at least one place.</summary>
+    public required IReadOnlyList<BytecodePlace> Places { get; init; }
+}
+
+/// <summary>
+/// Data that can be changed, such as <c>segment(start)(x)</c>. It is inside the context itself, never in a copy, so
+/// everyone who has the context sees the change.
+/// </summary>
+public sealed record BytecodePlace
+{
+    /// <summary>The name of one of the operation's own parameters.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>
+    /// The fields that lead to the data, from the outside in: at least one. <c>itself</c> is a primary value.
+    /// </summary>
+    public required IReadOnlyList<string> Path { get; init; }
 }
 
 /// <summary>

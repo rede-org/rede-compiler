@@ -74,7 +74,7 @@ public static class BytecodeSerializer
             || operation.Parameters.Contains(null!)
             || operation.Qualifications.Any(qualification => qualification is null || (qualification is ConditionQualification condition && condition.Values.Contains(null!)))
             || operation.Ordering.Contains(null!)
-            || operation.Body.Contains(null!))
+            || operation.Body.Any(instruction => instruction is null || (instruction is ChangeInstruction change && change.Places.Any(place => place is null || place.Path.Contains(null!)))))
         || (module.Debug is { } debug && (debug.Documents.Contains(null!) || debug.Symbols.Any(symbol => symbol is null || symbol.Conditions?.Contains(null!) == true)));
 
     private static string? ReadHeaderError(JsonElement root)

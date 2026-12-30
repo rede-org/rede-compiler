@@ -105,6 +105,13 @@ internal static class TestProgram
 
     public static JsonObject Evaluate(JsonNode target) => new() { ["kind"] = "evaluate", ["target"] = target };
 
+    /// <summary><c>target is value</c>, for one or several targets at once.</summary>
+    public static JsonObject Change(params (JsonNode Target, JsonNode Value)[] changes) => new()
+    {
+        ["kind"] = "change",
+        ["changes"] = new JsonArray([.. changes.Select(change => new JsonObject { ["target"] = change.Target, ["value"] = change.Value })]),
+    };
+
     public static JsonObject Expression(string kind, string type, params (string Name, JsonNode? Value)[] properties)
     {
         var expression = new JsonObject { ["kind"] = kind, ["type"] = type };

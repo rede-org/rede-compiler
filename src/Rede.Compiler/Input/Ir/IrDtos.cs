@@ -100,6 +100,7 @@ internal sealed record IrOrdering
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", IgnoreUnrecognizedTypeDiscriminators = true)]
 [JsonDerivedType(typeof(IrEvaluateStatement), "evaluate")]
+[JsonDerivedType(typeof(IrChangeStatement), "change")]
 internal record IrStatement
 {
     public IrLocation? Location { get; init; }
@@ -108,6 +109,21 @@ internal record IrStatement
 internal sealed record IrEvaluateStatement : IrStatement
 {
     public required IrExpression Target { get; init; }
+}
+
+/// <summary>Gives data new values. Every value is worked out first, in order, and then the targets are set in order.</summary>
+internal sealed record IrChangeStatement : IrStatement
+{
+    public required IReadOnlyList<IrDataChange> Changes { get; init; }
+}
+
+internal sealed record IrDataChange
+{
+    /// <summary>The expression that reads the place whose data is set, which is inside the context itself and not in a copy.</summary>
+    public required IrExpression Target { get; init; }
+
+    /// <summary>Has the target's type.</summary>
+    public required IrExpression Value { get; init; }
 }
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", IgnoreUnrecognizedTypeDiscriminators = true)]
