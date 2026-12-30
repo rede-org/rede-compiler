@@ -224,9 +224,9 @@ public static class BytecodeValidator
             return;
         }
 
-        if (condition.Values.Any(instruction => instruction is EvaluateInstruction or EvaluateTogetherInstruction or ChangeInstruction))
+        if (condition.Values.Any(instruction => instruction is EvaluateInstruction or EvaluateTogetherInstruction or ChangeInstruction or NameInstruction))
         {
-            problems.Add($"{where}: only a body can evaluate or change anything.");
+            problems.Add($"{where}: only a body can evaluate, change or name anything.");
             return;
         }
 
@@ -257,6 +257,7 @@ public static class BytecodeValidator
         string where, BytecodeOperation operation, IReadOnlyList<BytecodeInstruction> instructions, Dictionary<string, BytecodeDataType> types, List<string> problems)
     {
         var stack = new Stack<string>();
+        var named = new Dictionary<string, string>(StringComparer.Ordinal);
         for (var index = 0; index < instructions.Count; index++)
         {
             var at = $"{where}, instruction {index.ToString(CultureInfo.InvariantCulture)}";
@@ -286,6 +287,66 @@ public static class BytecodeValidator
                     }
 
                     stack.Push(parameter.Type);
+                    break;
+
+                case NamedInstruction namedInstruction:
+                    if (!named.TryGetValue(namedInstruction.Name, out var namedType))
+                    {
+                        problems.Add($"{at}: 'named' uses '{namedInstruction.Name}', which has not been named.");
+                        return null;
+                    }
+
+                    stack.Push(namedType);
+                    break;
+
+                case NameInstruction name:
+                    if (!stack.TryPop(out var typeToName))
+                    {
+                        problems.Add($"{at}: 'name' needs a value on the stack.");
+                        return null;
+                    }
+
+                    if (operation.Parameters.Any(parameter => parameter.Name == name.Name) || !named.TryAdd(name.Name, typeToName))
+                    {
+                        problems.Add($"{at}: 'name' gives the name '{name.Name}', which the operation already has.");
+                        return null;
+                    }
+
+                    break;
+
+                case NewInstruction instance:
+                    if (!types.TryGetValue(instance.Type, out var newType))
+                    {
+                        problems.Add($"{at}: 'new' names '{instance.Type}', which is not a context or record.");
+                        return null;
+                    }
+
+                    if (instance.Data.Distinct(StringComparer.Ordinal).Count() != instance.Data.Count)
+                    {
+                        problems.Add($"{at}: 'new' gives the same data more than once.");
+                    }
+
+                    foreach (var data in instance.Data.Reverse())
+                    {
+                        if (newType.Fields.FirstOrDefault(field => field.Name == data) is not { } givenField)
+                        {
+                            problems.Add($"{at}: 'new' gives '{data}', which '{newType.Id}' doesn't have.");
+                            return null;
+                        }
+
+                        if (!stack.TryPop(out var givenType))
+                        {
+                            problems.Add($"{at}: 'new' needs {instance.Data.Count.ToString(CultureInfo.InvariantCulture)} value(s) on the stack.");
+                            return null;
+                        }
+
+                        if (givenType != givenField.Type)
+                        {
+                            problems.Add($"{at}: 'new' received {givenType} for '{data}', which has type {givenField.Type}.");
+                        }
+                    }
+
+                    stack.Push(newType.Id);
                     break;
 
                 case ReadInstruction read:
@@ -428,21 +489,21 @@ public static class BytecodeValidator
 
                     foreach (var place in change.Places.Reverse())
                     {
-                        if (TypeOfPlace(place, operation, types) is not { } placeType)
+                        if (TypeOfPlace(place, operation, named, types) is not { } placeType)
                         {
                             problems.Add($"{at}: 'change' names a place in '{place.Name}' that doesn't exist.");
                             return null;
                         }
 
-                        if (!stack.TryPop(out var newType))
+                        if (!stack.TryPop(out var changedType))
                         {
                             problems.Add($"{at}: 'change' needs {change.Places.Count.ToString(CultureInfo.InvariantCulture)} value(s) on the stack.");
                             return null;
                         }
 
-                        if (newType != placeType)
+                        if (changedType != placeType)
                         {
-                            problems.Add($"{at}: 'change' received {newType} for data of type {placeType}.");
+                            problems.Add($"{at}: 'change' received {changedType} for data of type {placeType}.");
                         }
                     }
 
@@ -543,14 +604,16 @@ public static class BytecodeValidator
         types.TryGetValue(type, out var dataType) && dataType.Kind == BytecodeDataTypeKind.Context;
 
     /// <summary>The type of the data at a place, or null if there is no such place.</summary>
-    private static string? TypeOfPlace(BytecodePlace place, BytecodeOperation operation, Dictionary<string, BytecodeDataType> types)
+    private static string? TypeOfPlace(
+        BytecodePlace place, BytecodeOperation operation, Dictionary<string, string> named, Dictionary<string, BytecodeDataType> types)
     {
-        if (place.Path.Count == 0)
+        var type = named.GetValueOrDefault(place.Name) ?? operation.Parameters.FirstOrDefault(parameter => parameter.Name == place.Name)?.Type;
+        if (place.Path.Count == 0 && type is not null && IsContext(type, types))
         {
+            // A name never moves to another context.
             return null;
         }
 
-        var type = operation.Parameters.FirstOrDefault(parameter => parameter.Name == place.Name)?.Type;
         foreach (var name in place.Path)
         {
             type = type is null ? null : types.GetValueOrDefault(type)?.Fields.FirstOrDefault(field => field.Name == name)?.Type;

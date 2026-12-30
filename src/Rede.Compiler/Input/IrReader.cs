@@ -131,6 +131,7 @@ internal static class IrReader
     {
         null => true,
         IrEvaluateStatement evaluate => HasNullItem(evaluate.Target),
+        IrNameStatement name => HasNullItem(name.Value),
         IrChangeStatement change => change.Changes.Any(item => item is null || HasNullItem(item.Target) || HasNullItem(item.Value)),
         _ => false,
     };
@@ -138,6 +139,7 @@ internal static class IrReader
     private static bool HasNullItem(IrExpression expression) => expression switch
     {
         IrRead read => HasNullItem(read.Value),
+        IrNew instance => instance.Data.Any(data => data is null || HasNullItem(data.Value)),
         IrOperator operation => HasNullItem(operation.Left) || HasNullItem(operation.Right),
         IrNegative negative => HasNullItem(negative.Value),
         IrConvert convert => HasNullItem(convert.Value),

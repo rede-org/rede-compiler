@@ -105,7 +105,7 @@ public sealed class ConditionsTests
         AssertProblem("leaves 1 value(s) on the stack instead of 2", "equal", one);
         AssertProblem("leaves 3 value(s) on the stack instead of 2", "equal", one, one, one);
         AssertProblem("'less' can't compare String with String", "less", text, text);
-        AssertProblem("only a body can evaluate or change anything", "equal", new InputInstruction { Name = "score" }, new EvaluateInstruction(), one, one);
+        AssertProblem("only a body can evaluate, change or name anything", "equal", new InputInstruction { Name = "score" }, new EvaluateInstruction(), one, one);
     }
 
     [Fact]

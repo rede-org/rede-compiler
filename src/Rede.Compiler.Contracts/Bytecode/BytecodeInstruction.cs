@@ -9,12 +9,15 @@ namespace Rede.Compiler.Contracts.Bytecode;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "op")]
 [JsonDerivedType(typeof(PushInstruction), "push")]
 [JsonDerivedType(typeof(InputInstruction), "input")]
+[JsonDerivedType(typeof(NamedInstruction), "named")]
+[JsonDerivedType(typeof(NewInstruction), "new")]
 [JsonDerivedType(typeof(ReadInstruction), "read")]
 [JsonDerivedType(typeof(OperatorInstruction), "operator")]
 [JsonDerivedType(typeof(NegativeInstruction), "negative")]
 [JsonDerivedType(typeof(ConvertInstruction), "convert")]
 [JsonDerivedType(typeof(TextInstruction), "text")]
 [JsonDerivedType(typeof(AsInstruction), "as")]
+[JsonDerivedType(typeof(NameInstruction), "name")]
 [JsonDerivedType(typeof(ChangeInstruction), "change")]
 [JsonDerivedType(typeof(EvaluateInstruction), "evaluate")]
 [JsonDerivedType(typeof(EvaluateTogetherInstruction), "evaluateTogether")]
@@ -34,6 +37,29 @@ public sealed record InputInstruction : BytecodeInstruction
 {
     /// <summary>The name of one of the operation's own parameters.</summary>
     public required string Name { get; init; }
+}
+
+/// <summary>
+/// The name that a <see cref="NameInstruction"/> gave, used as a value (S-NEW-1): pushes what has that name. A context is
+/// that same instance, never a copy. Stack: … → …, value.
+/// </summary>
+public sealed record NamedInstruction : BytecodeInstruction
+{
+    public required string Name { get; init; }
+}
+
+/// <summary>
+/// <c>Type [name[value]]</c> (S-NEW-1): pops a value for each of <see cref="Data"/> and pushes a new instance that has them.
+/// Its other data are at their defaults. The values were pushed in the same order, so the last is on top. A record is
+/// copied (S-DATA-3). Stack: …, value 1, …, value n → …, instance.
+/// </summary>
+public sealed record NewInstruction : BytecodeInstruction
+{
+    /// <summary>The symbol id of the context or record.</summary>
+    public required string Type { get; init; }
+
+    /// <summary>The fields that are given, each once; <c>itself</c> for the primary value. Often empty.</summary>
+    public required IReadOnlyList<string> Data { get; init; }
 }
 
 /// <summary>
@@ -123,6 +149,17 @@ public sealed record AsInstruction : BytecodeInstruction
 }
 
 /// <summary>
+/// <c>name is value</c> (S-NEW-1): pops a value and names it, until the operation has finished. The name of a context is
+/// that context, and anything else is copied (S-DATA-3). Each time an operation occurs, it has names of its own.
+/// Stack: …, value → ….
+/// </summary>
+public sealed record NameInstruction : BytecodeInstruction
+{
+    /// <summary>Given once in an operation, and never the name of one of its parameters.</summary>
+    public required string Name { get; init; }
+}
+
+/// <summary>
 /// <c>target is value</c> (S-DATA-2): pops as many values as there are places, and then sets the places to them, from the
 /// first to the last. The values were pushed in the same order, so the last is on top. A record is copied (S-DATA-3).
 /// Stack: …, value 1, …, value n → ….
@@ -134,16 +171,17 @@ public sealed record ChangeInstruction : BytecodeInstruction
 }
 
 /// <summary>
-/// Data that can be changed, such as <c>segment(start)(x)</c>. It is inside the context itself, never in a copy, so
-/// everyone who has the context sees the change.
+/// Data that can be changed, such as <c>segment(start)(x)</c>. It is inside what has the name, never in a copy, so
+/// everyone who has a context sees its change.
 /// </summary>
 public sealed record BytecodePlace
 {
-    /// <summary>The name of one of the operation's own parameters.</summary>
+    /// <summary>The name of one of the operation's own parameters, or one that a <see cref="NameInstruction"/> gave before.</summary>
     public required string Name { get; init; }
 
     /// <summary>
-    /// The fields that lead to the data, from the outside in: at least one. <c>itself</c> is a primary value.
+    /// The fields that lead to the data, from the outside in; <c>itself</c> is a primary value. Empty for a named number,
+    /// text or record that is replaced as a whole. A context never is, so its path has at least one.
     /// </summary>
     public required IReadOnlyList<string> Path { get; init; }
 }

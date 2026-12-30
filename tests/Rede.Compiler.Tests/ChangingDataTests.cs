@@ -37,11 +37,11 @@ public sealed class ChangingDataTests
     }
 
     [Fact]
-    public void Only_data_of_a_given_context_can_be_changed()
+    public void Only_data_of_something_with_a_name_can_be_changed()
     {
-        const string Message = "Only the data of a context that the operation was given can be changed.";
+        const string Message = "Only the data of a context that the operation has, or a number, text or record that it has named, can be changed.";
 
-        // The context itself, a value, and the data of a new context that nobody has.
+        // A name for a context never moves to another. The others are a value, and the data of a new context that nobody has.
         AssertRefused(DiagnosticCodes.InvalidProgram, Message, Change((Given("score"), Given("score"))));
         AssertRefused(DiagnosticCodes.InvalidProgram, Message, Change((Num("1"), Num("2"))));
         AssertRefused(DiagnosticCodes.InvalidProgram, Message, Change((Read(As(Num("1"), "$app:Score"), "itself", "Num"), Num("2"))));

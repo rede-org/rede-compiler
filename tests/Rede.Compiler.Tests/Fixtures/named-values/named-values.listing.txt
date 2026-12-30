@@ -1,0 +1,80 @@
+redebc 0 (IR 1, language 0.2)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
+  field itself : String (primary) = ""
+context $app:Order  ; tests/conformance/named-values/main.rede(1,1)
+  field price : Num = 0
+  field quantity : Num = 1
+  field total : Num = 0
+context $app:Log Message  ; tests/conformance/named-values/main.rede(2,1)
+  field itself : String (primary) = ""
+  field level : Num = 1
+context $app:Marker  ; tests/conformance/named-values/main.rede(4,1)
+  field place : $app:Point = default instance
+record $app:Point  ; tests/conformance/named-values/main.rede(3,1)
+  field x : Num = 0
+  field y : Num = 0
+operation $app:Count  ; tests/conformance/named-values/main.rede(21,1)
+  when initialized
+  body
+    0000  push Num 0                            ; tests/conformance/named-values/main.rede(22,14)
+    0001  name count                            ; tests/conformance/named-values/main.rede(22,5)
+    0002  named count                           ; tests/conformance/named-values/main.rede(23,13)
+    0003  name copy                             ; tests/conformance/named-values/main.rede(23,5)
+    0004  named count                           ; tests/conformance/named-values/main.rede(24,14)
+    0005  push Num 1                            ; tests/conformance/named-values/main.rede(24,23)
+    0006  add Num                               ; tests/conformance/named-values/main.rede(24,14)
+    0007  change count                          ; tests/conformance/named-values/main.rede(24,5)
+    0008  push String "Hello"                   ; tests/conformance/named-values/main.rede(25,17)
+    0009  name greeting                         ; tests/conformance/named-values/main.rede(25,5)
+    0010  named greeting                        ; tests/conformance/named-values/main.rede(26,17)
+    0011  push String ", "                      ; tests/conformance/named-values/main.rede(26,25)
+    0012  named count                           ; tests/conformance/named-values/main.rede(26,30)
+    0013  convert to String                     ; tests/conformance/named-values/main.rede(26,30)
+    0014  push String " and "                   ; tests/conformance/named-values/main.rede(26,35)
+    0015  named copy                            ; tests/conformance/named-values/main.rede(26,43)
+    0016  convert to String                     ; tests/conformance/named-values/main.rede(26,43)
+    0017  text of 5                             ; tests/conformance/named-values/main.rede(26,14)
+    0018  as rede.console:Console Message       ; tests/conformance/named-values/main.rede(26,14)
+    0019  evaluate                              ; tests/conformance/named-values/main.rede(26,5)
+operation $app:Total Order  ; tests/conformance/named-values/main.rede(6,1)
+  parameter order : $app:Order
+  body
+    0000  input order                           ; tests/conformance/named-values/main.rede(7,21)
+    0001  read price                            ; tests/conformance/named-values/main.rede(7,21)
+    0002  input order                           ; tests/conformance/named-values/main.rede(7,36)
+    0003  read quantity                         ; tests/conformance/named-values/main.rede(7,36)
+    0004  multiply Num                          ; tests/conformance/named-values/main.rede(7,21)
+    0005  change order(total)                   ; tests/conformance/named-values/main.rede(7,5)
+operation rede.console:Write Console Message (external)  ; tests/conformance/_capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
+operation $app:Make Instances  ; tests/conformance/named-values/main.rede(15,1)
+  when initialized
+  body
+    0000  new $app:Order                        ; tests/conformance/named-values/main.rede(16,14)
+    0001  evaluate                              ; tests/conformance/named-values/main.rede(16,5)
+    0002  push String "Ready"                   ; tests/conformance/named-values/main.rede(17,27)
+    0003  push Num 2                            ; tests/conformance/named-values/main.rede(17,42)
+    0004  new $app:Log Message [itself, level]  ; tests/conformance/named-values/main.rede(17,14)
+    0005  evaluate                              ; tests/conformance/named-values/main.rede(17,5)
+    0006  push Num 1                            ; tests/conformance/named-values/main.rede(18,37)
+    0007  new $app:Point [x]                    ; tests/conformance/named-values/main.rede(18,28)
+    0008  new $app:Marker [place]               ; tests/conformance/named-values/main.rede(18,14)
+    0009  evaluate                              ; tests/conformance/named-values/main.rede(18,5)
+operation $app:Start  ; tests/conformance/named-values/main.rede(10,1)
+  when initialized
+  body
+    0000  push Num 5                            ; tests/conformance/named-values/main.rede(11,36)
+    0001  push Num 3                            ; tests/conformance/named-values/main.rede(11,49)
+    0002  new $app:Order [price, quantity]      ; tests/conformance/named-values/main.rede(11,23)
+    0003  name order                            ; tests/conformance/named-values/main.rede(11,14)
+    0004  named order                           ; tests/conformance/named-values/main.rede(11,14)
+    0005  evaluate                              ; tests/conformance/named-values/main.rede(11,5)
+    0006  push String "The total is "           ; tests/conformance/named-values/main.rede(12,14)
+    0007  named order                           ; tests/conformance/named-values/main.rede(12,30)
+    0008  read total                            ; tests/conformance/named-values/main.rede(12,30)
+    0009  convert to String                     ; tests/conformance/named-values/main.rede(12,30)
+    0010  push String "."                       ; tests/conformance/named-values/main.rede(12,42)
+    0011  text of 3                             ; tests/conformance/named-values/main.rede(12,14)
+    0012  as rede.console:Console Message       ; tests/conformance/named-values/main.rede(12,14)
+    0013  evaluate                              ; tests/conformance/named-values/main.rede(12,5)

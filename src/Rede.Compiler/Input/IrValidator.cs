@@ -18,6 +18,9 @@ internal sealed class IrValidator
     private readonly HashSet<string> _operations = new(StringComparer.Ordinal);
     private readonly HashSet<string> _capabilities = new(StringComparer.Ordinal);
 
+    /// <summary>The types of what the current operation has named so far; null for a value that isn't valid.</summary>
+    private readonly Dictionary<string, string?> _named = new(StringComparer.Ordinal);
+
     private IrValidator(IrProgram program, List<CompilerDiagnostic> diagnostics)
     {
         _program = program;
@@ -222,6 +225,7 @@ internal sealed class IrValidator
             }
         }
 
+        _named.Clear();
         foreach (var statement in operation.Body)
         {
             ValidateStatement(statement, operation);
@@ -250,6 +254,10 @@ internal sealed class IrValidator
                 ValidateEvaluate(evaluate, operation);
                 break;
 
+            case IrNameStatement name:
+                ValidateName(name, operation);
+                break;
+
             case IrChangeStatement change:
                 ValidateChange(change, operation);
                 break;
@@ -257,6 +265,16 @@ internal sealed class IrValidator
             default:
                 Report(DiagnosticCodes.UnsupportedConstruct, "This kind of statement can't be compiled yet.", statement.Location, operation.Id);
                 break;
+        }
+    }
+
+    private void ValidateName(IrNameStatement name, IrOperation operation)
+    {
+        // The value can't use the name, which exists only from the next statement on.
+        var type = ValidateExpression(name.Value, operation);
+        if (operation.Parameters.Any(parameter => parameter.Name == name.Name) || !_named.TryAdd(name.Name, type))
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"'{operation.Id}' already has something named '{name.Name}'.", name.Location, operation.Id);
         }
     }
 
@@ -271,9 +289,9 @@ internal sealed class IrValidator
         {
             var targetType = ValidateExpression(item.Target, operation);
             var valueType = ValidateExpression(item.Value, operation);
-            if (targetType is not null && PlaceOf(item.Target) is null)
+            if (targetType is not null && (PlaceOf(item.Target) is not { } place || (place.Path.Count == 0 && _contexts.ContainsKey(targetType))))
             {
-                Report(DiagnosticCodes.InvalidProgram, "Only the data of a context that the operation was given can be changed.", item.Target.Location ?? change.Location, operation.Id);
+                Report(DiagnosticCodes.InvalidProgram, "Only the data of a context that the operation has, or a number, text or record that it has named, can be changed.", item.Target.Location ?? change.Location, operation.Id);
             }
             else if (targetType is not null && valueType is not null && valueType != targetType)
             {
@@ -282,7 +300,7 @@ internal sealed class IrValidator
         }
     }
 
-    /// <summary>The place that an expression reads, as a change names it, or null if it doesn't read one that can be changed.</summary>
+    /// <summary>The place that an expression reads, as a change names it, or null if it isn't in something with a name.</summary>
     internal static BytecodePlace? PlaceOf(IrExpression target)
     {
         var path = new Stack<string>();
@@ -292,7 +310,14 @@ internal sealed class IrValidator
             target = read.Value;
         }
 
-        return target is IrInput input && path.Count > 0 ? new BytecodePlace { Name = input.Name, Path = [.. path] } : null;
+        // An input and a named value never have the same name.
+        var name = target switch
+        {
+            IrInput input => input.Name,
+            IrNamed named => named.Name,
+            _ => null,
+        };
+        return name is null ? null : new BytecodePlace { Name = name, Path = [.. path] };
     }
 
     private void ValidateEvaluate(IrEvaluateStatement evaluate, IrOperation operation)
@@ -324,6 +349,12 @@ internal sealed class IrValidator
 
             case IrInput input:
                 return ValidateInput(input, operation);
+
+            case IrNamed named:
+                return ValidateNamed(named, operation);
+
+            case IrNew instance:
+                return ValidateNew(instance, operation);
 
             case IrRead read:
                 return ValidateRead(read, operation);
@@ -370,6 +401,51 @@ internal sealed class IrValidator
 
         // A parameter that isn't a context has been reported where it is declared.
         return _contexts.ContainsKey(parameter.Type) ? parameter.Type : null;
+    }
+
+    private string? ValidateNamed(IrNamed named, IrOperation operation)
+    {
+        if (!_named.TryGetValue(named.Name, out var type))
+        {
+            Report(DiagnosticCodes.UnresolvedReference, $"'{operation.Id}' uses '{named.Name}' before naming it.", named.Location, operation.Id);
+            return null;
+        }
+
+        return type is null ? null : CheckStatedType(named, type, operation);
+    }
+
+    private string? ValidateNew(IrNew instance, IrOperation operation)
+    {
+        if (FindType(instance.Type) is not { } type)
+        {
+            Report(DiagnosticCodes.UnresolvedReference, $"A new instance needs a context or record, but '{instance.Type}' is neither.", instance.Location, operation.Id);
+            return null;
+        }
+
+        var isValid = true;
+        var given = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var data in instance.Data)
+        {
+            var valueType = ValidateExpression(data.Value, operation);
+            var location = data.Value.Location ?? instance.Location;
+            var fieldType = type.Fields.FirstOrDefault(field => field.Name == data.Name)?.Type;
+            if (fieldType is null)
+            {
+                Report(DiagnosticCodes.UnresolvedReference, $"'{type.Id}' has no data named '{data.Name}'.", location, operation.Id);
+            }
+            else if (!given.Add(data.Name))
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"'{data.Name}' of a new '{type.Id}' is given more than once.", location, operation.Id);
+            }
+            else if (valueType is not null && valueType != fieldType)
+            {
+                Report(DiagnosticCodes.InvalidProgram, $"'{data.Name}' of a new '{type.Id}' needs a value of type {fieldType}, but this is {valueType}.", location, operation.Id);
+            }
+
+            isValid &= fieldType is not null && valueType == fieldType;
+        }
+
+        return isValid ? type.Id : null;
     }
 
     private string? ValidateRead(IrRead read, IrOperation operation)

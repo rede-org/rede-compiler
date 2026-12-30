@@ -54,7 +54,7 @@ A runtime must keep every digit, so it needs a number type without a limit.
 
 `{ "kind": "condition", negated, comparison, values }` (S-WHEN-1):
 
-- `values`: instructions that start with an empty stack and leave two values on it, first the left one and then the right. They never contain `evaluate`, `evaluateTogether` or `change`.
+- `values`: instructions that start with an empty stack and leave two values on it, first the left one and then the right. They never contain `evaluate`, `evaluateTogether`, `change` or `name`.
 - `comparison`: how the left value must compare with the right: `equal`, `less`, `greater`, `lessOrEqual` or `greaterOrEqual`. Both are a `Num`, or for `equal` possibly a `String`. Readers must refuse a comparison they don't know.
 - `negated`: `true` if the comparison must not hold.
 
@@ -92,12 +92,15 @@ The discriminator is `op`.
 |---|---|---|---|
 | `push` | `value: { type, value }` | … → …, value | Pushes a constant of a built-in type. |
 | `input` | `name`: one of the operation's own `parameters` | … → …, instance | The parameter's name used as a value (S-INPUT-1): pushes the context instance the operation was given for that parameter. It is that same instance each time, never a copy. |
+| `named` | `name`: one that `name` gave earlier in the body | … → …, value | A name used as a value (S-NEW-1): pushes what has the name, as it is at that moment. A context is that same instance, never a copy. |
+| `new` | `type: <symbol id>` of a context or record; `data`: the fields that are given, possibly none | …, value 1, …, value *n* → …, instance | `Type [name[value]]` (S-NEW-1): takes a value for each field in `data`, pushed in that order, and makes a new instance with them. Its other data are at their defaults. |
 | `read` | `name`: a field | …, instance → …, value | `value(name)` (S-DATA-1): the data of that name in a context or record, as it is at that moment. `itself` is the primary value. A record that is read is a copy (S-DATA-3), so a later change to the original doesn't change it. |
 | `operator` | `operator`: `add`, `subtract`, `multiply`, `divide`, `remainder` or `join`; `type`: the type of the left value | …, left, right → …, result | Arithmetic (S-NUM-2), and `join` for two texts (S-TEXT-1). The right value is a `Num`, or a `String` for `join`. The left value, and the result, have the type `type`: the same built-in type, or a context or record whose primary value has it. In that case the result is a new instance, with the calculated number or text as its primary value and copies of the left value's other data (S-NUM-3). Neither value changes. |
 | `negative` | `type`: the type of the value | …, value → …, result | `-a`: the negative of a value, whose type it keeps as `operator` does. |
 | `convert` | `type`: always `String` | …, number → …, text | `value to String` (S-TO-1): a `Num` as text, in the form that [Numbers](#numbers) describes, whatever the computer's language or region. |
 | `text` | `count`: 1 or more | …, part 1, …, part *count* → …, text | Text with values (S-TEXT-1): joins `count` texts in the order they were pushed, with nothing between them. |
 | `as` | `context: <symbol id>` of a context or record | …, value → …, instance | `value as Type` (S-AS-1): a new instance whose primary value is the value and whose other data are at their defaults. |
+| `name` | `name` | …, value → … | `name is value` (S-NEW-1): names the value until the operation has finished. The name of a context is that same instance. A body gives each name once, and never one of the operation's `parameters`. |
 | `change` | `places`: 1 or more `{ name, path }` | …, value 1, …, value *n* → … | `target is value` (S-DATA-2): takes a value for each place, and then sets the places from the first to the last. See [Places](#places). |
 | `evaluate` | — | …, instance → … | `evaluate` (S-EVAL-1): performs every operation that requires exactly that context, and waits until all have finished. |
 | `evaluateTogether` | `count`: 2 or more | …, instance 1, …, instance *count* → … | `evaluate <a, b>` (S-EVAL-2): performs every operation that requires exactly these contexts, the same types and as many of each, and waits until all have finished. Instances of one type go to that type's parameters in the order they were pushed. |
@@ -113,14 +116,16 @@ A runtime keeps the instances an operation was given until that operation has fi
 
 #### Places
 
-A place is data that `change` sets. `name` is one of the operation's own `parameters`, and `path` has the names of the fields that lead to the data, from the outside in, with `itself` for a primary value. `segment(start)(x) is 5` is:
+A place is data that `change` sets. `name` is one of the operation's own `parameters`, or a name that `name` gave earlier in the body, and `path` has the names of the fields that lead to the data, from the outside in, with `itself` for a primary value. `segment(start)(x) is 5` is:
 
 ```json
 { "op": "push", "value": { "type": "Num", "value": "5" } },
 { "op": "change", "places": [{ "name": "segment", "path": ["start", "x"] }] }
 ```
 
-The place is inside the context itself, never in a copy, so everyone who has the context sees the change. The values were pushed in the order of the places, so the last is on top. A record that is set is copied (S-DATA-3): afterwards, changing it in one place never changes it in another. A change doesn't make any operation occur.
+`path` is empty when a named number, text or record is replaced as a whole. A context is never replaced, so its path is never empty.
+
+The place is inside what has the name, never in a copy, so everyone who has a context sees its change. The values were pushed in the order of the places, so the last is on top. A record is copied (S-DATA-3) when it is read, named, given to a new instance or set: afterwards, changing it in one place never changes it in another. A change doesn't make any operation occur.
 
 #### Arithmetic
 
@@ -143,8 +148,8 @@ A valid module satisfies the following (`BytecodeValidator` checks all of it). R
 - Parameter types are contexts. Ordering references name operations.
 - External operations have no body and come from a capability listed in `capabilities`.
 - Every `input` names a parameter of its own operation, and pushes a value of that parameter's type.
-- Every condition's `values` are stack-correct in the same way as a body, leave two values that its `comparison` can compare, and evaluate and change nothing.
-- Every body is stack-correct: each instruction receives what its row above says, and nothing is left over. The types suit: `read` names a field of the instance it receives, `as` receives a value of the primary value's type, `operator` and `negative` receive the types they state, `convert` receives a `Num`, `text` receives at least 1 `String`, `change` has at least 1 place, each exists and receives a value of its type, and only contexts are evaluated, at least 2 for `evaluateTogether`.
+- Every condition's `values` are stack-correct in the same way as a body, leave two values that its `comparison` can compare, and evaluate, change and name nothing.
+- Every body is stack-correct: each instruction receives what its row above says, and nothing is left over. The types suit: `read` names a field of the instance it receives, `as` receives a value of the primary value's type, `operator` and `negative` receive the types they state, `convert` receives a `Num`, `text` receives at least 1 `String`, `new` gives each field at most once and receives values of the fields' types, a name is given once and before it is used, `change` has at least 1 place, each exists and receives a value of its type, and only contexts are evaluated, at least 2 for `evaluateTogether`.
 - Debug entries name declared symbols, map as many instructions as the body and each condition have, and refer to existing documents.
 
 ## Example: hello world
