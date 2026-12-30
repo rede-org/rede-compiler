@@ -1,0 +1,39 @@
+redebc 0 (IR 1, language 0.2)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
+  field itself : String (primary) = ""
+context $app:Production  ; tests/conformance/starting-with-contexts/main.rede(1,1)
+context $app:Settings  ; tests/conformance/starting-with-contexts/main.rede(2,1)
+  field greeting : String = "Hello"
+operation $app:Warn  ; tests/conformance/starting-with-contexts/main.rede(7,1)
+  parameter production : $app:Production
+  when initialized
+  body
+    0000  push String "This is production."     ; tests/conformance/starting-with-contexts/main.rede(8,14)
+    0001  as rede.console:Console Message       ; tests/conformance/starting-with-contexts/main.rede(8,14)
+    0002  evaluate                              ; tests/conformance/starting-with-contexts/main.rede(8,5)
+operation rede.console:Write Console Message (external)  ; tests/conformance/_capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
+operation $app:Greet In Production  ; tests/conformance/starting-with-contexts/main.rede(11,1)
+  parameter settings : $app:Settings
+  parameter production : $app:Production
+  when initialized
+  when not equal  ; tests/conformance/starting-with-contexts/main.rede(12,23)
+    0000  input settings                        ; tests/conformance/starting-with-contexts/main.rede(12,32)
+    0001  read greeting                         ; tests/conformance/starting-with-contexts/main.rede(12,32)
+    0002  push String ""                        ; tests/conformance/starting-with-contexts/main.rede(12,53)
+  body
+    0000  input settings                        ; tests/conformance/starting-with-contexts/main.rede(13,17)
+    0001  read greeting                         ; tests/conformance/starting-with-contexts/main.rede(13,17)
+    0002  push String ", production!"           ; tests/conformance/starting-with-contexts/main.rede(13,35)
+    0003  text of 2                             ; tests/conformance/starting-with-contexts/main.rede(13,14)
+    0004  as rede.console:Console Message       ; tests/conformance/starting-with-contexts/main.rede(13,14)
+    0005  evaluate                              ; tests/conformance/starting-with-contexts/main.rede(13,5)
+operation $app:Greet  ; tests/conformance/starting-with-contexts/main.rede(4,1)
+  parameter settings : $app:Settings
+  when initialized
+  body
+    0000  input settings                        ; tests/conformance/starting-with-contexts/main.rede(5,14)
+    0001  read greeting                         ; tests/conformance/starting-with-contexts/main.rede(5,14)
+    0002  as rede.console:Console Message       ; tests/conformance/starting-with-contexts/main.rede(5,14)
+    0003  evaluate                              ; tests/conformance/starting-with-contexts/main.rede(5,5)

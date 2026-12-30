@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L009: Starting with contexts (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L009 · Starting with contexts</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0. Needs language 0.2 in Rede source.</p>
+  <p class="small">Builds on: <a href="L002_Operations.html">L002 · Operations and <code>when initialized</code></a> and <a href="L010_Conditions.html">L010 · Conditions on contexts</a>. Language rules: S-INIT-2 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>An application can be started with contexts, such as settings, which decide what occurs at startup. The compiler keeps what each operation requires, and the runtime matches that with what it was given. The bytecode has nothing new for this.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+<pre><code>Production :: context.
+Settings :: a String to greet with : context greeting["Hello"].
+
+Greet :: greets as the Settings say : operation &lt;settings&gt; when initialized?
+    evaluate settings(greeting) as Console Message.</code></pre>
+  <p>In the listing, <code>Greet</code> has both a parameter and <code>when initialized</code>:</p>
+<pre><code>operation $app:Greet
+  parameter settings : $app:Settings
+  when initialized</code></pre>
+  <h3>What occurs</h3>
+  <p>An operation at startup occurs once if the application was given each context it requires, and its conditions hold (<a href="L010_Conditions.html">L010</a>). Contexts that it doesn't require make no difference. This is looser than <code>evaluate</code>, which needs exactly the required contexts (<a href="L007_SeveralContexts.html">L007</a>).</p>
+  <div class="scroll"><table>
+    <tr><th>Started with</th><th>Requires nothing</th><th>Requires <code>Settings</code></th><th>Requires both</th></tr>
+    <tr><td>Nothing</td><td>occurs</td><td></td><td></td></tr>
+    <tr><td><code>Settings</code></td><td>occurs</td><td>occurs</td><td></td></tr>
+    <tr><td><code>Settings</code> and <code>Production</code></td><td>occurs</td><td>occurs</td><td>occurs</td></tr>
+  </table></div>
+  <h3>What can be given</h3>
+  <p>Any context in the compiled program, including one that a capability declares, and at most one of each type. Data without a given value have their defaults. How contexts are given, such as with command-line options or a file, is up to each runtime.</p>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
+    <tr><td>An operation at startup requires two contexts of one type</td><td class="tight"><code>RC0007</code></td><td>'$app:Test' can't occur 'when initialized', because it requires more than one '$app:Score' and an application starts with at most one context of each type.</td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> the operation has parameters and the <code>whenInitialized</code> qualification. Up to 0.1, the compiler refused the two together.</p>
+  <p><b>Validation</b> only checks that no two parameters of such an operation have the same type.</p>
+  <p><b>Lowering</b> copies both, as it does for every operation.</p>
+  <p><b>A runtime</b> checks each given context before anything occurs: the program has the type, no type is given twice, and the values suit its data. If not, it must not start, and it says why. Operations that require the same context get the same instance, so a change by one (<a href="L015_ChangingData.html">L015</a>) is seen by those after it. Giving a context doesn't evaluate it.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Checking them</td><td><code>ValidateOperation</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerOperation</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The final check</td><td><code>ValidateOperation</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>StartingWithContextsTests</code>): Rede.Language's <code>starting-with-contexts</code> conformance case matches saved bytecode and a saved listing.</li>
+    <li><b>Refusals</b> (<code>StartingWithContextsTests</code>): two contexts of one type, in the IR and in bytecode. An operation that is evaluated can still require two.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>An older runtime isn't stopped by the bytecode.</b> There is no new instruction for it to refuse, so what it does with such an operation is up to that runtime.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>No new form in the bytecode.</b> Parameters and <code>when initialized</code> together already say what is needed.</li>
+    <li><b>A capability's contexts can be given too.</b> The language only asks that the program declares the type, and a capability's declarations are part of the compiled program.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

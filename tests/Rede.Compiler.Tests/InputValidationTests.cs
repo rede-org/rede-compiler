@@ -352,17 +352,6 @@ public sealed class InputValidationTests
     }
 
     [Fact]
-    public void An_operation_at_startup_that_requires_contexts_is_not_supported_yet()
-    {
-        var ir = Fixtures.HelloWorldIrNode();
-        Fixtures.OutputHelloWorld(ir)["parameters"] = ir["operations"]![0]!["parameters"]!.DeepClone();
-
-        var diagnostic = AssertRefused(ir, DiagnosticCodes.UnsupportedConstruct);
-        Assert.Contains("can't be started with contexts yet", diagnostic.Message, StringComparison.Ordinal);
-        Assert.Equal("$app:Output Hello World", diagnostic.Symbol);
-    }
-
-    [Fact]
     public void A_num_literal_compiles()
     {
         var ir = Fixtures.HelloWorldIrNode();

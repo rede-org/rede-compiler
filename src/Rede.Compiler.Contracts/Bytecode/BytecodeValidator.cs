@@ -169,6 +169,12 @@ public static class BytecodeValidator
             }
         }
 
+        if (operation.Qualifications.Any(qualification => qualification is WhenInitializedQualification)
+            && operation.Parameters.DistinctBy(parameter => parameter.Type, StringComparer.Ordinal).Count() != operation.Parameters.Count)
+        {
+            problems.Add($"{where} occurs when initialized, so it can't require more than one context of a type.");
+        }
+
         foreach (var condition in operation.Qualifications.OfType<ConditionQualification>())
         {
             ValidateCondition(where, condition, operation, types, problems);

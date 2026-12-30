@@ -162,7 +162,10 @@ public sealed record BytecodeParameter
 [JsonDerivedType(typeof(ConditionQualification), "condition")]
 public abstract record BytecodeQualification;
 
-/// <summary><c>when initialized</c>: the operation occurs when the application starts (S-INIT-1).</summary>
+/// <summary>
+/// <c>when initialized</c>: the operation occurs when the application starts (S-INIT-1). If it has parameters, it occurs
+/// only if the application was started with a context of each of their types (S-INIT-2). No two have the same type.
+/// </summary>
 public sealed record WhenInitializedQualification : BytecodeQualification;
 
 /// <summary>
