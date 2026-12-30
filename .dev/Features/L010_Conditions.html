@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L010: Conditions on contexts (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L010 · Conditions on contexts</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0. Needs language 0.2 in Rede source.</p>
+  <p class="small">Builds on: <a href="L002_Operations.html">L002 · Operations and <code>when initialized</code></a> and <a href="L014_ReadingData.html">L014 · Reading data</a>. Language rules: S-WHEN-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>An operation can say for which values of its contexts it occurs, such as <code>when count &gt; 0</code>. The compiler keeps each condition with the operation, as data and a few instructions, and the runtime checks it.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+<pre><code>Fizz :: a Count : operation &lt;count&gt; when count % 3 = 0, when not count % 5 = 0?
+    evaluate "Fizz" as Console Message.</code></pre>
+  <p>In the listing, each condition has its comparison, and the instructions that work out its two values:</p>
+<pre><code>operation $app:Fizz
+  parameter count : $app:Count
+  when equal
+    0000  input count
+    0001  push Num 3
+    0002  remainder $app:Count
+    0003  read itself
+    0004  push Num 0
+  when not equal
+    0000  input count
+    0001  push Num 5
+    0002  remainder $app:Count
+    0003  read itself
+    0004  push Num 0
+  body
+    ...</code></pre>
+  <div class="scroll"><table>
+    <tr><th>In source</th><th>Comparison</th><th>Works on</th></tr>
+    <tr><td><code>=</code></td><td><code>equal</code></td><td>Two numbers, or two texts</td></tr>
+    <tr><td><code>&lt;</code></td><td><code>less</code></td><td>Two numbers</td></tr>
+    <tr><td><code>&gt;</code></td><td><code>greater</code></td><td>Two numbers</td></tr>
+    <tr><td><code>&lt;=</code></td><td><code>lessOrEqual</code></td><td>Two numbers</td></tr>
+    <tr><td><code>&gt;=</code></td><td><code>greaterOrEqual</code></td><td>Two numbers</td></tr>
+  </table></div>
+  <p>Conditions can stand beside <code>when initialized</code>, and on a capability's external operations. All of them must hold.</p>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
+    <tr><td>The two values can't be compared</td><td class="tight"><code>RC0007</code></td><td>A condition can't compare Num with String by 'equal'.</td></tr>
+    <tr><td>The compiler doesn't know the comparison</td><td class="tight"><code>RC0006</code></td><td>The comparison 'almost' can't be compiled yet.</td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> a condition is one of the operation's qualifications, with a value on each side. A context that stands for its primary value is already a <code>read</code> (<a href="L014_ReadingData.html">L014</a>).</p>
+  <p><b>Lowering</b> writes the left value and then the right as one list of instructions, in the same way as a body. The comparison isn't an instruction, because its result can't be used for anything else.</p>
+  <p><b>The final check</b> follows the instructions as it does a body's. They must leave exactly two values that can be compared, and must not evaluate anything.</p>
+  <p><b>Debug information</b> has the place of each condition and of its instructions (<a href="C004_DebugInformation.html">C004</a>), so that a tool can show why an operation didn't occur.</p>
+  <p><b>A runtime</b> has to follow these rules:</p>
+  <ul>
+    <li>A condition is checked when the operation's turn comes, after every operation before it has finished, and with the data as they are then. It is not checked when the context is evaluated.</li>
+    <li>Two texts are equal if their stored characters are the same, one by one. A letter such as <code>é</code> can be stored in two ways, and those two are different.</li>
+    <li>If working out a value divides by zero, the operation doesn't occur, even with <code>not</code>. That isn't an error.</li>
+  </ul>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Checking them</td><td><code>ValidateCondition</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerOperation</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The model</td><td><code>ConditionQualification</code> and <code>BytecodeComparisons</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeModule.cs</code>, and <code>BytecodeConditionDebug</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeDebugInfo.cs</code></td></tr>
+    <tr><td>The final check</td><td><code>ValidateCondition</code> and <code>Simulate</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>ConditionsTests</code>): Rede.Language's <code>conditions</code> conformance case matches saved bytecode and a saved listing. The order of qualifications, <code>not</code>, and the places in the source are checked on their own.</li>
+    <li><b>Refusals</b> (<code>ConditionsTests</code>): every comparison with text, values of different types, whole contexts, and an unknown comparison.</li>
+    <li><b>The final check</b> (<code>ConditionsTests</code>): too few and too many values, an <code>evaluate</code>, and debug information that doesn't match.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>Order can decide what occurs.</b> An operation can change a context that another one's condition reads, and the compiler's fixed order (<a href="L005_OperationOrdering.html">L005</a>) says which goes first. Rede source can't state an order yet.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>The bytecode keeps the comparison visible.</b> Tools and translators can show or write <code>count &gt; 0</code>, which they couldn't if it were hidden in instructions.</li>
+    <li><b>The compiler doesn't work out conditions,</b> even <code>when 1 &lt; 2</code>. What the source says stays in the bytecode.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

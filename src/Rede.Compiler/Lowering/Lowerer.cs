@@ -47,7 +47,7 @@ internal sealed class Lowerer
 
         foreach (var operation in OperationOrder.Sort(_program.Operations, operation => operation.Id))
         {
-            var (lowered, instructionLocations) = LowerOperation(operation);
+            var (lowered, instructionLocations, conditions) = LowerOperation(operation);
             operations.Add(lowered);
             symbols.Add(new BytecodeSymbolDebug
             {
@@ -55,6 +55,7 @@ internal sealed class Lowerer
                 Name = operation.Name,
                 Location = Locate(operation.Location),
                 Instructions = instructionLocations,
+                Conditions = conditions,
             });
         }
 
@@ -82,8 +83,28 @@ internal sealed class Lowerer
         })],
     };
 
-    private (BytecodeOperation Operation, List<BytecodeLocation?> InstructionLocations) LowerOperation(IrOperation operation)
+    private (BytecodeOperation Operation, List<BytecodeLocation?> InstructionLocations, List<BytecodeConditionDebug>? Conditions) LowerOperation(IrOperation operation)
     {
+        var qualifications = new List<BytecodeQualification>();
+        List<BytecodeConditionDebug>? conditions = null;
+        foreach (var qualification in operation.Qualifications)
+        {
+            if (qualification is IrCondition condition)
+            {
+                var values = new List<BytecodeInstruction>();
+                var valueLocations = new List<BytecodeLocation?>();
+                LowerExpression(condition.Left, values, valueLocations);
+                LowerExpression(condition.Right, values, valueLocations);
+                qualifications.Add(new ConditionQualification { Negated = condition.Negated, Comparison = condition.Comparison, Values = values });
+                (conditions ??= []).Add(new BytecodeConditionDebug { Location = Locate(condition.Location), Instructions = valueLocations });
+            }
+            else
+            {
+                // IrValidator accepts no other kinds.
+                qualifications.Add(new WhenInitializedQualification());
+            }
+        }
+
         var body = new List<BytecodeInstruction>();
         var locations = new List<BytecodeLocation?>();
         foreach (var statement in operation.Body)
@@ -110,13 +131,12 @@ internal sealed class Lowerer
         {
             Id = operation.Id,
             Parameters = [.. operation.Parameters.Select(parameter => new BytecodeParameter { Name = parameter.Name, Type = parameter.Type })],
-            // IrValidator accepts only 'when initialized' qualifications.
-            Qualifications = [.. operation.Qualifications.Select(_ => new WhenInitializedQualification())],
+            Qualifications = qualifications,
             Ordering = [.. operation.Ordering.Select(ordering => new BytecodeOrdering { Relation = ordering.Relation, Operation = ordering.Operation })],
             IsExternal = operation.IsExternal,
             Body = body,
         };
-        return (lowered, locations);
+        return (lowered, locations, conditions);
     }
 
     private void LowerExpression(IrExpression expression, List<BytecodeInstruction> body, List<BytecodeLocation?> locations)

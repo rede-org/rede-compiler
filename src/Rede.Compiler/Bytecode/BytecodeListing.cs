@@ -48,9 +48,19 @@ public static class BytecodeListing
                 Line(text, 1, $"parameter {parameter.Name} : {parameter.Type}");
             }
 
+            var conditionCount = 0;
             foreach (var qualification in operation.Qualifications)
             {
-                Line(text, 1, qualification is WhenInitializedQualification ? "when initialized" : "unknown qualification");
+                if (qualification is ConditionQualification condition)
+                {
+                    var conditionDebug = debug?.Conditions?.ElementAtOrDefault(conditionCount++);
+                    Line(text, 1, $"when {(condition.Negated ? "not " : "")}{condition.Comparison}{SourceSuffix(module, conditionDebug?.Location)}");
+                    Instructions(text, module, condition.Values, conditionDebug?.Instructions);
+                }
+                else
+                {
+                    Line(text, 1, qualification is WhenInitializedQualification ? "when initialized" : "unknown qualification");
+                }
             }
 
             foreach (var ordering in operation.Ordering)
@@ -61,17 +71,22 @@ public static class BytecodeListing
             if (operation.Body.Count > 0)
             {
                 Line(text, 1, "body");
-                for (var index = 0; index < operation.Body.Count; index++)
-                {
-                    var instruction = string.Create(CultureInfo.InvariantCulture, $"{index:D4}  {FormatInstruction(operation.Body[index])}");
-                    var location = debug is not null && index < debug.Instructions.Count ? debug.Instructions[index] : null;
-                    var source = SourceSuffix(module, location);
-                    Line(text, 2, source.Length == 0 ? instruction : instruction.PadRight(InstructionColumnWidth - 2) + "  " + source.TrimStart());
-                }
+                Instructions(text, module, operation.Body, debug?.Instructions);
             }
         }
 
         return text.ToString();
+    }
+
+    private static void Instructions(
+        StringBuilder text, BytecodeModule module, IReadOnlyList<BytecodeInstruction> instructions, IReadOnlyList<BytecodeLocation?>? locations)
+    {
+        for (var index = 0; index < instructions.Count; index++)
+        {
+            var instruction = string.Create(CultureInfo.InvariantCulture, $"{index:D4}  {FormatInstruction(instructions[index])}");
+            var source = SourceSuffix(module, locations?.ElementAtOrDefault(index));
+            Line(text, 2, source.Length == 0 ? instruction : instruction.PadRight(InstructionColumnWidth - 2) + "  " + source.TrimStart());
+        }
     }
 
     private static string FormatInstruction(BytecodeInstruction instruction) => instruction switch

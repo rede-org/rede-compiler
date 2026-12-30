@@ -75,12 +75,22 @@ internal sealed record IrParameter
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", IgnoreUnrecognizedTypeDiscriminators = true)]
 [JsonDerivedType(typeof(IrWhenInitialized), "whenInitialized")]
+[JsonDerivedType(typeof(IrCondition), "condition")]
 internal record IrQualification
 {
     public IrLocation? Location { get; init; }
 }
 
 internal sealed record IrWhenInitialized : IrQualification;
+
+/// <summary>A comparison that must hold for the operation to occur. Both sides have the same built-in type.</summary>
+internal sealed record IrCondition : IrQualification
+{
+    public bool Negated { get; set; }
+    public required string Comparison { get; init; }
+    public required IrExpression Left { get; init; }
+    public required IrExpression Right { get; init; }
+}
 
 internal sealed record IrOrdering
 {

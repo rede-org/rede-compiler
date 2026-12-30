@@ -122,7 +122,8 @@ internal static class IrReader
         || program.Contexts.Concat(program.Records).Any(type => type is null || type.Fields.Contains(null!))
         || program.Operations.Any(operation => operation is null
             || operation.Parameters.Contains(null!)
-            || operation.Qualifications.Contains(null!)
+            || operation.Qualifications.Any(qualification => qualification is null
+                || (qualification is IrCondition condition && (HasNullItem(condition.Left) || HasNullItem(condition.Right))))
             || operation.Ordering.Contains(null!)
             || operation.Body.Any(statement => statement is null || (statement is IrEvaluateStatement evaluate && HasNullItem(evaluate.Target))));
 

@@ -38,6 +38,18 @@ public sealed record BytecodeSymbolDebug
     /// Empty for types and external operations.
     /// </summary>
     public IReadOnlyList<BytecodeLocation?> Instructions { get; set; } = [];
+
+    /// <summary>For operations with conditions: an entry for each <see cref="ConditionQualification"/>, in order. Otherwise null.</summary>
+    public IReadOnlyList<BytecodeConditionDebug>? Conditions { get; init; }
+}
+
+/// <summary>Where a condition is in the source, so that tools can show why an operation didn't occur.</summary>
+public sealed record BytecodeConditionDebug
+{
+    public BytecodeLocation? Location { get; init; }
+
+    /// <summary>The source location of each of the condition's instructions, by index; null where none.</summary>
+    public IReadOnlyList<BytecodeLocation?> Instructions { get; set; } = [];
 }
 
 /// <summary>A source span. Lines and columns are 1-based; columns and offsets count UTF-16 code units.</summary>

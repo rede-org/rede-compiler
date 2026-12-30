@@ -159,10 +159,47 @@ public sealed record BytecodeParameter
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(WhenInitializedQualification), "whenInitialized")]
+[JsonDerivedType(typeof(ConditionQualification), "condition")]
 public abstract record BytecodeQualification;
 
 /// <summary><c>when initialized</c>: the operation occurs when the application starts (S-INIT-1).</summary>
 public sealed record WhenInitializedQualification : BytecodeQualification;
+
+/// <summary>
+/// <c>when count > 0</c> (S-WHEN-1): a comparison that must hold for the operation to occur. It is checked when the
+/// operation's turn comes. If working out its values divides by zero, the operation doesn't occur, even if
+/// <see cref="Negated"/>, and that isn't an error.
+/// </summary>
+public sealed record ConditionQualification : BytecodeQualification
+{
+    /// <summary>True if the comparison must not hold.</summary>
+    public bool Negated { get; set; }
+
+    /// <summary>One of <see cref="BytecodeComparisons"/>: how the left value must compare with the right.</summary>
+    public required string Comparison { get; init; }
+
+    /// <summary>
+    /// Instructions that start with an empty stack and leave the left value and then the right on it. They only work out
+    /// values, so checking a condition never changes anything.
+    /// </summary>
+    public required IReadOnlyList<BytecodeInstruction> Values { get; init; }
+}
+
+/// <summary>The comparisons of <see cref="ConditionQualification"/>.</summary>
+public static class BytecodeComparisons
+{
+    public const string Equal = "equal";
+    public const string Less = "less";
+    public const string Greater = "greater";
+    public const string LessOrEqual = "lessOrEqual";
+    public const string GreaterOrEqual = "greaterOrEqual";
+
+    public static bool IsKnown(string name) => name is Equal or Less or Greater or LessOrEqual or GreaterOrEqual;
+
+    /// <summary>Whether a comparison works on values of these types: two of Num, or for <see cref="Equal"/> also two of String.</summary>
+    public static bool CanCompare(string name, string left, string right) =>
+        IsKnown(name) && left == right && (left == BuiltInTypes.Num || (left == BuiltInTypes.String && name == Equal));
+}
 
 /// <summary>An explicit ordering relative to another operation.</summary>
 public sealed record BytecodeOrdering

@@ -55,6 +55,7 @@
   <ul>
     <li><b>Every declaration</b> has an entry with its symbol id, its name as written, and its location.</li>
     <li><b>Every instruction</b> in a body has a location: <code>push</code> points to the literal, <code>as</code> to the whole expression, and <code>evaluate</code> to the statement.</li>
+    <li><b>Every condition</b> has a location, and so do the instructions that work out its values (<a href="L010_Conditions.html">L010</a>).</li>
     <li><b>Capabilities are included.</b> A location in a capability's own source works like any other.</li>
   </ul>
   <h3>Leaving it out</h3>
@@ -88,7 +89,7 @@
   <p>IR with missing locations or an unlisted document compiles, but has no test.</p>
   <h3>Known limits</h3>
   <ul>
-    <li><b>Fields, parameters and conditions have no locations.</b> Only whole declarations and body instructions do.</li>
+    <li><b>Fields and parameters have no locations.</b> Only whole declarations, conditions and instructions do.</li>
     <li><b>Paths are copied as given.</b> They are whatever the tool that ran Rede.Language supplied, so they may be relative to a folder the runtime doesn't know.</li>
   </ul>
   <h3>Decisions</h3>

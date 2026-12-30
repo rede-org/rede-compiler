@@ -180,7 +180,11 @@ internal sealed class IrValidator
 
         foreach (var qualification in operation.Qualifications)
         {
-            if (qualification is not IrWhenInitialized)
+            if (qualification is IrCondition condition)
+            {
+                ValidateCondition(condition, operation);
+            }
+            else if (qualification is not IrWhenInitialized)
             {
                 Report(DiagnosticCodes.UnsupportedConstruct, $"'{operation.Id}' has a qualification that can't be compiled yet.", qualification.Location ?? operation.Location, operation.Id);
             }
@@ -221,6 +225,20 @@ internal sealed class IrValidator
         foreach (var statement in operation.Body)
         {
             ValidateStatement(statement, operation);
+        }
+    }
+
+    private void ValidateCondition(IrCondition condition, IrOperation operation)
+    {
+        var left = ValidateExpression(condition.Left, operation);
+        var right = ValidateExpression(condition.Right, operation);
+        if (!BytecodeComparisons.IsKnown(condition.Comparison))
+        {
+            Report(DiagnosticCodes.UnsupportedConstruct, $"The comparison '{condition.Comparison}' can't be compiled yet.", condition.Location ?? operation.Location, operation.Id);
+        }
+        else if (left is not null && right is not null && !BytecodeComparisons.CanCompare(condition.Comparison, left, right))
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"A condition can't compare {left} with {right} by '{condition.Comparison}'.", condition.Location ?? operation.Location, operation.Id);
         }
     }
 

@@ -1,0 +1,87 @@
+redebc 0 (IR 1, language 0.2)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
+  field itself : String (primary) = ""
+context $app:Count  ; tests/conformance/conditions/main.rede(1,1)
+  field itself : Num (primary) = 0
+context $app:Answer  ; tests/conformance/conditions/main.rede(2,1)
+  field itself : String (primary) = ""
+operation $app:In Range  ; tests/conformance/conditions/main.rede(15,1)
+  parameter count : $app:Count
+  when greaterOrEqual  ; tests/conformance/conditions/main.rede(16,5)
+    0000  input count                           ; tests/conformance/conditions/main.rede(16,10)
+    0001  read itself                           ; tests/conformance/conditions/main.rede(16,10)
+    0002  push Num 1                            ; tests/conformance/conditions/main.rede(16,19)
+  when lessOrEqual  ; tests/conformance/conditions/main.rede(17,5)
+    0000  input count                           ; tests/conformance/conditions/main.rede(17,10)
+    0001  read itself                           ; tests/conformance/conditions/main.rede(17,10)
+    0002  push Num 100                          ; tests/conformance/conditions/main.rede(17,19)
+  body
+    0000  push String "In range"                ; tests/conformance/conditions/main.rede(18,18)
+    0001  as rede.console:Console Message       ; tests/conformance/conditions/main.rede(18,18)
+    0002  evaluate                              ; tests/conformance/conditions/main.rede(18,9)
+operation $app:Count Down  ; tests/conformance/conditions/main.rede(4,1)
+  parameter count : $app:Count
+  when greater  ; tests/conformance/conditions/main.rede(4,55)
+    0000  input count                           ; tests/conformance/conditions/main.rede(4,60)
+    0001  read itself                           ; tests/conformance/conditions/main.rede(4,60)
+    0002  push Num 0                            ; tests/conformance/conditions/main.rede(4,68)
+  body
+    0000  input count                           ; tests/conformance/conditions/main.rede(5,14)
+    0001  read itself                           ; tests/conformance/conditions/main.rede(5,14)
+    0002  convert to String                     ; tests/conformance/conditions/main.rede(5,14)
+    0003  as rede.console:Console Message       ; tests/conformance/conditions/main.rede(5,14)
+    0004  evaluate                              ; tests/conformance/conditions/main.rede(5,5)
+    0005  input count                           ; tests/conformance/conditions/main.rede(6,14)
+    0006  push Num 1                            ; tests/conformance/conditions/main.rede(6,22)
+    0007  subtract $app:Count                   ; tests/conformance/conditions/main.rede(6,14)
+    0008  evaluate                              ; tests/conformance/conditions/main.rede(6,5)
+operation $app:Fizz  ; tests/conformance/conditions/main.rede(12,1)
+  parameter count : $app:Count
+  when equal  ; tests/conformance/conditions/main.rede(12,37)
+    0000  input count                           ; tests/conformance/conditions/main.rede(12,42)
+    0001  push Num 3                            ; tests/conformance/conditions/main.rede(12,50)
+    0002  remainder $app:Count                  ; tests/conformance/conditions/main.rede(12,42)
+    0003  read itself                           ; tests/conformance/conditions/main.rede(12,42)
+    0004  push Num 0                            ; tests/conformance/conditions/main.rede(12,54)
+  when not equal  ; tests/conformance/conditions/main.rede(12,57)
+    0000  input count                           ; tests/conformance/conditions/main.rede(12,66)
+    0001  push Num 5                            ; tests/conformance/conditions/main.rede(12,74)
+    0002  remainder $app:Count                  ; tests/conformance/conditions/main.rede(12,66)
+    0003  read itself                           ; tests/conformance/conditions/main.rede(12,66)
+    0004  push Num 0                            ; tests/conformance/conditions/main.rede(12,78)
+  body
+    0000  push String "Fizz"                    ; tests/conformance/conditions/main.rede(13,14)
+    0001  as rede.console:Console Message       ; tests/conformance/conditions/main.rede(13,14)
+    0002  evaluate                              ; tests/conformance/conditions/main.rede(13,5)
+operation rede.console:Write Console Message (external)  ; tests/conformance/_capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
+operation $app:Finish  ; tests/conformance/conditions/main.rede(8,1)
+  parameter count : $app:Count
+  when equal  ; tests/conformance/conditions/main.rede(8,44)
+    0000  input count                           ; tests/conformance/conditions/main.rede(8,49)
+    0001  read itself                           ; tests/conformance/conditions/main.rede(8,49)
+    0002  push Num 0                            ; tests/conformance/conditions/main.rede(8,57)
+  body
+    0000  push String "Done!"                   ; tests/conformance/conditions/main.rede(9,14)
+    0001  as rede.console:Console Message       ; tests/conformance/conditions/main.rede(9,14)
+    0002  evaluate                              ; tests/conformance/conditions/main.rede(9,5)
+operation $app:Start  ; tests/conformance/conditions/main.rede(24,1)
+  when initialized
+  when less  ; tests/conformance/conditions/main.rede(24,38)
+    0000  push Num 1                            ; tests/conformance/conditions/main.rede(24,43)
+    0001  push Num 2                            ; tests/conformance/conditions/main.rede(24,47)
+  body
+    0000  push Num 10                           ; tests/conformance/conditions/main.rede(25,14)
+    0001  as $app:Count                         ; tests/conformance/conditions/main.rede(25,14)
+    0002  evaluate                              ; tests/conformance/conditions/main.rede(25,5)
+operation $app:Agree  ; tests/conformance/conditions/main.rede(20,1)
+  parameter answer : $app:Answer
+  when equal  ; tests/conformance/conditions/main.rede(20,41)
+    0000  input answer                          ; tests/conformance/conditions/main.rede(20,46)
+    0001  read itself                           ; tests/conformance/conditions/main.rede(20,46)
+    0002  push String "yes"                     ; tests/conformance/conditions/main.rede(20,55)
+  body
+    0000  push String "Good!"                   ; tests/conformance/conditions/main.rede(21,14)
+    0001  as rede.console:Console Message       ; tests/conformance/conditions/main.rede(21,14)
+    0002  evaluate                              ; tests/conformance/conditions/main.rede(21,5)

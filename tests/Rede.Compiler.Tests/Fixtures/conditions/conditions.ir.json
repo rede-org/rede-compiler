@@ -1,0 +1,1303 @@
+{
+  "irVersion": 1,
+  "languageVersion": "0.2",
+  "isComplete": true,
+  "capabilities": [
+    {
+      "id": "rede.console",
+      "version": "0.1.0"
+    }
+  ],
+  "documents": [
+    {
+      "path": "tests/conformance/_capabilities/console/console.rede",
+      "origin": "rede.console"
+    },
+    {
+      "path": "tests/conformance/conditions/main.rede",
+      "origin": "$app"
+    }
+  ],
+  "contexts": [
+    {
+      "id": "rede.console:Console Message",
+      "name": "Console Message",
+      "origin": "rede.console",
+      "description": "a String of text to show in the console",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "value": "",
+            "type": "String"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 193,
+            "length": 6,
+            "startLine": 4,
+            "startColumn": 22,
+            "endLine": 4,
+            "endColumn": 28
+          },
+          "typeLocation": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 193,
+            "length": 6,
+            "startLine": 4,
+            "startColumn": 22,
+            "endLine": 4,
+            "endColumn": 28
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "start": 172,
+        "length": 69,
+        "startLine": 4,
+        "startColumn": 1,
+        "endLine": 4,
+        "endColumn": 70
+      }
+    },
+    {
+      "id": "$app:Count",
+      "name": "Count",
+      "origin": "$app",
+      "description": "a Num left to count",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "Num",
+          "isPrimary": true,
+          "default": {
+            "value": "0",
+            "type": "Num"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 11,
+            "length": 3,
+            "startLine": 1,
+            "startColumn": 12,
+            "endLine": 1,
+            "endColumn": 15
+          },
+          "typeLocation": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 11,
+            "length": 3,
+            "startLine": 1,
+            "startColumn": 12,
+            "endLine": 1,
+            "endColumn": 15
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/conditions/main.rede",
+        "start": 0,
+        "length": 39,
+        "startLine": 1,
+        "startColumn": 1,
+        "endLine": 1,
+        "endColumn": 40
+      }
+    },
+    {
+      "id": "$app:Answer",
+      "name": "Answer",
+      "origin": "$app",
+      "description": "a String",
+      "fields": [
+        {
+          "name": "itself",
+          "type": "String",
+          "isPrimary": true,
+          "default": {
+            "value": "",
+            "type": "String"
+          },
+          "isDefaultExplicit": false,
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 52,
+            "length": 6,
+            "startLine": 2,
+            "startColumn": 13,
+            "endLine": 2,
+            "endColumn": 19
+          },
+          "typeLocation": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 52,
+            "length": 6,
+            "startLine": 2,
+            "startColumn": 13,
+            "endLine": 2,
+            "endColumn": 19
+          }
+        }
+      ],
+      "dependsOn": [],
+      "location": {
+        "path": "tests/conformance/conditions/main.rede",
+        "start": 40,
+        "length": 29,
+        "startLine": 2,
+        "startColumn": 1,
+        "endLine": 2,
+        "endColumn": 30
+      }
+    }
+  ],
+  "records": [],
+  "operations": [
+    {
+      "id": "rede.console:Write Console Message",
+      "name": "Write Console Message",
+      "origin": "rede.console",
+      "description": "writes a Console Message to the console",
+      "parameters": [
+        {
+          "name": "message",
+          "type": "rede.console:Console Message",
+          "location": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 417,
+            "length": 7,
+            "startLine": 7,
+            "startColumn": 79,
+            "endLine": 7,
+            "endColumn": 86
+          },
+          "typeLocation": {
+            "path": "tests/conformance/_capabilities/console/console.rede",
+            "start": 373,
+            "length": 15,
+            "startLine": 7,
+            "startColumn": 35,
+            "endLine": 7,
+            "endColumn": 50
+          }
+        }
+      ],
+      "qualifications": [],
+      "ordering": [],
+      "body": [],
+      "isExternal": true,
+      "dependsOn": [
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/_capabilities/console/console.rede",
+        "start": 339,
+        "length": 87,
+        "startLine": 7,
+        "startColumn": 1,
+        "endLine": 7,
+        "endColumn": 88
+      }
+    },
+    {
+      "id": "$app:Count Down",
+      "name": "Count Down",
+      "origin": "$app",
+      "description": "counts down a Count",
+      "parameters": [
+        {
+          "name": "count",
+          "type": "$app:Count",
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 118,
+            "length": 5,
+            "startLine": 4,
+            "startColumn": 48,
+            "endLine": 4,
+            "endColumn": 53
+          },
+          "typeLocation": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 99,
+            "length": 5,
+            "startLine": 4,
+            "startColumn": 29,
+            "endLine": 4,
+            "endColumn": 34
+          }
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "condition",
+          "negated": false,
+          "comparison": "greater",
+          "left": {
+            "kind": "read",
+            "value": {
+              "kind": "input",
+              "name": "count",
+              "type": "$app:Count",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 130,
+                "length": 5,
+                "startLine": 4,
+                "startColumn": 60,
+                "endLine": 4,
+                "endColumn": 65
+              }
+            },
+            "name": "itself",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 130,
+              "length": 5,
+              "startLine": 4,
+              "startColumn": 60,
+              "endLine": 4,
+              "endColumn": 65
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "0",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 138,
+              "length": 1,
+              "startLine": 4,
+              "startColumn": 68,
+              "endLine": 4,
+              "endColumn": 69
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 125,
+            "length": 14,
+            "startLine": 4,
+            "startColumn": 55,
+            "endLine": 4,
+            "endColumn": 69
+          }
+        }
+      ],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "convert",
+              "value": {
+                "kind": "read",
+                "value": {
+                  "kind": "input",
+                  "name": "count",
+                  "type": "$app:Count",
+                  "location": {
+                    "path": "tests/conformance/conditions/main.rede",
+                    "start": 154,
+                    "length": 5,
+                    "startLine": 5,
+                    "startColumn": 14,
+                    "endLine": 5,
+                    "endColumn": 19
+                  }
+                },
+                "name": "itself",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/conditions/main.rede",
+                  "start": 154,
+                  "length": 5,
+                  "startLine": 5,
+                  "startColumn": 14,
+                  "endLine": 5,
+                  "endColumn": 19
+                }
+              },
+              "type": "String",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 154,
+                "length": 24,
+                "startLine": 5,
+                "startColumn": 14,
+                "endLine": 5,
+                "endColumn": 38
+              }
+            },
+            "context": "rede.console:Console Message",
+            "type": "rede.console:Console Message",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 154,
+              "length": 24,
+              "startLine": 5,
+              "startColumn": 14,
+              "endLine": 5,
+              "endColumn": 38
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 145,
+            "length": 33,
+            "startLine": 5,
+            "startColumn": 5,
+            "endLine": 5,
+            "endColumn": 38
+          }
+        },
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "operator",
+            "operator": "subtract",
+            "left": {
+              "kind": "input",
+              "name": "count",
+              "type": "$app:Count",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 193,
+                "length": 5,
+                "startLine": 6,
+                "startColumn": 14,
+                "endLine": 6,
+                "endColumn": 19
+              }
+            },
+            "right": {
+              "kind": "literal",
+              "value": "1",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 201,
+                "length": 1,
+                "startLine": 6,
+                "startColumn": 22,
+                "endLine": 6,
+                "endColumn": 23
+              }
+            },
+            "type": "$app:Count",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 193,
+              "length": 9,
+              "startLine": 6,
+              "startColumn": 14,
+              "endLine": 6,
+              "endColumn": 23
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 184,
+            "length": 18,
+            "startLine": 6,
+            "startColumn": 5,
+            "endLine": 6,
+            "endColumn": 23
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Count",
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/conditions/main.rede",
+        "start": 71,
+        "length": 132,
+        "startLine": 4,
+        "startColumn": 1,
+        "endLine": 6,
+        "endColumn": 24
+      }
+    },
+    {
+      "id": "$app:Finish",
+      "name": "Finish",
+      "origin": "$app",
+      "description": "ends a Count",
+      "parameters": [
+        {
+          "name": "count",
+          "type": "$app:Count",
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 241,
+            "length": 5,
+            "startLine": 8,
+            "startColumn": 37,
+            "endLine": 8,
+            "endColumn": 42
+          },
+          "typeLocation": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 222,
+            "length": 5,
+            "startLine": 8,
+            "startColumn": 18,
+            "endLine": 8,
+            "endColumn": 23
+          }
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "condition",
+          "negated": false,
+          "comparison": "equal",
+          "left": {
+            "kind": "read",
+            "value": {
+              "kind": "input",
+              "name": "count",
+              "type": "$app:Count",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 253,
+                "length": 5,
+                "startLine": 8,
+                "startColumn": 49,
+                "endLine": 8,
+                "endColumn": 54
+              }
+            },
+            "name": "itself",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 253,
+              "length": 5,
+              "startLine": 8,
+              "startColumn": 49,
+              "endLine": 8,
+              "endColumn": 54
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "0",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 261,
+              "length": 1,
+              "startLine": 8,
+              "startColumn": 57,
+              "endLine": 8,
+              "endColumn": 58
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 248,
+            "length": 14,
+            "startLine": 8,
+            "startColumn": 44,
+            "endLine": 8,
+            "endColumn": 58
+          }
+        }
+      ],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "Done!",
+              "type": "String",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 277,
+                "length": 7,
+                "startLine": 9,
+                "startColumn": 14,
+                "endLine": 9,
+                "endColumn": 21
+              }
+            },
+            "context": "rede.console:Console Message",
+            "type": "rede.console:Console Message",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 277,
+              "length": 26,
+              "startLine": 9,
+              "startColumn": 14,
+              "endLine": 9,
+              "endColumn": 40
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 268,
+            "length": 35,
+            "startLine": 9,
+            "startColumn": 5,
+            "endLine": 9,
+            "endColumn": 40
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Count",
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/conditions/main.rede",
+        "start": 205,
+        "length": 99,
+        "startLine": 8,
+        "startColumn": 1,
+        "endLine": 9,
+        "endColumn": 41
+      }
+    },
+    {
+      "id": "$app:Fizz",
+      "name": "Fizz",
+      "origin": "$app",
+      "description": "a Count",
+      "parameters": [
+        {
+          "name": "count",
+          "type": "$app:Count",
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 364,
+            "length": 5,
+            "startLine": 12,
+            "startColumn": 30,
+            "endLine": 12,
+            "endColumn": 35
+          },
+          "typeLocation": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 345,
+            "length": 5,
+            "startLine": 12,
+            "startColumn": 11,
+            "endLine": 12,
+            "endColumn": 16
+          }
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "condition",
+          "negated": false,
+          "comparison": "equal",
+          "left": {
+            "kind": "read",
+            "value": {
+              "kind": "operator",
+              "operator": "remainder",
+              "left": {
+                "kind": "input",
+                "name": "count",
+                "type": "$app:Count",
+                "location": {
+                  "path": "tests/conformance/conditions/main.rede",
+                  "start": 376,
+                  "length": 5,
+                  "startLine": 12,
+                  "startColumn": 42,
+                  "endLine": 12,
+                  "endColumn": 47
+                }
+              },
+              "right": {
+                "kind": "literal",
+                "value": "3",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/conditions/main.rede",
+                  "start": 384,
+                  "length": 1,
+                  "startLine": 12,
+                  "startColumn": 50,
+                  "endLine": 12,
+                  "endColumn": 51
+                }
+              },
+              "type": "$app:Count",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 376,
+                "length": 9,
+                "startLine": 12,
+                "startColumn": 42,
+                "endLine": 12,
+                "endColumn": 51
+              }
+            },
+            "name": "itself",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 376,
+              "length": 9,
+              "startLine": 12,
+              "startColumn": 42,
+              "endLine": 12,
+              "endColumn": 51
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "0",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 388,
+              "length": 1,
+              "startLine": 12,
+              "startColumn": 54,
+              "endLine": 12,
+              "endColumn": 55
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 371,
+            "length": 18,
+            "startLine": 12,
+            "startColumn": 37,
+            "endLine": 12,
+            "endColumn": 55
+          }
+        },
+        {
+          "kind": "condition",
+          "negated": true,
+          "comparison": "equal",
+          "left": {
+            "kind": "read",
+            "value": {
+              "kind": "operator",
+              "operator": "remainder",
+              "left": {
+                "kind": "input",
+                "name": "count",
+                "type": "$app:Count",
+                "location": {
+                  "path": "tests/conformance/conditions/main.rede",
+                  "start": 400,
+                  "length": 5,
+                  "startLine": 12,
+                  "startColumn": 66,
+                  "endLine": 12,
+                  "endColumn": 71
+                }
+              },
+              "right": {
+                "kind": "literal",
+                "value": "5",
+                "type": "Num",
+                "location": {
+                  "path": "tests/conformance/conditions/main.rede",
+                  "start": 408,
+                  "length": 1,
+                  "startLine": 12,
+                  "startColumn": 74,
+                  "endLine": 12,
+                  "endColumn": 75
+                }
+              },
+              "type": "$app:Count",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 400,
+                "length": 9,
+                "startLine": 12,
+                "startColumn": 66,
+                "endLine": 12,
+                "endColumn": 75
+              }
+            },
+            "name": "itself",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 400,
+              "length": 9,
+              "startLine": 12,
+              "startColumn": 66,
+              "endLine": 12,
+              "endColumn": 75
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "0",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 412,
+              "length": 1,
+              "startLine": 12,
+              "startColumn": 78,
+              "endLine": 12,
+              "endColumn": 79
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 391,
+            "length": 22,
+            "startLine": 12,
+            "startColumn": 57,
+            "endLine": 12,
+            "endColumn": 79
+          }
+        }
+      ],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "Fizz",
+              "type": "String",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 428,
+                "length": 6,
+                "startLine": 13,
+                "startColumn": 14,
+                "endLine": 13,
+                "endColumn": 20
+              }
+            },
+            "context": "rede.console:Console Message",
+            "type": "rede.console:Console Message",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 428,
+              "length": 25,
+              "startLine": 13,
+              "startColumn": 14,
+              "endLine": 13,
+              "endColumn": 39
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 419,
+            "length": 34,
+            "startLine": 13,
+            "startColumn": 5,
+            "endLine": 13,
+            "endColumn": 39
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Count",
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/conditions/main.rede",
+        "start": 335,
+        "length": 119,
+        "startLine": 12,
+        "startColumn": 1,
+        "endLine": 13,
+        "endColumn": 40
+      }
+    },
+    {
+      "id": "$app:In Range",
+      "name": "In Range",
+      "origin": "$app",
+      "description": "a Count",
+      "parameters": [
+        {
+          "name": "count",
+          "type": "$app:Count",
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 489,
+            "length": 5,
+            "startLine": 15,
+            "startColumn": 34,
+            "endLine": 15,
+            "endColumn": 39
+          },
+          "typeLocation": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 470,
+            "length": 5,
+            "startLine": 15,
+            "startColumn": 15,
+            "endLine": 15,
+            "endColumn": 20
+          }
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "condition",
+          "negated": false,
+          "comparison": "greaterOrEqual",
+          "left": {
+            "kind": "read",
+            "value": {
+              "kind": "input",
+              "name": "count",
+              "type": "$app:Count",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 505,
+                "length": 5,
+                "startLine": 16,
+                "startColumn": 10,
+                "endLine": 16,
+                "endColumn": 15
+              }
+            },
+            "name": "itself",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 505,
+              "length": 5,
+              "startLine": 16,
+              "startColumn": 10,
+              "endLine": 16,
+              "endColumn": 15
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "1",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 514,
+              "length": 1,
+              "startLine": 16,
+              "startColumn": 19,
+              "endLine": 16,
+              "endColumn": 20
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 500,
+            "length": 15,
+            "startLine": 16,
+            "startColumn": 5,
+            "endLine": 16,
+            "endColumn": 20
+          }
+        },
+        {
+          "kind": "condition",
+          "negated": false,
+          "comparison": "lessOrEqual",
+          "left": {
+            "kind": "read",
+            "value": {
+              "kind": "input",
+              "name": "count",
+              "type": "$app:Count",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 526,
+                "length": 5,
+                "startLine": 17,
+                "startColumn": 10,
+                "endLine": 17,
+                "endColumn": 15
+              }
+            },
+            "name": "itself",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 526,
+              "length": 5,
+              "startLine": 17,
+              "startColumn": 10,
+              "endLine": 17,
+              "endColumn": 15
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "100",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 535,
+              "length": 3,
+              "startLine": 17,
+              "startColumn": 19,
+              "endLine": 17,
+              "endColumn": 22
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 521,
+            "length": 17,
+            "startLine": 17,
+            "startColumn": 5,
+            "endLine": 17,
+            "endColumn": 22
+          }
+        }
+      ],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "In range",
+              "type": "String",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 557,
+                "length": 10,
+                "startLine": 18,
+                "startColumn": 18,
+                "endLine": 18,
+                "endColumn": 28
+              }
+            },
+            "context": "rede.console:Console Message",
+            "type": "rede.console:Console Message",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 557,
+              "length": 29,
+              "startLine": 18,
+              "startColumn": 18,
+              "endLine": 18,
+              "endColumn": 47
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 548,
+            "length": 38,
+            "startLine": 18,
+            "startColumn": 9,
+            "endLine": 18,
+            "endColumn": 47
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Count",
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/conditions/main.rede",
+        "start": 456,
+        "length": 131,
+        "startLine": 15,
+        "startColumn": 1,
+        "endLine": 18,
+        "endColumn": 48
+      }
+    },
+    {
+      "id": "$app:Agree",
+      "name": "Agree",
+      "origin": "$app",
+      "description": "an Answer",
+      "parameters": [
+        {
+          "name": "answer",
+          "type": "$app:Answer",
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 621,
+            "length": 6,
+            "startLine": 20,
+            "startColumn": 33,
+            "endLine": 20,
+            "endColumn": 39
+          },
+          "typeLocation": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 601,
+            "length": 6,
+            "startLine": 20,
+            "startColumn": 13,
+            "endLine": 20,
+            "endColumn": 19
+          }
+        }
+      ],
+      "qualifications": [
+        {
+          "kind": "condition",
+          "negated": false,
+          "comparison": "equal",
+          "left": {
+            "kind": "read",
+            "value": {
+              "kind": "input",
+              "name": "answer",
+              "type": "$app:Answer",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 634,
+                "length": 6,
+                "startLine": 20,
+                "startColumn": 46,
+                "endLine": 20,
+                "endColumn": 52
+              }
+            },
+            "name": "itself",
+            "type": "String",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 634,
+              "length": 6,
+              "startLine": 20,
+              "startColumn": 46,
+              "endLine": 20,
+              "endColumn": 52
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "yes",
+            "type": "String",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 643,
+              "length": 5,
+              "startLine": 20,
+              "startColumn": 55,
+              "endLine": 20,
+              "endColumn": 60
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 629,
+            "length": 19,
+            "startLine": 20,
+            "startColumn": 41,
+            "endLine": 20,
+            "endColumn": 60
+          }
+        }
+      ],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "Good!",
+              "type": "String",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 663,
+                "length": 7,
+                "startLine": 21,
+                "startColumn": 14,
+                "endLine": 21,
+                "endColumn": 21
+              }
+            },
+            "context": "rede.console:Console Message",
+            "type": "rede.console:Console Message",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 663,
+              "length": 26,
+              "startLine": 21,
+              "startColumn": 14,
+              "endLine": 21,
+              "endColumn": 40
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 654,
+            "length": 35,
+            "startLine": 21,
+            "startColumn": 5,
+            "endLine": 21,
+            "endColumn": 40
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Answer",
+        "rede.console:Console Message"
+      ],
+      "location": {
+        "path": "tests/conformance/conditions/main.rede",
+        "start": 589,
+        "length": 101,
+        "startLine": 20,
+        "startColumn": 1,
+        "endLine": 21,
+        "endColumn": 41
+      }
+    },
+    {
+      "id": "$app:Start",
+      "name": "Start",
+      "origin": "$app",
+      "description": "",
+      "parameters": [],
+      "qualifications": [
+        {
+          "kind": "whenInitialized",
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 756,
+            "length": 16,
+            "startLine": 24,
+            "startColumn": 20,
+            "endLine": 24,
+            "endColumn": 36
+          }
+        },
+        {
+          "kind": "condition",
+          "negated": false,
+          "comparison": "less",
+          "left": {
+            "kind": "literal",
+            "value": "1",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 779,
+              "length": 1,
+              "startLine": 24,
+              "startColumn": 43,
+              "endLine": 24,
+              "endColumn": 44
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "2",
+            "type": "Num",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 783,
+              "length": 1,
+              "startLine": 24,
+              "startColumn": 47,
+              "endLine": 24,
+              "endColumn": 48
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 774,
+            "length": 10,
+            "startLine": 24,
+            "startColumn": 38,
+            "endLine": 24,
+            "endColumn": 48
+          }
+        }
+      ],
+      "ordering": [],
+      "body": [
+        {
+          "kind": "evaluate",
+          "target": {
+            "kind": "as",
+            "value": {
+              "kind": "literal",
+              "value": "10",
+              "type": "Num",
+              "location": {
+                "path": "tests/conformance/conditions/main.rede",
+                "start": 799,
+                "length": 2,
+                "startLine": 25,
+                "startColumn": 14,
+                "endLine": 25,
+                "endColumn": 16
+              }
+            },
+            "context": "$app:Count",
+            "type": "$app:Count",
+            "location": {
+              "path": "tests/conformance/conditions/main.rede",
+              "start": 799,
+              "length": 11,
+              "startLine": 25,
+              "startColumn": 14,
+              "endLine": 25,
+              "endColumn": 25
+            }
+          },
+          "location": {
+            "path": "tests/conformance/conditions/main.rede",
+            "start": 790,
+            "length": 20,
+            "startLine": 25,
+            "startColumn": 5,
+            "endLine": 25,
+            "endColumn": 25
+          }
+        }
+      ],
+      "isExternal": false,
+      "dependsOn": [
+        "$app:Count"
+      ],
+      "location": {
+        "path": "tests/conformance/conditions/main.rede",
+        "start": 737,
+        "length": 74,
+        "startLine": 24,
+        "startColumn": 1,
+        "endLine": 25,
+        "endColumn": 26
+      }
+    }
+  ]
+}
