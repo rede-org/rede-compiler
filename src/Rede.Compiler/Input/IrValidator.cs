@@ -228,7 +228,7 @@ internal sealed class IrValidator
     {
         if (statement is not IrEvaluateStatement evaluate)
         {
-            Report(DiagnosticCodes.UnsupportedConstruct, "This statement can't be compiled yet; only 'evaluate' is supported.", statement.Location, operation.Id);
+            Report(DiagnosticCodes.UnsupportedConstruct, "This kind of statement can't be compiled yet.", statement.Location, operation.Id);
             return;
         }
 
@@ -260,6 +260,9 @@ internal sealed class IrValidator
             case IrInput input:
                 return ValidateInput(input, operation);
 
+            case IrRead read:
+                return ValidateRead(read, operation);
+
             case IrAs asExpression:
                 return ValidateAs(asExpression, operation);
 
@@ -268,7 +271,7 @@ internal sealed class IrValidator
                 return null;
 
             default:
-                Report(DiagnosticCodes.UnsupportedConstruct, "This expression can't be compiled yet; only literals, input contexts and 'as' are supported.", expression.Location, symbol);
+                Report(DiagnosticCodes.UnsupportedConstruct, "This kind of expression can't be compiled yet.", expression.Location, symbol);
                 return null;
         }
     }
@@ -292,11 +295,33 @@ internal sealed class IrValidator
         return _contexts.ContainsKey(parameter.Type) ? parameter.Type : null;
     }
 
+    private string? ValidateRead(IrRead read, IrOperation operation)
+    {
+        if (ValidateExpression(read.Value, operation) is not { } valueType)
+        {
+            return null;
+        }
+
+        if (FindType(valueType) is not { } type)
+        {
+            Report(DiagnosticCodes.InvalidProgram, $"Only contexts and records have data to read, but this is {valueType}.", read.Location, operation.Id);
+            return null;
+        }
+
+        if (type.Fields.FirstOrDefault(field => field.Name == read.Name) is not { } field)
+        {
+            Report(DiagnosticCodes.UnresolvedReference, $"'{type.Id}' has no data named '{read.Name}'.", read.Location, operation.Id);
+            return null;
+        }
+
+        return CheckStatedType(read, field.Type, operation);
+    }
+
     private string? ValidateAs(IrAs asExpression, IrOperation operation)
     {
         var symbol = operation.Id;
         var valueType = ValidateExpression(asExpression.Value, operation);
-        if (!_contexts.TryGetValue(asExpression.Context, out var type) && !_records.TryGetValue(asExpression.Context, out type))
+        if (FindType(asExpression.Context) is not { } type)
         {
             Report(DiagnosticCodes.UnresolvedReference, $"'as' names '{asExpression.Context}', which is not a context or record.", asExpression.Location, symbol);
             return null;
@@ -318,6 +343,21 @@ internal sealed class IrValidator
         return type.Id;
     }
 
+    /// <summary>Checks the type that the IR states for an expression against the one it has, and returns it if they agree.</summary>
+    private string? CheckStatedType(IrExpression expression, string type, IrOperation operation)
+    {
+        if (expression.Type == type)
+        {
+            return type;
+        }
+
+        Report(DiagnosticCodes.InvalidProgram, $"The IR gives this value the type '{expression.Type}', but its type is {type}.", expression.Location, operation.Id);
+        return null;
+    }
+
+    /// <summary>The context or record with the given id, or null.</summary>
+    private IrDataType? FindType(string id) => _contexts.GetValueOrDefault(id) ?? _records.GetValueOrDefault(id);
+
     private bool ValidateLiteral(IrLiteral literal, string expectedType, string symbol)
     {
         var problem = !BuiltInTypes.IsBuiltIn(literal.Type) ? $"'{literal.Type}' is not a built-in type."
@@ -331,7 +371,6 @@ internal sealed class IrValidator
 
         return problem is null;
     }
-
 
     private void ReportDuplicate(string id, IrLocation? location) =>
         Report(DiagnosticCodes.DuplicateSymbol, $"Symbol '{id}' is declared more than once.", location, id);

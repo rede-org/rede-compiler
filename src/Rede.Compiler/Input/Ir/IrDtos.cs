@@ -103,6 +103,7 @@ internal sealed record IrEvaluateStatement : IrStatement
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind", IgnoreUnrecognizedTypeDiscriminators = true)]
 [JsonDerivedType(typeof(IrLiteral), "literal")]
 [JsonDerivedType(typeof(IrInput), "input")]
+[JsonDerivedType(typeof(IrRead), "read")]
 [JsonDerivedType(typeof(IrAs), "as")]
 [JsonDerivedType(typeof(IrOperable), "operable")]
 [JsonDerivedType(typeof(IrErrorExpression), "error")]
@@ -120,6 +121,16 @@ internal sealed record IrLiteral : IrExpression
 /// <summary>A context the operation was given, named by the operation's own parameter. Its type is the parameter's.</summary>
 internal sealed record IrInput : IrExpression
 {
+    public required string Name { get; init; }
+}
+
+/// <summary>
+/// One of the data of a context or record, named by its field: <c>itself</c> is the primary value. The IR has one wherever
+/// a context or record stands for its primary value.
+/// </summary>
+internal sealed record IrRead : IrExpression
+{
+    public required IrExpression Value { get; init; }
     public required string Name { get; init; }
 }
 

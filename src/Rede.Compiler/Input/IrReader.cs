@@ -128,6 +128,7 @@ internal static class IrReader
 
     private static bool HasNullItem(IrExpression expression) => expression switch
     {
+        IrRead read => HasNullItem(read.Value),
         IrAs asExpression => HasNullItem(asExpression.Value),
         IrOperable operable => operable.Contexts.Any(context => context is null || HasNullItem(context)),
         _ => false,

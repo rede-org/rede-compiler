@@ -1,0 +1,47 @@
+redebc 0 (IR 1, language 0.2)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
+  field itself : String (primary) = ""
+context $app:Segment  ; tests/conformance/reading-data/main.rede(2,1)
+  field start : $app:Point = default instance
+  field finish : $app:Point = default instance
+context $app:Visitor  ; tests/conformance/reading-data/main.rede(3,1)
+  field first name : String = ""
+  field visits : Num = 0
+context $app:Score  ; tests/conformance/reading-data/main.rede(4,1)
+  field itself : Num (primary) = 0
+context $app:High Score  ; tests/conformance/reading-data/main.rede(5,1)
+  field itself : Num (primary) = 0
+  field player : String = ""
+record $app:Point  ; tests/conformance/reading-data/main.rede(1,1)
+  field x : Num = 0
+  field y : Num = 0
+operation $app:Keep Best  ; tests/conformance/reading-data/main.rede(17,1)
+  parameter score : $app:Score
+  body
+    0000  input score                           ; tests/conformance/reading-data/main.rede(18,14)
+    0001  read itself                           ; tests/conformance/reading-data/main.rede(18,14)
+    0002  as $app:High Score                    ; tests/conformance/reading-data/main.rede(18,14)
+    0003  evaluate                              ; tests/conformance/reading-data/main.rede(18,5)
+operation $app:Show Segment  ; tests/conformance/reading-data/main.rede(8,1)
+  parameter segment : $app:Segment
+  body
+    0000  input segment                         ; tests/conformance/reading-data/main.rede(9,14)
+    0001  read start                            ; tests/conformance/reading-data/main.rede(9,14)
+    0002  read x                                ; tests/conformance/reading-data/main.rede(9,14)
+    0003  as $app:Score                         ; tests/conformance/reading-data/main.rede(9,14)
+    0004  evaluate                              ; tests/conformance/reading-data/main.rede(9,5)
+    0005  input segment                         ; tests/conformance/reading-data/main.rede(10,14)
+    0006  read finish                           ; tests/conformance/reading-data/main.rede(10,14)
+    0007  read y                                ; tests/conformance/reading-data/main.rede(10,14)
+    0008  as $app:Score                         ; tests/conformance/reading-data/main.rede(10,14)
+    0009  evaluate                              ; tests/conformance/reading-data/main.rede(10,5)
+operation rede.console:Write Console Message (external)  ; tests/conformance/_capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
+operation $app:Greet  ; tests/conformance/reading-data/main.rede(13,1)
+  parameter visitor : $app:Visitor
+  body
+    0000  input visitor                         ; tests/conformance/reading-data/main.rede(14,14)
+    0001  read first name                       ; tests/conformance/reading-data/main.rede(14,14)
+    0002  as rede.console:Console Message       ; tests/conformance/reading-data/main.rede(14,14)
+    0003  evaluate                              ; tests/conformance/reading-data/main.rede(14,5)

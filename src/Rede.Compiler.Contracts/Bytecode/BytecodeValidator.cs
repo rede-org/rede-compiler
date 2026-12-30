@@ -238,6 +238,28 @@ public static class BytecodeValidator
                     stack.Push(parameter.Type);
                     break;
 
+                case ReadInstruction read:
+                    if (!stack.TryPop(out var readType))
+                    {
+                        problems.Add($"{at}: 'read' needs a context or record instance on the stack.");
+                        return;
+                    }
+
+                    if (!types.TryGetValue(readType, out var readFrom))
+                    {
+                        problems.Add($"{at}: 'read' received {readType}, which has no data.");
+                        return;
+                    }
+
+                    if (readFrom.Fields.FirstOrDefault(field => field.Name == read.Name) is not { } readField)
+                    {
+                        problems.Add($"{at}: 'read' names '{read.Name}', which '{readFrom.Id}' doesn't have.");
+                        return;
+                    }
+
+                    stack.Push(readField.Type);
+                    break;
+
                 case AsInstruction asInstruction:
                     if (!types.TryGetValue(asInstruction.Context, out var created))
                     {

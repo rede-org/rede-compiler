@@ -131,6 +131,11 @@ internal sealed class Lowerer
                 Emit(new InputInstruction { Name = input.Name }, input.Location, body, locations);
                 break;
 
+            case IrRead read:
+                LowerExpression(read.Value, body, locations);
+                Emit(new ReadInstruction { Name = read.Name }, read.Location, body, locations);
+                break;
+
             case IrAs asExpression:
                 LowerExpression(asExpression.Value, body, locations);
                 Emit(new AsInstruction { Context = asExpression.Context }, asExpression.Location, body, locations);

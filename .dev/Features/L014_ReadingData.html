@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L014: Reading data (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L014 · Reading data</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0. Needs language 0.2 in Rede source.</p>
+  <p class="small">Builds on: <a href="L001_ContextsAndRecords.html">L001 · Contexts and records</a> and <a href="L003_Evaluate.html">L003 · Evaluate, literals and <code>as</code></a>. Language rules: S-DATA-1 and S-DATA-3 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>An operation's logic can use the data inside a context or record, by name. Each step into the data is one instruction, <code>read</code>.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+<pre><code>Point :: Num, Num : record x, y.
+Segment :: from one Point to another Point : context start, finish.
+Score :: a Num of points : context.
+High Score :: the best result as a Num, and a String for whose it is : context itself, player.
+
+Show Segment :: takes the start of a Segment : operation &lt;segment&gt;?
+    evaluate segment(start)(x) as Score.
+
+Keep Best :: keeps a Score : operation &lt;score&gt;?
+    evaluate score as High Score.</code></pre>
+  <p><code>segment(start)(x) as Score</code> becomes:</p>
+<pre><code>0000  input segment
+0001  read start
+0002  read x
+0003  as $app:Score</code></pre>
+  <p>In <code>score as High Score</code>, a number is needed, so <code>score</code> stands for its primary value. Rede.Language has already made that a read, of the data called <code>itself</code>:</p>
+<pre><code>0000  input score
+0001  read itself
+0002  as $app:High Score</code></pre>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
+    <tr><td>The type has no data of that name</td><td class="tight"><code>RC0005</code></td><td>'$app:Segment' has no data named 'middle'.</td></tr>
+    <tr><td>The value isn't a context or record</td><td class="tight"><code>RC0007</code></td><td>Only contexts and records have data to read, but this is Num.</td></tr>
+    <tr><td>The IR states another type than the data has</td><td class="tight"><code>RC0007</code></td><td>The IR gives this value the type 'Num', but its type is String.</td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> a <code>read</code> holds the value that is read from and the name of the data. Reads inside each other are lowered from the inside out.</p>
+  <p><b>The type comes from the declaration.</b> The compiler looks the data up, and checks that the IR states the same type. The instruction carries only the name.</p>
+  <p><b>A runtime</b> gives the data as it is at that moment. A record that is read is a copy, so changing the original afterwards doesn't change what was read. A runtime can avoid the copying where a program can't tell.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Checking it</td><td><code>ValidateRead</code> and <code>CheckStatedType</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing it</td><td><code>LowerExpression</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The instruction</td><td><code>ReadInstruction</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeInstruction.cs</code></td></tr>
+    <tr><td>The final check</td><td><code>ValidateBody</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>ReadingDataTests</code>): Rede.Language's <code>reading-data</code> conformance case matches saved bytecode and a saved listing.</li>
+    <li><b>Refusals</b> (<code>ReadingDataTests</code>): each problem in the table above, and evaluating a record that was read.</li>
+    <li><b>The final check</b> (<code>ReadingDataTests</code>): a read without a value, of a plain value, and of data that doesn't exist.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>One thing is read at a time.</b> The language has no way to read several.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>Each step is an instruction of its own.</b> It works on any value on the stack, and not only on inputs.</li>
+    <li><b>Data is named, not numbered,</b> for the same reasons as inputs (<a href="L003_Evaluate.html">L003</a>).</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

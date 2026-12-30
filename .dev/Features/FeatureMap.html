@@ -39,7 +39,7 @@
       <text class="mid title" x="672" y="138">Check, write</text><text class="mid dim" x="672" y="157">C003</text>
 
       <rect class="eval" x="340" y="62" width="245" height="28" rx="6"/>
-      <text class="mid" x="462" y="81">L001–L008 language support</text>
+      <text class="mid" x="462" y="81">L001–L014 language support</text>
       <path class="line" d="M392 90V110M532 90V110"/>
       <rect class="box" x="480" y="198" width="245" height="28" rx="6"/>
       <text class="mid" x="602" y="217">C004 Debug information</text>
@@ -72,6 +72,7 @@
     <tr><td>Input contexts: a parameter's name in <code>evaluate</code></td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L003_Evaluate.html">L003</a></td></tr>
     <tr><td><code>Num</code> values in statements, and decimals anywhere</td><td><span class="chip yes">yes</span> since 0.2</td><td><span class="chip yes">yes</span></td><td class="id"><a href="L008_NumValues.html">L008</a></td></tr>
     <tr><td><code>as</code> with a record</td><td><span class="chip yes">yes</span> since 0.2</td><td><span class="chip yes">yes</span></td><td class="id"><a href="L008_NumValues.html">L008</a></td></tr>
+    <tr><td>Reading data: <code>segment(start)(x)</code></td><td><span class="chip yes">yes</span> since 0.2</td><td><span class="chip yes">yes</span></td><td class="id"><a href="L014_ReadingData.html">L014</a></td></tr>
     <tr><td>Capabilities and external operations</td><td><span class="chip yes">yes</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L004_Capabilities.html">L004</a></td></tr>
     <tr><td>Ordering an operation before or after another</td><td><span class="chip part">provisional</span></td><td><span class="chip yes">yes</span></td><td class="id"><a href="L005_OperationOrdering.html">L005</a></td></tr>
     <tr><td>Operation conditions other than <code>when initialized</code></td><td><span class="chip">no</span></td><td><span class="chip">refused</span> <code>RC0006</code></td><td>none yet</td></tr>
@@ -90,6 +91,7 @@
     <tr><td class="id"><a href="L005_OperationOrdering.html">L005</a></td><td>Operation ordering</td><td><span class="chip yes">implemented</span></td><td>The compiler puts operations in one fixed order, by a hash of their ids, so every runtime performs them alike. Orders that a program states are carried too, though Rede source can't state one yet.</td></tr>
     <tr><td class="id"><a href="L007_SeveralContexts.html">L007</a></td><td>Evaluating several contexts together</td><td><span class="chip yes">implemented</span></td><td><code>evaluate &lt;a, b&gt;</code>, for operations that require more than one context. The runtime has to support it too.</td></tr>
     <tr><td class="id"><a href="L008_NumValues.html">L008</a></td><td><code>Num</code> values in statements</td><td><span class="chip yes">implemented</span></td><td>Exact numbers of any size, with decimals, and records made with <code>as</code>. The runtime needs a number type without a limit.</td></tr>
+    <tr><td class="id"><a href="L014_ReadingData.html">L014</a></td><td>Reading data</td><td><span class="chip yes">implemented</span></td><td>The data inside contexts and records, read by name, one step at a time.</td></tr>
   </table></div>
 </section>
 
