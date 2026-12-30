@@ -131,6 +131,7 @@ internal static class IrReader
         IrRead read => HasNullItem(read.Value),
         IrOperator operation => HasNullItem(operation.Left) || HasNullItem(operation.Right),
         IrNegative negative => HasNullItem(negative.Value),
+        IrConvert convert => HasNullItem(convert.Value),
         IrAs asExpression => HasNullItem(asExpression.Value),
         IrOperable operable => operable.Contexts.Any(context => context is null || HasNullItem(context)),
         _ => false,

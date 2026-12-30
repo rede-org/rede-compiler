@@ -269,6 +269,9 @@ internal sealed class IrValidator
             case IrNegative negative:
                 return ValidateNegative(negative, operation);
 
+            case IrConvert convert:
+                return ValidateConvert(convert, operation);
+
             case IrAs asExpression:
                 return ValidateAs(asExpression, operation);
 
@@ -367,6 +370,22 @@ internal sealed class IrValidator
         }
 
         return CheckStatedType(negative, type, operation);
+    }
+
+    private string? ValidateConvert(IrConvert convert, IrOperation operation)
+    {
+        if (ValidateExpression(convert.Value, operation) is not { } type)
+        {
+            return null;
+        }
+
+        if (type != BuiltInTypes.Num || convert.Type != BuiltInTypes.String)
+        {
+            Report(DiagnosticCodes.UnsupportedConstruct, $"Converting {type} to {convert.Type} can't be compiled yet; only a Num can be converted, to a String.", convert.Location, operation.Id);
+            return null;
+        }
+
+        return convert.Type;
     }
 
     /// <summary>Whether a type is the built-in one given, or a context or record whose primary value has that type.</summary>

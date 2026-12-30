@@ -106,6 +106,7 @@ internal sealed record IrEvaluateStatement : IrStatement
 [JsonDerivedType(typeof(IrRead), "read")]
 [JsonDerivedType(typeof(IrOperator), "operator")]
 [JsonDerivedType(typeof(IrNegative), "negative")]
+[JsonDerivedType(typeof(IrConvert), "convert")]
 [JsonDerivedType(typeof(IrAs), "as")]
 [JsonDerivedType(typeof(IrOperable), "operable")]
 [JsonDerivedType(typeof(IrErrorExpression), "error")]
@@ -149,6 +150,12 @@ internal sealed record IrOperator : IrExpression
 
 /// <summary>The negative of a value, whose type it keeps as <see cref="IrOperator"/> does.</summary>
 internal sealed record IrNegative : IrExpression
+{
+    public required IrExpression Value { get; init; }
+}
+
+/// <summary>A Num as the text it is written as. The type is what it is converted to, which can only be String so far.</summary>
+internal sealed record IrConvert : IrExpression
 {
     public required IrExpression Value { get; init; }
 }

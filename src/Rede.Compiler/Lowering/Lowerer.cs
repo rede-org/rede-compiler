@@ -147,6 +147,11 @@ internal sealed class Lowerer
                 Emit(new NegativeInstruction { Type = negative.Type }, negative.Location, body, locations);
                 break;
 
+            case IrConvert convert:
+                LowerExpression(convert.Value, body, locations);
+                Emit(new ConvertInstruction { Type = convert.Type }, convert.Location, body, locations);
+                break;
+
             case IrAs asExpression:
                 LowerExpression(asExpression.Value, body, locations);
                 Emit(new AsInstruction { Context = asExpression.Context }, asExpression.Location, body, locations);
