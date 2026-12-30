@@ -18,7 +18,7 @@ What Rede.Compiler produces and target runtimes consume. Runtimes (such as Rede.
 | `format` | Always `"redebc"`. |
 | `bytecodeVersion` | The format version (`0`). Readers must refuse versions they don't know. |
 | `irVersion` | The IR version the module was compiled from. |
-| `languageVersion` | The Rede language version the program was analyzed against, with three parts, such as `0.2.0`. It is the one in the IR. Older IR and bytecode can have two parts, which mean the same version with `.0` added, so readers must treat `0.2` and `0.2.0` as equal. |
+| `languageVersion` | The Rede language version the program was analyzed against, with three parts, such as `0.2.0`. It is the one in the IR. Readers compare it as exact text. |
 | `capabilities` | `{ id, version }` for each capability the program uses. |
 | `types` | Context and record types, in IR order (contexts first). |
 | `operations` | Operations, in the order in which a runtime performs those that occur for the same reason. See [Order of operations](#order-of-operations). |

@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Rede.Compiler.Compilation;
 using Rede.Compiler.Tests.Support;
 
@@ -11,18 +10,12 @@ public sealed class LanguageVersionTests
     [Fact]
     public void The_program_that_0_2_0_was_planned_around_matches_its_golden_files() => Fixtures.AssertConformance("order-total");
 
-    /// <summary>IR from before language versions had three parts stays valid.</summary>
-    [Theory]
-    [InlineData("0.2")]
-    [InlineData("0.2.0")]
-    public void The_bytecode_has_the_language_version_of_the_ir(string version)
+    [Fact]
+    public void The_bytecode_has_the_language_version_of_the_ir()
     {
-        var ir = JsonNode.Parse(Fixtures.ConformanceIr("order-total"))!;
-        ir["languageVersion"] = version;
-
-        var result = RedeCompiler.Compile(ir.ToJsonString());
+        var result = RedeCompiler.Compile(Fixtures.ConformanceIr("order-total"));
 
         Assert.Empty(result.Diagnostics);
-        Assert.Equal(version, result.Module!.LanguageVersion);
+        Assert.Equal("0.2.0", result.Module!.LanguageVersion);
     }
 }
