@@ -13,6 +13,7 @@ namespace Rede.Compiler.Contracts.Bytecode;
 [JsonDerivedType(typeof(OperatorInstruction), "operator")]
 [JsonDerivedType(typeof(NegativeInstruction), "negative")]
 [JsonDerivedType(typeof(ConvertInstruction), "convert")]
+[JsonDerivedType(typeof(TextInstruction), "text")]
 [JsonDerivedType(typeof(AsInstruction), "as")]
 [JsonDerivedType(typeof(EvaluateInstruction), "evaluate")]
 [JsonDerivedType(typeof(EvaluateTogetherInstruction), "evaluateTogether")]
@@ -45,7 +46,7 @@ public sealed record ReadInstruction : BytecodeInstruction
 }
 
 /// <summary>
-/// <c>a + b</c> and the other operators (S-NUM-2, S-NUM-3): pops the right value and then the left, and pushes the result.
+/// <c>a + b</c> and the other operators (S-NUM-2, S-NUM-3, S-TEXT-1): pops the right value and then the left, and pushes the result.
 /// If the left value is a context or record, the operator works on its primary value, and the result is a new instance
 /// with that result as its primary value and copies of the left value's other data. Neither value changes.
 /// Stack: …, left, right → …, result.
@@ -68,10 +69,14 @@ public static class BytecodeOperators
     public const string Divide = "divide";
     public const string Remainder = "remainder";
 
+    /// <summary><c>+</c> on text (S-TEXT-1): the left text and then the right.</summary>
+    public const string Join = "join";
+
     /// <summary>The built-in type an operator works on, or null if there is no such operator.</summary>
     public static string? OperandType(string name) => name switch
     {
         Add or Subtract or Multiply or Divide or Remainder => BuiltInTypes.Num,
+        Join => BuiltInTypes.String,
         _ => null,
     };
 }
@@ -94,6 +99,16 @@ public sealed record ConvertInstruction : BytecodeInstruction
 {
     /// <summary>What the value is converted to: <c>String</c>, the only possibility so far.</summary>
     public required string Type { get; init; }
+}
+
+/// <summary>
+/// <c>"a \(b) c"</c> (S-TEXT-1): pops <see cref="Count"/> Strings and pushes them joined, in the order they were pushed.
+/// Stack: …, part 1, …, part n → …, text.
+/// </summary>
+public sealed record TextInstruction : BytecodeInstruction
+{
+    /// <summary>How many parts the text has: at least 1.</summary>
+    public required int Count { get; init; }
 }
 
 /// <summary>

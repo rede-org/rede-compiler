@@ -317,6 +317,30 @@ public static class BytecodeValidator
                     stack.Push(convert.Type);
                     break;
 
+                case TextInstruction text:
+                    if (text.Count < 1)
+                    {
+                        problems.Add($"{at}: 'text' needs a count of at least 1, not {text.Count.ToString(CultureInfo.InvariantCulture)}.");
+                        return;
+                    }
+
+                    for (var remaining = text.Count; remaining > 0; remaining--)
+                    {
+                        if (!stack.TryPop(out var partType))
+                        {
+                            problems.Add($"{at}: 'text' needs {text.Count.ToString(CultureInfo.InvariantCulture)} values on the stack.");
+                            return;
+                        }
+
+                        if (partType != BuiltInTypes.String)
+                        {
+                            problems.Add($"{at}: 'text' received {partType}, but every part must be a String.");
+                        }
+                    }
+
+                    stack.Push(BuiltInTypes.String);
+                    break;
+
                 case AsInstruction asInstruction:
                     if (!types.TryGetValue(asInstruction.Context, out var created))
                     {

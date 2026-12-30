@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L017: Text with values (implemented)</title>
+<link rel="stylesheet" href="features.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>L017 · Text with values</h1>
+  <p>Stage: <b>implemented</b>, for IR version 1 and bytecode version 0. Needs language 0.2 in Rede source.</p>
+  <p class="small">Builds on: <a href="L013_Arithmetic.html">L013 · Arithmetic</a> and <a href="L018_Converting.html">L018 · Converting with <code>to</code></a>. Language rules: S-TEXT-1 in the <a href="https://github.com/rede-org/rede-language/blob/main/.dev/Language/Semantics.md">Execution Semantics</a>. Back to the <a href="FeatureMap.html">feature map</a>.</p>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>A text can have values inside it, and <code>+</code> joins two texts. The first compiles to an instruction of its own, <code>text</code>, and the second to the <code>operator</code> instruction that arithmetic uses.</p>
+</section>
+
+<section id="behaviour">
+  <h2>Behaviour</h2>
+<pre><code>Visitor :: a String and a Num : context first name, visits.
+
+Greet :: greets a Visitor : operation &lt;visitor&gt;?
+    evaluate "Hello \(visitor (first name)), visit \(visitor (visits) + 1)!" as Console Message.</code></pre>
+  <p>The text has five parts, and the number among them is converted (<a href="L018_Converting.html">L018</a>):</p>
+<pre><code>0000  push String "Hello "
+0001  input visitor
+0002  read first name
+0003  push String ", visit "
+0004  input visitor
+0005  read visits
+0006  push Num 1
+0007  add Num
+0008  convert to String
+0009  push String "!"
+0010  text of 5
+0011  as rede.console:Console Message</code></pre>
+  <h3>Joining</h3>
+  <p><code>a + b</code> on text is the operator <code>join</code>. It follows the same rules as arithmetic (<a href="L013_Arithmetic.html">L013</a>): the right side is a <code>String</code>, and the left side is a <code>String</code> or a context or record that is itself one. <code>message + "!"</code> is a new <code>Console Message</code>.</p>
+  <h3>What is refused</h3>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Code</th><th>Message</th></tr>
+    <tr><td>A part of a text isn't a String</td><td class="tight"><code>RC0007</code></td><td>Every part of a text must be a String, but this is Num.</td></tr>
+    <tr><td>A text has no parts</td><td class="tight"><code>RC0007</code></td><td>Text made of parts needs at least one.</td></tr>
+    <tr><td>A side of join isn't text</td><td class="tight"><code>RC0007</code></td><td>'join' needs a String on its right side, but this is Num.</td></tr>
+  </table></div>
+</section>
+
+<section id="how-it-works">
+  <h2>How it works</h2>
+  <p><b>In the IR,</b> a <code>text</code> lists its parts in order, and each is a <code>String</code>. Rede.Language has already added the conversions.</p>
+  <p><b>Lowering</b> writes each part and then one <code>text</code> with their number.</p>
+  <p><b>A runtime</b> takes that many texts from the stack and joins them in the order they were pushed, without anything between them. The result is a text of its own, so a later change to a value doesn't change it.</p>
+</section>
+
+<section id="record">
+  <h2>Record</h2>
+  <h3>Where it lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Code</th></tr>
+    <tr><td>Checking them</td><td><code>ValidateText</code> and <code>ValidateOperator</code> in <code>src/Rede.Compiler/Input/IrValidator.cs</code></td></tr>
+    <tr><td>Writing them</td><td><code>LowerExpression</code> in <code>src/Rede.Compiler/Lowering/Lowerer.cs</code></td></tr>
+    <tr><td>The instructions</td><td><code>TextInstruction</code>, and <code>Join</code> in <code>BytecodeOperators</code>, in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeInstruction.cs</code></td></tr>
+    <tr><td>The final check</td><td><code>ValidateBody</code> in <code>src/Rede.Compiler.Contracts/Bytecode/BytecodeValidator.cs</code></td></tr>
+  </table></div>
+  <h3>How it is tested</h3>
+  <ul>
+    <li><b>The result</b> (<code>TextWithValuesTests</code>): Rede.Language's <code>text-with-values</code> conformance case matches saved bytecode and a saved listing.</li>
+    <li><b>Refusals</b> (<code>TextWithValuesTests</code>): each problem in the table above, arithmetic on text, and a <code>null</code> part.</li>
+    <li><b>The final check</b> (<code>TextWithValuesTests</code>): a wrong count, missing parts, and a part that isn't text.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li><b>A text of one part still has a <code>text</code> instruction.</b> It changes nothing, and the bytecode shows what the source says.</li>
+  </ul>
+  <h3>Decisions</h3>
+  <ul>
+    <li><b>A text is one instruction, not a chain of joins.</b> A translator can write it as its target's own text with values, and a runtime can join all parts at once.</li>
+    <li><b><code>join</code> has a name of its own.</b> The bytecode never leaves a reader to find out whether <code>+</code> means numbers or text.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

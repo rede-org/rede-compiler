@@ -89,6 +89,9 @@ internal static class TestProgram
 
     public static JsonObject Convert(JsonNode value, string type = "String") => Expression("convert", type, ("value", value));
 
+    /// <summary>Text made of parts.</summary>
+    public static JsonObject Parts(params JsonNode?[] parts) => Expression("text", "String", ("parts", new JsonArray(parts)));
+
     public static JsonObject Evaluate(JsonNode target) => new() { ["kind"] = "evaluate", ["target"] = target };
 
     public static JsonObject Expression(string kind, string type, params (string Name, JsonNode? Value)[] properties)
