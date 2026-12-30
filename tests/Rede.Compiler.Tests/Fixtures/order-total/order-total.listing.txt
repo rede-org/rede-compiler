@@ -1,0 +1,39 @@
+redebc 0 (IR 1, language 0.2.0)
+capability rede.console@0.1.0
+context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
+  field itself : String (primary) = ""
+context $app:Order  ; tests/conformance/order-total/main.rede(1,1)
+  field quantity : Num = 0
+  field price : Num = 0
+  field total : Num = 0
+operation $app:Total Order  ; tests/conformance/order-total/main.rede(4,1)
+  parameter order : $app:Order
+  body
+    0000  input order                           ; tests/conformance/order-total/main.rede(5,21)
+    0001  read quantity                         ; tests/conformance/order-total/main.rede(5,21)
+    0002  input order                           ; tests/conformance/order-total/main.rede(5,39)
+    0003  read price                            ; tests/conformance/order-total/main.rede(5,39)
+    0004  multiply Num                          ; tests/conformance/order-total/main.rede(5,21)
+    0005  change order(total)                   ; tests/conformance/order-total/main.rede(5,5)
+operation rede.console:Write Console Message (external)  ; tests/conformance/_capabilities/console/console.rede(7,1)
+  parameter message : rede.console:Console Message
+operation $app:Start  ; tests/conformance/order-total/main.rede(7,1)
+  when initialized
+  body
+    0000  push Num 3                            ; tests/conformance/order-total/main.rede(8,39)
+    0001  push Num 5                            ; tests/conformance/order-total/main.rede(8,49)
+    0002  new $app:Order [quantity, price]      ; tests/conformance/order-total/main.rede(8,23)
+    0003  name order                            ; tests/conformance/order-total/main.rede(8,14)
+    0004  named order                           ; tests/conformance/order-total/main.rede(8,14)
+    0005  evaluate                              ; tests/conformance/order-total/main.rede(8,5)
+    0006  named order                           ; tests/conformance/order-total/main.rede(9,17)
+    0007  read quantity                         ; tests/conformance/order-total/main.rede(9,17)
+    0008  convert to String                     ; tests/conformance/order-total/main.rede(9,17)
+    0009  push String " items cost "            ; tests/conformance/order-total/main.rede(9,32)
+    0010  named order                           ; tests/conformance/order-total/main.rede(9,47)
+    0011  read total                            ; tests/conformance/order-total/main.rede(9,47)
+    0012  convert to String                     ; tests/conformance/order-total/main.rede(9,47)
+    0013  push String "."                       ; tests/conformance/order-total/main.rede(9,59)
+    0014  text of 4                             ; tests/conformance/order-total/main.rede(9,14)
+    0015  as rede.console:Console Message       ; tests/conformance/order-total/main.rede(9,14)
+    0016  evaluate                              ; tests/conformance/order-total/main.rede(9,5)

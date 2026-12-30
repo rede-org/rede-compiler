@@ -81,7 +81,7 @@ foreach (var d in result.Diagnostics) Show(d);       // code, severity, message,
 
 ```powershell
 ./eng/install-local.ps1 -NoAot                  # -NoAot: no C++ toolchain needed; omit for Native AOT
-./eng/install-local.ps1 -NoAot -Version 0.1.1   # another version, side by side
+./eng/install-local.ps1 -NoAot -Version 0.2.1   # another version, side by side
 ```
 
 The script:
@@ -102,7 +102,7 @@ A host is any program that runs `redec`, such as an editor, a build tool or Rede
 One JSON object on stdout, with exit code `0`:
 
 ```json
-{"toolVersion":"0.1.0","commit":"35d7f9be85111defdf24912002999fe206a6ad4f","bytecodeVersion":0,"irVersions":[1]}
+{"toolVersion":"0.2.0","commit":"35d7f9be85111defdf24912002999fe206a6ad4f","bytecodeVersion":0,"irVersions":[1]}
 ```
 
 | Property | Meaning |
@@ -141,11 +141,11 @@ One JSON object on stdout, with exit code `0`:
   "schemaVersion": 1,
   "releases": [
     {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "irVersions": [1],
       "bytecodeVersion": 0,
       "assets": {
-        "win-x64": { "url": "file:///C:/.../redec-0.1.0-win-x64.zip", "sha256": "<lowercase hex>", "format": "zip" }
+        "win-x64": { "url": "file:///C:/.../redec-0.2.0-win-x64.zip", "sha256": "<lowercase hex>", "format": "zip" }
       }
     }
   ]

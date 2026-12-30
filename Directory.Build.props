@@ -18,7 +18,7 @@
 
   <!-- Tool version. Release builds override this from the git tag (-p:Version=x.y.z). -->
   <PropertyGroup>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>rede-org</Authors>
     <Company>rede-org</Company>
     <Copyright>Copyright (c) 2026 rede-org</Copyright>

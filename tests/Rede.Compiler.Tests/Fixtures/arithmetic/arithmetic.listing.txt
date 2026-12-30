@@ -1,4 +1,4 @@
-redebc 0 (IR 1, language 0.2)
+redebc 0 (IR 1, language 0.2.0)
 context $app:Score  ; tests/conformance/arithmetic/main.rede(1,1)
   field itself : Num (primary) = 0
 context $app:Bonus  ; tests/conformance/arithmetic/main.rede(2,1)

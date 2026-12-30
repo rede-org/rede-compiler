@@ -154,8 +154,8 @@ public sealed class HelloWorldTests
 
     private static BytecodeModule Wrap<T>(T declaration) => declaration switch
     {
-        BytecodeDataType type => new BytecodeModule { IrVersion = 1, LanguageVersion = "0.1", Types = [type] },
-        BytecodeOperation operation => new BytecodeModule { IrVersion = 1, LanguageVersion = "0.1", Operations = [operation] },
+        BytecodeDataType type => new BytecodeModule { IrVersion = 1, LanguageVersion = "0.1.0", Types = [type] },
+        BytecodeOperation operation => new BytecodeModule { IrVersion = 1, LanguageVersion = "0.1.0", Operations = [operation] },
         _ => throw new ArgumentException("Not a declaration.", nameof(declaration)),
     };
 }

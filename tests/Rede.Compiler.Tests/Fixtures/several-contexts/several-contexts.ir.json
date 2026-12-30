@@ -1,6 +1,6 @@
 {
   "irVersion": 1,
-  "languageVersion": "0.1",
+  "languageVersion": "0.1.0",
   "isComplete": true,
   "capabilities": [
     {
@@ -431,7 +431,5 @@
         "endColumn": 41
       }
     }
-  ],
-  "behaviors": [],
-  "compositions": []
-}
+  ]
+}
