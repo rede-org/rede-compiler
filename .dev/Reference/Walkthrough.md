@@ -61,8 +61,6 @@ Set-Location $Sandbox
 '@)
 ```
 
-Language versions have three parts. Two are still read, so `0.1` means `0.1.0`.
-
 (`[IO.File]::WriteAllText` writes UTF-8 without a byte-order mark. Windows PowerShell's `Set-Content -Encoding utf8` would add one.)
 
 ## 2. Write your program
