@@ -43,7 +43,7 @@
   "format": "redebc",
   "bytecodeVersion": 0,
   "irVersion": 1,
-  "languageVersion": "0.1",</code></pre>
+  "languageVersion": "0.1.0",</code></pre>
   <p>Capabilities, types, operations and an optional debug section follow. <code>redec dump</code> prints a shorter listing that is easier to read. A compact binary encoding is meant to replace the JSON later, holding the same information.</p>
   <h3>Identical bytes</h3>
   <p>Compiling the same program twice gives files that match byte for byte. The layout of the IR makes no difference either: indentation, line endings and the order of the operations in the input don't affect the output. This makes it possible to tell whether a program really changed by comparing files, and to test the compiler against saved results.</p>

@@ -52,7 +52,7 @@ Set-Location $Sandbox
 [IO.File]::WriteAllText("$Sandbox\rede.project.json", @'
 {
   "schemaVersion": 1,
-  "languageVersion": "0.1",
+  "languageVersion": "0.1.0",
   "sources": ["main.rede"],
   "capabilities": [
     { "id": "rede.console", "version": "0.1.0", "path": "capabilities/console" }
@@ -60,6 +60,8 @@ Set-Location $Sandbox
 }
 '@)
 ```
+
+Language versions have three parts. Two are still read, so `0.1` means `0.1.0`.
 
 (`[IO.File]::WriteAllText` writes UTF-8 without a byte-order mark. Windows PowerShell's `Set-Content -Encoding utf8` would add one.)
 
@@ -102,7 +104,7 @@ Reply :: answers a Note : operation <note>?
 | An operation evaluating a context it was given | `Repeat :: Console Message with Note : operation <text, note>? evaluate text.` evaluates the message it received. |
 | Several statements | separate them with `,` and end with `.` |
 
-These are all in language 0.1. Language 0.2 adds more, which [step 10](#10-language-02) tries.
+These are all in language 0.1.0. Language 0.2.0 adds more, which [step 10](#10-language-020) tries.
 
 The [feature map](../Features/FeatureMap.html) has the full list, including what isn't supported yet. `redec` refuses anything it doesn't support with `RC0006`.
 
@@ -141,7 +143,7 @@ Expect `Wrote out\program.redebc` and exit code 0.
 ```
 For the program above (shortened):
 ```text
-redebc 0 (IR 1, language 0.1)
+redebc 0 (IR 1, language 0.1.0)
 capability rede.console@0.1.0
 context rede.console:Console Message  ; capabilities/console/console.rede(4,1)
   field itself : String (primary) = ""
@@ -236,12 +238,12 @@ Expect these steps: 1. read the project, 2. start the server (`initialize`), 3. 
 
 Misspell `Console Message` again and rerun the script: step 3 shows `RL2008` with its line and column, and step 5 says *Build refused*. A program with errors is never built.
 
-## 10. Language 0.2
+## 10. Language 0.2.0
 
-Language 0.2 adds data that operations read, change and calculate with. This step needs a `rede-lang` that supports it. If `check` below refuses `"languageVersion": "0.2"`, install a newer one (step 0). The step stops before running, because `rede-net` 0.1.0 doesn't know the new instructions.
+Language 0.2.0 adds data that operations read, change and calculate with. This step needs a `rede-lang` that supports it. If `check` below refuses `"languageVersion": "0.2.0"`, install a newer one (step 0). The step stops before running, because `rede-net` 0.1.0 doesn't know the new instructions.
 
 ```powershell
-(Get-Content -Raw rede.project.json) -replace '"languageVersion": "0.1"', '"languageVersion": "0.2"' |
+(Get-Content -Raw rede.project.json) -replace '"languageVersion": "0.1.0"', '"languageVersion": "0.2.0"' |
     ForEach-Object { [IO.File]::WriteAllText("$Sandbox\rede.project.json", $_) }
 
 [IO.File]::WriteAllText("$Sandbox\main.rede", @'
@@ -274,7 +276,7 @@ operation $app:Total Order
     0004  multiply Num
     0005  change order(total)
 ```
-`Start` names its `Order` and evaluates it. `Total Order` then changes that same instance, so `Start` can read the total from it afterwards. A runtime that supports 0.2 prints `3 items cost 15.`
+`Start` names its `Order` and evaluates it. `Total Order` then changes that same instance, so `Start` can read the total from it afterwards. A runtime that supports 0.2.0 prints `3 items cost 15.`
 
 | Construct | Example |
 |---|---|
@@ -292,6 +294,7 @@ operation $app:Total Order
 |---|---|
 | `redec` isn't recognized / not found | Build Rede.Compiler (step 0), or fix `$Redec`. |
 | `rede-lang` reports `RL2008` for `Console Message` | The capability isn't in the project: check `capabilities` in `rede.project.json` and that `capabilities\console\rede.capability.json` exists. |
+| `rede-lang` or `rede-net` refuses language version `0.1.0`, or `rede-lang` reports `0.1` | It is from before language versions had three parts. Reinstall it (step 0). |
 | `RC0006` from `redec` for a program that `rede-lang` accepts | The compiler doesn't support that construct yet. The [feature map](../Features/FeatureMap.html) lists what it supports. |
 | Odd characters or parse errors at the start of a file | It was saved with a byte-order mark; save it as UTF-8 without one. |
 | Script blocked by execution policy | `Set-ExecutionPolicy -Scope Process Bypass` |

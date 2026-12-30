@@ -149,7 +149,7 @@ public sealed class NumValuesTests
         return new JsonObject
         {
             ["irVersion"] = 1,
-            ["languageVersion"] = "0.2",
+            ["languageVersion"] = "0.2.0",
             ["isComplete"] = true,
             ["contexts"] = new JsonArray(Holding("$app:Total", type)),
             ["records"] = records,

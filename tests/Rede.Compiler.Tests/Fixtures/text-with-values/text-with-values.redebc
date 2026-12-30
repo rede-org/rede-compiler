@@ -2,7 +2,7 @@
   "format": "redebc",
   "bytecodeVersion": 0,
   "irVersion": 1,
-  "languageVersion": "0.2",
+  "languageVersion": "0.2.0",
   "capabilities": [
     {
       "id": "rede.console",

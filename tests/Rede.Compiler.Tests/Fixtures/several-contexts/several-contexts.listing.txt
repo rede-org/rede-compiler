@@ -1,4 +1,4 @@
-redebc 0 (IR 1, language 0.1)
+redebc 0 (IR 1, language 0.1.0)
 capability rede.console@0.1.0
 context rede.console:Console Message  ; tests/conformance/_capabilities/console/console.rede(4,1)
   field itself : String (primary) = ""

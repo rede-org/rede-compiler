@@ -62,7 +62,7 @@ internal static class TestProgram
     public static JsonObject Program(params JsonNode[] body) => new()
     {
         ["irVersion"] = 1,
-        ["languageVersion"] = "0.2",
+        ["languageVersion"] = "0.2.0",
         ["isComplete"] = true,
         ["contexts"] = new JsonArray(
             Type("Score", ("itself", "Num"), ("reason", "String")),

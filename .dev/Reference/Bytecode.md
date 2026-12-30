@@ -18,7 +18,7 @@ What Rede.Compiler produces and target runtimes consume. Runtimes (such as Rede.
 | `format` | Always `"redebc"`. |
 | `bytecodeVersion` | The format version (`0`). Readers must refuse versions they don't know. |
 | `irVersion` | The IR version the module was compiled from. |
-| `languageVersion` | The Rede language version the program was analyzed against. |
+| `languageVersion` | The Rede language version the program was analyzed against, with three parts, such as `0.2.0`. It is the one in the IR. Older IR and bytecode can have two parts, which mean the same version with `.0` added, so readers must treat `0.2` and `0.2.0` as equal. |
 | `capabilities` | `{ id, version }` for each capability the program uses. |
 | `types` | Context and record types, in IR order (contexts first). |
 | `operations` | Operations, in the order in which a runtime performs those that occur for the same reason. See [Order of operations](#order-of-operations). |
@@ -172,7 +172,7 @@ Output Hello World ::
 The `redec dump` listing:
 
 ```text
-redebc 0 (IR 1, language 0.1)
+redebc 0 (IR 1, language 0.1.0)
 capability rede.console@0.1.0
 context rede.console:Console Message  ; …/console.rede(4,1)
   field itself : String (primary) = ""
